@@ -6,8 +6,8 @@ Kerjakan urut dari atas, satu langkah per sesi/commit. Centang bila **kriteria s
 
 - [ ] **0.1 Proyek Supabase.** Buat proyek baru, region **Southeast Asia (Singapore)**. Catat Project URL, kunci publik, dan project ref.
   - Selesai bila: ketiganya tercatat di tempat privat (bukan di repo).
-- [ ] **0.2 Pengaturan Auth.** Authentication → Settings: matikan *Allow new users to sign up*; matikan *Confirm email*; sandi minimal 8; isi *Site URL* dengan alamat aplikasi.
-  - Selesai bila: pendaftaran publik terbukti ditolak.
+- [x] **0.2 Pengaturan Auth.** Authentication → Settings: matikan *Allow new users to sign up*; matikan *Confirm email*; sandi minimal 8; isi *Site URL* dengan alamat aplikasi.
+  - Selesai bila: pendaftaran publik terbukti ditolak. → 25 Nov 2026: `disable_signup = true`, `mailer_autoconfirm = true`; `signUp` menjawab "Signups not allowed for this instance". Panjang sandi minimal dan *Site URL* belum diperiksa.
 - [x] **0.3 Repo dan alat.** Repo GitHub privat; Node.js LTS dan Git terpasang. Salin panduan ke `docs/panduan-pembuatan-jadwal-shift.md`.
 - [ ] **0.4 Domain sintetis.** Putuskan domain email login (mis. `jadwal.domainmu.com`). Uji dengan **satu** pengguna dulu; bila format ditolak, ganti domain.
 - [x] **0.5 Kerangka proyek.**
