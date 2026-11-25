@@ -9,6 +9,7 @@
   let siap = $state(false);
   let galat = $state('');
   let nama = $state('');
+  let peran = $state('');
 
   async function muat() {
     galat = '';
@@ -21,7 +22,7 @@
 
     const { data: profil, error } = await supabase
       .from('profiles')
-      .select('nama, aktif, wajib_ganti_sandi')
+      .select('nama, peran, aktif, wajib_ganti_sandi')
       .eq('id', data.session.user.id)
       .single();
 
@@ -40,7 +41,13 @@
       await goto('/ganti-sandi');
     }
 
+    if (profil.peran !== 'admin' && page.url.pathname.startsWith('/kelola')) {
+      await goto('/');
+      return;
+    }
+
     nama = profil.nama;
+    peran = profil.peran;
     siap = true;
   }
 
@@ -67,6 +74,13 @@
       <button class="tautan" onclick={keluar}>Keluar</button>
     </span>
   </header>
+
+  <nav class="nav" aria-label="Navigasi utama">
+    <a href="/" class:aktif={!page.url.pathname.startsWith('/kelola')} aria-current={!page.url.pathname.startsWith('/kelola') ? 'page' : undefined}>Jadwal</a>
+    {#if peran === 'admin'}
+      <a href="/kelola/pengguna" class:aktif={page.url.pathname.startsWith('/kelola')} aria-current={page.url.pathname.startsWith('/kelola') ? 'page' : undefined}>Kelola</a>
+    {/if}
+  </nav>
 
   {@render children()}
 {/if}
@@ -98,6 +112,30 @@
     border: 0;
     color: var(--accent);
     padding: 4px;
+  }
+
+  .nav {
+    display: flex;
+    gap: 4px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+
+  .nav a.aktif {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
   }
 
   .pesan {
