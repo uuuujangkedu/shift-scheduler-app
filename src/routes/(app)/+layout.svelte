@@ -18,7 +18,7 @@
 
     const { data } = await supabase.auth.getSession();
     if (!data.session) {
-      await goto('/masuk');
+      await goto('/publik');
       return;
     }
 
@@ -56,7 +56,7 @@
 
   async function keluar() {
     await supabase.auth.signOut();
-    await goto('/masuk');
+    await goto('/publik');
   }
 
   onMount(muat);
