@@ -80,9 +80,14 @@ MIT License, Copyright (c) Jedi-hongbin (hongbin) -->
 
 <style>
   .masuk {
-    max-width: 360px;
+    box-sizing: border-box;
+    width: min(100%, 392px);
+    min-height: 100dvh;
     margin: 0 auto;
     padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .tombol-kembali {
