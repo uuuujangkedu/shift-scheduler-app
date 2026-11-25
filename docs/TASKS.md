@@ -62,7 +62,8 @@ npx supabase link --project-ref <PROJECT_REF>
 - [x] **1.10 Langkah 7: mode ubah.** Dialog ubah untuk admin/supervisor, termasuk "Kembalikan ke rotasi".
   - Selesai bila: karyawan biasa tidak bisa menulis (uji RLS); karyawan terkait menerima pemberitahuan.
   - 25 Nov 2026: `DialogUbah.svelte` (pakai `<dialog>` bawaan browser). Tulis lewat `simpanOverride`/`hapusOverride` ke `shift_override` (sumber `manual`). Ketuk sel di Tabel atau nama di Harian membuka dialog; "Kembalikan ke rotasi" hanya tampil bila sel itu punya penyimpangan. RLS `tulis` sudah membatasi tulis ke admin/supervisor; pemberitahuan dibuat trigger `notif_override`. Uji di browser (admin vs karyawan) menunggu perangkat.
-- [ ] **1.11 Langkah 8: Kelola grup dan aturan.** Formulir grup & anggota, pola, dan aturan.
+- [x] **1.11 Langkah 8: Kelola grup dan aturan.** Formulir grup & anggota, pola, dan aturan.
+  - 25 Nov 2026: halaman `kelola/grup` (tab samping `kelola/+layout.svelte`: Pengguna | Grup & aturan). `src/lib/kelola-grup.ts` memuat grup, pola, periode, anggota, aturan, orang; `src/lib/pola.ts` (urai/teks pola, + uji). Yang dibuat: ubah nama grup, ubah periode terbuka (pola/offset/acuan), tambah grup (sekalian periodenya), tambah/kembalikan anggota lewat `tempatkanAnggota`, tambah pola, sunting aturan. `tempatkanAnggota` menutup keanggotaan lama sehari sebelumnya lalu menyisipkan yang baru, jadi riwayat dan jadwal bulan lampau tetap utuh. 16/16 uji, check 0 error, build jalan. Uji di browser menunggu akun admin.
 - [ ] **1.12 Langkah 9: pemberitahuan.** Daftar, penanda dibaca, langganan Realtime.
 - [ ] **1.13 Gaya cetak dan rapikan.** `@media print` untuk tampilan Tabel, keadaan kosong dan galat, `lang="id"`, `theme-color`.
   - 25 Nov 2026: cangkang aplikasi jadi tinggi penuh (`100dvh`); kepala, navigasi, dan kontrol tetap diam, hanya area jadwal yang menggulir (tabel: kolom tanggal + baris judul menempel, keterangan status menempel di bawah).

@@ -1,0 +1,45 @@
+<script lang="ts">
+  import { page } from '$app/state';
+
+  let { children } = $props();
+
+  const tautan = [
+    { href: '/kelola/pengguna', teks: 'Pengguna' },
+    { href: '/kelola/grup', teks: 'Grup & aturan' }
+  ];
+</script>
+
+<nav class="sub" aria-label="Navigasi Kelola">
+  {#each tautan as t (t.href)}
+    {@const aktif = page.url.pathname.startsWith(t.href)}
+    <a href={t.href} class:aktif aria-current={aktif ? 'page' : undefined}>{t.teks}</a>
+  {/each}
+</nav>
+
+{@render children()}
+
+<style>
+  .sub {
+    display: flex;
+    gap: 4px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .sub a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+
+  .sub a.aktif {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+</style>

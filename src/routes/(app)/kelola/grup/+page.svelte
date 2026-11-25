@@ -1,0 +1,427 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import {
+    muatKelola,
+    simpanAturan,
+    simpanPeriode,
+    tambahGrup,
+    tambahPola,
+    tempatkanAnggota,
+    ubahNamaGrup,
+    type DataKelola,
+    type Periode
+  } from '$lib/kelola-grup';
+  import { teksPola, uraiPola } from '$lib/pola';
+  import { hariIni } from '$lib/tanggal';
+
+  const ini = hariIni();
+  const aktif = (sampai: string | null) => sampai === null || sampai >= ini;
+
+  let data = $state<DataKelola | null>(null);
+  let memuat = $state(true);
+  let galat = $state('');
+  let kabar = $state('');
+  let sibuk = $state(false);
+
+  let nilaiAturan = $state<Record<string, string>>({});
+  let namaGrup = $state<Record<number, string>>({});
+  let periodeUbah = $state<
+    Record<number, { pola_id: number; offset_hari: number; tanggal_acuan: string }>
+  >({});
+  let anggotaPilih = $state<Record<number, string>>({});
+
+  let polaNama = $state('');
+  let polaTeks = $state('');
+  let grupNama = $state('');
+  let grupPola = $state(0);
+  let grupOffset = $state(0);
+  let grupAcuan = $state(ini);
+
+  function terapkan(d: DataKelola) {
+    data = d;
+    nilaiAturan = Object.fromEntries(d.aturan.map((a) => [a.kunci, a.nilai ?? '']));
+    namaGrup = Object.fromEntries(d.grup.map((g) => [g.id, g.nama]));
+    periodeUbah = Object.fromEntries(
+      d.periode.map((p) => [
+        p.id,
+        { pola_id: p.pola_id, offset_hari: p.offset_hari, tanggal_acuan: p.tanggal_acuan }
+      ])
+    );
+    anggotaPilih = Object.fromEntries(d.grup.map((g) => [g.id, '']));
+    if (!grupPola && d.pola.length) grupPola = d.pola[0].id;
+  }
+
+  async function segarkan() {
+    terapkan(await muatKelola());
+  }
+
+  async function muatAwal() {
+    memuat = true;
+    galat = '';
+    try {
+      await segarkan();
+    } catch {
+      data = null;
+      galat = 'Gagal memuat data kelola. Coba lagi.';
+    }
+    memuat = false;
+  }
+
+  async function jalan(aksi: () => Promise<void>, pesan: string) {
+    galat = '';
+    kabar = '';
+    sibuk = true;
+    try {
+      await aksi();
+      kabar = pesan;
+      await segarkan();
+    } catch (err) {
+      galat = err instanceof Error ? err.message : 'Gagal menyimpan. Coba lagi.';
+    }
+    sibuk = false;
+  }
+
+  function anggotaDi(grupId: number) {
+    return (data?.anggota ?? []).filter((a) => a.grup_id === grupId && aktif(a.berlaku_sampai));
+  }
+
+  function periodeDi(grupId: number): Periode | undefined {
+    return (data?.periode ?? [])
+      .filter((p) => p.grup_id === grupId && aktif(p.berlaku_sampai))
+      .sort((a, b) => b.berlaku_dari.localeCompare(a.berlaku_dari))[0];
+  }
+
+  const grupPer = $derived.by(() => {
+    const m = new Map<string, number>();
+    for (const a of data?.anggota ?? []) if (aktif(a.berlaku_sampai)) m.set(a.profile_id, a.grup_id);
+    return m;
+  });
+
+  const namaGrupDari = (grupId: number) => data?.grup.find((g) => g.id === grupId)?.nama ?? '';
+
+  const simpanAturanSemua = () =>
+    jalan(
+      () => simpanAturan(Object.entries(nilaiAturan).map(([kunci, nilai]) => ({ kunci, nilai }))),
+      'Aturan disimpan.'
+    );
+
+  const simpanNama = (id: number) => jalan(() => ubahNamaGrup(id, namaGrup[id]), 'Nama grup disimpan.');
+
+  const simpanPeriodeGrup = (p: Periode) => {
+    const u = periodeUbah[p.id];
+    if (!u) return Promise.resolve();
+    return jalan(
+      () => simpanPeriode(p.id, u.pola_id, u.offset_hari, u.tanggal_acuan),
+      'Periode disimpan.'
+    );
+  };
+
+  const tambahAnggota = (grupId: number) => {
+    const profileId = anggotaPilih[grupId];
+    if (!profileId) {
+      galat = 'Pilih orang lebih dulu.';
+      return Promise.resolve();
+    }
+    return jalan(() => tempatkanAnggota(profileId, grupId, ini), 'Anggota ditambahkan.');
+  };
+
+  const keluarkan = (profileId: string, nama: string) =>
+    jalan(() => tempatkanAnggota(profileId, null, ini), `${nama} dikeluarkan dari rotasi.`);
+
+  async function kirimPola(e: SubmitEvent) {
+    e.preventDefault();
+    const urutan = uraiPola(polaTeks);
+    if (!polaNama.trim() || !urutan) {
+      galat = 'Nama pola wajib diisi; urutan minimal 2, hanya pagi/malam/off, dipisah koma.';
+      return;
+    }
+    await jalan(() => tambahPola(polaNama, urutan), 'Pola ditambahkan.');
+    if (!galat) {
+      polaNama = '';
+      polaTeks = '';
+    }
+  }
+
+  async function kirimGrup(e: SubmitEvent) {
+    e.preventDefault();
+    if (!grupNama.trim() || !grupPola) {
+      galat = 'Nama grup dan pola wajib diisi.';
+      return;
+    }
+    await jalan(() => tambahGrup(grupNama, grupPola, grupOffset, grupAcuan, ini), 'Grup ditambahkan.');
+    if (!galat) grupNama = '';
+  }
+
+  onMount(muatAwal);
+</script>
+
+<h2 class="judul">Kelola · Grup &amp; aturan</h2>
+
+{#if memuat}
+  <p class="pesan">Memuat...</p>
+{:else if !data}
+  <p class="pesan">
+    {galat}
+    <button onclick={muatAwal}>Coba lagi</button>
+  </p>
+{:else}
+  {#if galat}<p class="galat">{galat}</p>{/if}
+  {#if kabar}<p class="kabar">{kabar}</p>{/if}
+
+  <section class="grup">
+    <h3>Grup</h3>
+
+    {#each data.grup as g (g.id)}
+      {@const p = periodeDi(g.id)}
+      {@const anggota = anggotaDi(g.id)}
+      <div class="kartu">
+        <div class="baris">
+          <label>Nama
+            <input bind:value={namaGrup[g.id]} />
+          </label>
+          <button onclick={() => simpanNama(g.id)} disabled={sibuk}>Simpan nama</button>
+        </div>
+
+        {#if p}
+          <div class="baris">
+            <label>Pola
+              <select bind:value={periodeUbah[p.id].pola_id}>
+                {#each data.pola as po (po.id)}
+                  <option value={po.id}>{po.nama}</option>
+                {/each}
+              </select>
+            </label>
+            <label>Offset
+              <input type="number" bind:value={periodeUbah[p.id].offset_hari} />
+            </label>
+            <label>Tanggal acuan
+              <input type="date" bind:value={periodeUbah[p.id].tanggal_acuan} />
+            </label>
+            <button onclick={() => simpanPeriodeGrup(p)} disabled={sibuk}>Simpan periode</button>
+          </div>
+        {:else}
+          <p class="nada">Belum ada periode. Anggota grup ini tidak punya jadwal.</p>
+        {/if}
+
+        <p class="anggota">
+          <strong>{anggota.length} anggota</strong>
+          {#each anggota as a (a.id)}
+            <span class="pil">
+              {a.nama}
+              <button
+                class="x"
+                onclick={() => keluarkan(a.profile_id, a.nama)}
+                aria-label={`Keluarkan ${a.nama}`}
+                disabled={sibuk}>×</button
+              >
+            </span>
+          {/each}
+        </p>
+
+        <div class="baris">
+          <label>Tambahkan
+            <select bind:value={anggotaPilih[g.id]}>
+              <option value="">Pilih orang…</option>
+              {#each data.orang as o (o.id)}
+                <option value={o.id}>
+                  {o.nama}{grupPer.has(o.id) ? ` · ${namaGrupDari(grupPer.get(o.id)!)}` : ' · tanpa grup'}
+                </option>
+              {/each}
+            </select>
+          </label>
+          <button onclick={() => tambahAnggota(g.id)} disabled={sibuk}>Tambahkan</button>
+        </div>
+      </div>
+    {/each}
+
+    <form class="kartu" onsubmit={kirimGrup}>
+      <div class="baris">
+        <label>Grup baru
+          <input bind:value={grupNama} placeholder="Grup D" required />
+        </label>
+        <label>Pola
+          <select bind:value={grupPola}>
+            {#each data.pola as po (po.id)}
+              <option value={po.id}>{po.nama}</option>
+            {/each}
+          </select>
+        </label>
+        <label>Offset
+          <input type="number" bind:value={grupOffset} />
+        </label>
+        <label>Tanggal acuan
+          <input type="date" bind:value={grupAcuan} />
+        </label>
+        <button type="submit" disabled={sibuk || data.pola.length === 0}>Tambah grup</button>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <h3>Pola rotasi</h3>
+    <ul class="daftar">
+      {#each data.pola as p (p.id)}
+        <li><strong>{p.nama}</strong> <span class="mono">{teksPola(p.urutan)}</span></li>
+      {/each}
+    </ul>
+    <form class="baris" onsubmit={kirimPola}>
+      <label>Nama pola
+        <input bind:value={polaNama} placeholder="Grup 3-2-1" required />
+      </label>
+      <label>Urutan, dipisah koma
+        <input bind:value={polaTeks} placeholder="malam,malam,off,off,pagi,pagi" required />
+      </label>
+      <button type="submit" disabled={sibuk}>Tambah pola</button>
+    </form>
+  </section>
+
+  <section>
+    <h3>Aturan</h3>
+    <div class="aturan">
+      {#each data.aturan as a (a.kunci)}
+        <label>
+          <span class="mono">{a.kunci}</span>
+          <input bind:value={nilaiAturan[a.kunci]} placeholder="kosong" />
+          <span class="ket">{a.keterangan ?? ''}</span>
+        </label>
+      {/each}
+    </div>
+    <button onclick={simpanAturanSemua} disabled={sibuk}>Simpan aturan</button>
+  </section>
+{/if}
+
+<style>
+  .judul {
+    margin: 0;
+    padding: 16px 16px 0;
+    font-size: 18px;
+  }
+
+  section {
+    padding: 12px 16px;
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .kartu {
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 10px;
+    margin-bottom: 10px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .baris {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+  }
+
+  label {
+    display: grid;
+    gap: 2px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  input,
+  select {
+    border: 1px solid var(--control);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 8px 10px;
+    max-width: 14rem;
+  }
+
+  button {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    color: #fff;
+    font-weight: 600;
+    padding: 8px 12px;
+  }
+
+  .anggota {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .pil {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 2px 4px 2px 8px;
+  }
+
+  .x {
+    background: none;
+    border: 0;
+    color: var(--danger);
+    font-size: 18px;
+    line-height: 1;
+    padding: 0 6px;
+    min-height: 28px;
+  }
+
+  .daftar {
+    list-style: none;
+    margin: 0 0 10px;
+    padding: 0;
+  }
+
+  .daftar li {
+    padding: 4px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .aturan {
+    display: grid;
+    gap: 10px;
+    max-width: 420px;
+    margin-bottom: 10px;
+  }
+
+  .ket {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .mono {
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .nada,
+  .pesan {
+    color: var(--muted);
+  }
+
+  .galat {
+    color: var(--danger);
+  }
+
+  .kabar {
+    color: var(--ink);
+  }
+
+  .pesan,
+  .galat,
+  .kabar {
+    padding: 0 16px;
+  }
+</style>

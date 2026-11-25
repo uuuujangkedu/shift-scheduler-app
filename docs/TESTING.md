@@ -100,6 +100,7 @@ Dua HP (Android dan iPhone bila ada) dan satu komputer.
 - [ ] Admin/supervisor: ketuk sel Tabel atau nama Harian → dialog "Ubah jadwal"; karyawan biasa tidak bisa membukanya
 - [ ] Simpan ubah mengubah sel itu; "Kembalikan ke rotasi" mengembalikannya
 - [ ] Karyawan yang jadwalnya diubah menerima pemberitahuan "Jadwal berubah"
+- [ ] Kelola → Grup: tambah anggota ke grup → orang muncul di jadwal; keluarkan → hilang (jadwal lampau tetap utuh)
 - [ ] Muat ulang pada alamat dalam (mis. `/rekap`) tidak menghasilkan 404
 - [ ] Gulir Tabel: kolom tanggal dan baris judul menempel
 - [ ] Tidak ada zoom otomatis saat mengetik di iPhone
