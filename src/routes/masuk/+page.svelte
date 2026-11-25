@@ -29,6 +29,8 @@
   }
 </script>
 
+<!-- From Uiverse.io by themrsami - https://uiverse.io/themrsami/happy-dingo-51
+MIT License, Copyright (c) themrsami (themrsami) -->
 <!-- From Uiverse.io by Jedi-hongbin - https://uiverse.io/Jedi-hongbin/modern-sloth-8
 MIT License, Copyright (c) Jedi-hongbin (hongbin) -->
 <main class="masuk">
@@ -125,6 +127,10 @@ MIT License, Copyright (c) Jedi-hongbin (hongbin) -->
   form {
     display: grid;
     gap: 12px;
+    padding: 24px;
+    background: var(--surface);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
   }
 
   label {
@@ -176,10 +182,18 @@ MIT License, Copyright (c) Jedi-hongbin (hongbin) -->
 
   input {
     border: 1px solid var(--control);
-    border-radius: 3px;
+    border-radius: 6px;
     background: var(--surface);
     color: var(--ink);
-    padding: 8px 10px;
+    padding: 10px;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  input:focus {
+    background: var(--surface);
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 1px var(--accent);
   }
 
   .galat {
@@ -187,12 +201,24 @@ MIT License, Copyright (c) Jedi-hongbin (hongbin) -->
     color: var(--danger);
   }
 
-  button {
-    background: var(--accent);
+  form > button {
+    background: linear-gradient(90deg, #6366f1, var(--accent));
     color: #fff;
-    border: 1px solid var(--accent);
-    border-radius: 3px;
-    font-weight: 600;
-    padding: 8px 12px;
+    border: 0;
+    border-radius: 6px;
+    font-weight: 700;
+    padding: 10px 16px;
+    margin-top: 4px;
+    transition: filter 150ms ease, transform 150ms ease;
+  }
+
+  form > button:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  form > button:disabled {
+    cursor: wait;
+    opacity: 0.7;
   }
 </style>
