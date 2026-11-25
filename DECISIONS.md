@@ -45,6 +45,7 @@ Catatan keputusan proyek. Bila ragu, berkas ini menjadi rujukan pertama.
 | PWA di MVP | PWA ditunda ke Fase 2 | Prioritas: mudah diakses, lancar, mudah dipahami |
 | `bukti_wajib_untuk = sakit` | `sakit,izin` | Jawaban pemilik proyek |
 | Persetujuan oleh semua pengelola | Hanya supervisor yang berwenang atas grup | Jawaban pemilik proyek; tabel `wewenang_supervisor` |
+| Pembuatan akun hanya lewat Edge Function `admin-buat-user` (panduan 5.3) | 11 akun awal dibuat sekali lewat `supabase/buat-akun.sql` (`auth.users` + `auth.identities` + `profiles`) | Pemilik proyek memilih jalur SQL agar tidak menunggu deploy Edge Function; hanya untuk menyiapkan tim sekali. Setelah ini, pembuatan akun lewat Edge Function |
 
 ## Terbuka
 
@@ -62,7 +63,7 @@ Pilih bawaan yang aman dan catat bila keputusan akhirnya berbeda.
 | 8 | Pengganti saat absen: siapa yang mengusulkan (pemohon atau supervisor)? | Supervisor memilih dari saran sistem; admin boleh manual | Supervisor |
 | 9 | Jenis cuti, jatah cuti, batas tukar shift per bulan, lembur | Tidak dibangun | Atasan/HRD |
 | 10 | Batas shift kerja berturut-turut dan jam istirahat | Tidak dibatasi (`maks_shift_berturut` kosong) | Atasan/HRD |
-| 11 | Domain email sintetis (mis. `jadwal.domainmu.com`) | Diuji dengan satu pengguna dulu | Pemilik proyek |
+| 11 | Domain email sintetis (mis. `jadwal.domainmu.com`) | **Dev: `shift-scheduler-app-kjtq.vercel.app`** (final untuk dev, sudah dipakai 12 akun). Ganti ke domain sendiri berarti mengganti email tiap akun | Pemilik proyek |
 | 12 | **Versi SvelteKit.** Versi terbaru (3.x) menghapus `svelte.config.js`, alias `$lib`, dan `adapter-static` versi lama; dokumen di repo memakai cara 2.x | Dipasang SvelteKit 2.x (`2.70.4`, Vite 5, adapter-static 3) agar cocok dengan `ARCHITECTURE.md`; naik ke 3.x berarti memperbarui dokumen | Pemilik proyek |
 | 13 | Letak proyek: akar repo ini, bukan subfolder `jadwal-shift/` seperti di `ARCHITECTURE.md` | Akar repo dipakai karena dokumen sudah ada di sana | Pemilik proyek |
 | 14 | **Hosting frontend: Vercel atau shared hosting?** Keputusan terkunci menyebut shared hosting; akun Vercel sudah disiapkan | `vercel.json` dipakai (`framework: null`, keluaran `build/`, rewrite SPA); `static/.htaccess` tetap disimpan untuk shared hosting | Pemilik proyek |

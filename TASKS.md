@@ -33,13 +33,15 @@ npx supabase link --project-ref <PROJECT_REF>
   - Selesai bila: bisa masuk. → 25 Nov 2026: `admin@shift-scheduler-app-kjtq.vercel.app`, peran `admin`, `aktif`, terkonfirmasi; baris `profiles` ada.
 - [ ] **1.3 Edge Function.** `admin-buat-user`, `admin-reset-sandi`, `admin-nonaktifkan`. Atur `EMAIL_DOMAIN` dan `ALLOWED_ORIGIN` lewat `npx supabase secrets set`, lalu deploy.
   - Selesai bila: pemanggil non-admin ditolak (403) dan pemanggil tanpa login ditolak (401).
-- [ ] **1.4 Langkah 1 UI: login.** Login + penjaga rute + bilah atas + keluar + ganti sandi pertama (`selesai_ganti_sandi`).
+- [x] **1.4 Langkah 1 UI: login.** Login + penjaga rute + bilah atas + keluar + ganti sandi pertama (`selesai_ganti_sandi`).
   - Selesai bila: login berhasil; salah username dan salah sandi menampilkan pesan yang sama; pengguna tidak aktif ditolak.
+  - 25 Nov 2026: login admin berhasil di browser; 12 akun lolos uji `token?grant_type=password`. Penolakan akun nonaktif belum diuji di browser (lewat penjaga rute `profiles.aktif`).
 - [ ] **1.5 Langkah 2 UI: Kelola → Pengguna.** Formulir memanggil `admin-buat-user`. Buat admin, 5 supervisor (gultom, budi, aziz, ade, setiawan), dan 6 karyawan (al, rizki, hartoyo, ridho, mamad, luqman).
   - Selesai bila: semua akun bisa masuk dengan sandi sementara dan diminta menggantinya.
-- [ ] **1.6 Langkah 3: seed grup dan uji akurasi.** Jalankan `seed-tim.sql` (panduan 5.5), lalu `uji-akurasi.sql`.
+  - 25 Nov 2026: **11 akun sudah ada** lewat `supabase/buat-akun.sql` (jalur SQL, bukan Edge Function — lihat `DECISIONS.md`). Uji masuk + `wajib_ganti_sandi` lolos. Sisa: halaman Kelola → Pengguna.
+- [x] **1.6 Langkah 3: seed grup dan uji akurasi.** Jalankan `seed-tim.sql` (panduan 5.5), lalu `uji-akurasi.sql`.
   - Selesai bila: uji akurasi **0 baris** dan `cakupan_harian(...) where kurang` **0 baris**.
-  - 25 Nov 2026: berkas dibuat. Rumus rotasi di `0002_fungsi.sql` sudah diuji di database (50 hari, pola `MPO MPO OMP OMP POM POM`, 0 selisih). Sisa: butuh 6 akun karyawan untuk menjalankan `seed-tim.sql`.
+  - 25 Nov 2026: `seed-tim.sql` dijalankan (3 grup, 3 periode, 6 anggota). Uji akurasi dijalankan sebagai sesi `authenticated`: **0 baris**. `cakupan_harian('2026-11-12','2026-12-31')`: **50 hari, 0 kurang**, tepat 2 pagi + 2 malam tiap hari.
 - [ ] **1.7 Langkah 4: tampilan Tabel.** Navigasi bulan, penanda hari ini dan kolom sendiri, kolom per grup, komponen `Chip`.
   - Selesai bila: November dan Desember 2026 tampil sama dengan Sheets; pindah bulan tidak menggeser tanggal.
   - 25 Nov 2026: kode selesai (`jadwal.ts`, `Chip.svelte`, `TabelJadwal.svelte`, halaman Jadwal). Uji tampil menunggu akun (1.2/1.5).
