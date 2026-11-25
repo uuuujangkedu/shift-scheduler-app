@@ -81,7 +81,7 @@ npx supabase link --project-ref <PROJECT_REF>
   - 26 Nov 2026: tabel `wewenang_supervisor`, RLS admin-only, fungsi `berwenang_atas`, halaman `kelola/wewenang`, dan pengujian browser admin dikonfirmasi lulus. Migrasi diterapkan ke production.
 - [x] **2.2 Tukar shift.** `ajukan_tukar`, `jawab_tukar`, `proses_tukar` (dengan `berwenang_atas`), halaman Tukar, notifikasi.
   - Selesai bila: semua kasus uji tukar di `TESTING.md` lolos.
-  - 26 Nov 2026: alur pengajuan, jawaban rekan, persetujuan pengelola, notifikasi, pembatasan sesama karyawan, dan pemisahan label `Ajukan Tukar`/`Persetujuan Tukar` selesai. Uji browser production dikonfirmasi lulus oleh pemilik.
+  - 26 Nov 2026: alur pengajuan, jawaban rekan, persetujuan pengelola, pembatalan oleh pemohon, notifikasi, pembatasan sesama karyawan, dan pemisahan label `Ajukan Tukar`/`Persetujuan Tukar` selesai. Uji browser production dikonfirmasi lulus oleh pemilik.
 - [ ] **2.3 Cuti/izin/sakit.** Unggah bukti, `ajukan_absen`, `proses_absen`, `saran_pengganti`, halaman Absen.
   - Selesai bila: bukti wajib untuk sakit dan izin; file orang lain tidak bisa dibuka.
   - 26 Nov 2026: implementasi awal dibuat (`0011_absen.sql`, `src/lib/absen.ts`, halaman `absen`). Bukti tidak dihapus otomatis; penghapusan manual admin. Menunggu uji, review keamanan, dan penyempurnaan pemilihan pengganti.

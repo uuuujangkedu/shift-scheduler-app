@@ -69,6 +69,7 @@ Uji browser production dikonfirmasi lulus oleh pemilik. Navigasi menampilkan `Aj
 | Salah satu sedang cuti/izin/sakit | Ditolak |
 | Tanggal sudah lewat (`hari_ini()`) | Ditolak |
 | Rekan belum menyetujui | Supervisor tidak bisa menyetujui |
+| Pemohon membatalkan pengajuan berstatus menunggu | Status menjadi dibatalkan; pemohon lain tidak dapat membatalkan |
 | Diproses dua kali | Kedua kali ditolak |
 | Dijalankan oleh karyawan | Ditolak |
 | Dijalankan supervisor yang **tidak** berwenang atas grup pemohon | Ditolak |
