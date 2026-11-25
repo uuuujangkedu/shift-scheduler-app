@@ -38,3 +38,9 @@ export function labelTanggal(tanggal: string): string {
   const hasil = keTanggal(tanggal);
   return `${hasil.getUTCDate()} ${HARI[hasil.getUTCDay()]}`;
 }
+
+/** Tampilan untuk pengguna: DD-MM-YYYY. Penyimpanan tetap YYYY-MM-DD. */
+export function tampilTanggal(tanggal: string): string {
+  const [tahun, bulan, hari] = tanggal.split('-');
+  return `${hari}-${bulan}-${tahun}`;
+}

@@ -51,6 +51,7 @@ Untuk `src/lib/tanggal.ts`:
 | `labelTanggal('2026-12-01')` | `1 Selasa` |
 | `akhirBulan(2026, 11)` | `2026-11-30` |
 | `akhirBulan(2026, 12)` | `2026-12-31` |
+| `tampilTanggal('2026-11-12')` | `12-11-2026` |
 | `hariIni()` pada 00:30 WIB | tanggal WIB, bukan tanggal UTC hari sebelumnya |
 
 Uji `hariIni()` penting: server dan sebagian perangkat memakai UTC, sedangkan jadwal memakai Jakarta.
