@@ -1,0 +1,5 @@
+import { supabase } from './supabase';
+export type Absen={id:number;profile_id:string;jenis:string;tanggal_mulai:string;tanggal_selesai:string;alasan:string|null;bukti_path:string|null;pengganti_id:string|null;status:string};
+export async function muatAbsen(){const {data,error}=await supabase.from('pengajuan_absen').select('id,profile_id,jenis,tanggal_mulai,tanggal_selesai,alasan,bukti_path,pengganti_id,status').order('id',{ascending:false});if(error)throw new Error(error.message);return(data??[]) as Absen[]}
+export async function ajukanAbsen(jenis:string,mulai:string,selesai:string,alasan:string,bukti_path:string|null){const {error}=await supabase.rpc('ajukan_absen',{p_jenis:jenis,p_mulai:mulai,p_selesai:selesai,p_alasan:alasan||null,p_bukti_path:bukti_path});if(error)throw new Error(error.message)}
+export async function prosesAbsen(id:number,setuju:boolean,pengganti_id:string|null,catatan:string){const {error}=await supabase.rpc('proses_absen',{p_id:id,p_setuju:setuju,p_pengganti_id:pengganti_id,p_catatan:catatan||null});if(error)throw new Error(error.message)}

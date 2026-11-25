@@ -83,6 +83,7 @@
     <nav class="nav" aria-label="Navigasi utama">
       <a href="/" class:aktif={!page.url.pathname.startsWith('/kelola') && !page.url.pathname.startsWith('/tukar')} aria-current={!page.url.pathname.startsWith('/kelola') && !page.url.pathname.startsWith('/tukar') ? 'page' : undefined}>Jadwal</a>
       <a href="/tukar" class:aktif={page.url.pathname.startsWith('/tukar')} aria-current={page.url.pathname.startsWith('/tukar') ? 'page' : undefined}>{peran === 'karyawan' ? 'Ajukan Tukar' : 'Persetujuan Tukar'}</a>
+      <a href="/absen" class:aktif={page.url.pathname.startsWith('/absen')} aria-current={page.url.pathname.startsWith('/absen') ? 'page' : undefined}>Absen</a>
       {#if peran === 'admin'}
         <a href="/kelola/pengguna" class:aktif={page.url.pathname.startsWith('/kelola')} aria-current={page.url.pathname.startsWith('/kelola') ? 'page' : undefined}>Kelola</a>
       {/if}

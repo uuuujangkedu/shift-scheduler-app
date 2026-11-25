@@ -82,6 +82,7 @@ RewriteRule . /index.html [L]
 - [ ] Cadangan data pertama diambil dan disimpan di tempat privat — ditunda sampai production siap
 - [x] Persetujuan atasan/HRD: tidak berlaku — aplikasi digunakan internal oleh Rizki Fadhillah; persetujuan HRD formal belum diperlukan.
 - [x] Catatan operasional (di bawah) terisi
+- [x] Uji browser production fitur Kelola Pengguna dan Tukar dikonfirmasi lulus oleh pemilik.
 
 ## 5. Catatan operasional (isi sendiri)
 

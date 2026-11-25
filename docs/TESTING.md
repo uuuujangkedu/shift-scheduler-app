@@ -56,7 +56,11 @@ Untuk `src/lib/tanggal.ts`:
 
 Uji `hariIni()` penting: server dan sebagian perangkat memakai UTC, sedangkan jadwal memakai Jakarta.
 
-## 5. Uji tukar shift (Fase 2)
+## 5. Uji tukar shift (Fase 2 — selesai)
+
+Uji browser production dikonfirmasi lulus oleh pemilik. Navigasi menampilkan `Ajukan Tukar` untuk karyawan dan `Persetujuan Tukar` untuk admin/supervisor; form pengajuan hanya tampil untuk karyawan.
+
+
 
 | Kasus | Hasil yang benar |
 |---|---|
@@ -74,6 +78,10 @@ Uji `hariIni()` penting: server dan sebagian perangkat memakai UTC, sedangkan ja
 | Sama, dengan `blokir` | Ditolak |
 
 ## 6. Uji absen (Fase 2)
+
+Implementasi awal tersedia, belum dianggap lulus. Sebelum mencentang tugas, uji: bukti wajib untuk sakit/izin, upload hanya ke folder sendiri, file privat, pengajuan karyawan, persetujuan supervisor berwenang/admin, penolakan supervisor tanpa wewenang, override pengganti, notifikasi, dan pemrosesan ganda.
+
+
 
 | Kasus | Hasil yang benar |
 |---|---|

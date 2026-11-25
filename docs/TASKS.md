@@ -39,7 +39,7 @@ npx supabase link --project-ref <PROJECT_REF>
 - [x] **1.5 Langkah 2 UI: Kelola → Pengguna.** Formulir memanggil `admin-buat-user`. Buat admin, 5 supervisor (gultom, budi, aziz, ade, setiawan), dan 6 karyawan (al, rizki, hartoyo, ridho, mamad, luqman).
   - Selesai bila: semua akun bisa masuk dengan sandi sementara dan diminta menggantinya.
   - 25 Nov 2026: **11 akun sudah ada** lewat `supabase/buat-akun.sql` (jalur SQL, bukan Edge Function — lihat `DECISIONS.md`). Uji masuk + `wajib_ganti_sandi` lolos. Halaman Kelola → Pengguna dibuat (`src/lib/kelola.ts`, `src/routes/(app)/kelola/pengguna`), tab "Kelola" khusus admin di `+layout.svelte`. 3 Edge Function ter-deploy. Penjaga diuji: tanpa token → 401, karyawan → 403, CORS origin produksi cocok. Uji buat akun dari browser (admin) menunggu.
-  - 26 Nov 2026: aksi per baris ditambahkan: Edit nama/peran/rotasi, nonaktifkan/aktifkan, reset sandi sementara, pencarian/filter. Guard server mencegah admin menonaktifkan/menurunkan diri dan menghilangkan admin aktif terakhir. Saran `budi1/budi2/budi3` tersedia saat username kembar. Edge Functions `admin-ubah-user` dan `admin-aktifkan` dideploy. Uji browser produksi belum dijalankan.
+  - 26 Nov 2026: aksi per baris ditambahkan: Edit nama/peran/rotasi, nonaktifkan/aktifkan, reset sandi sementara, pencarian/filter. Guard server mencegah admin menonaktifkan/menurunkan diri dan menghilangkan admin aktif terakhir. Saran `budi1/budi2/budi3` tersedia saat username kembar. Edge Functions `admin-ubah-user` dan `admin-aktifkan` dideploy. Uji browser production dikonfirmasi lulus oleh pemilik.
 - [x] **1.6 Langkah 3: seed grup dan uji akurasi.** Jalankan `seed-tim.sql` (panduan 5.5), lalu `uji-akurasi.sql`.
   - Selesai bila: uji akurasi **0 baris** dan `cakupan_harian(...) where kurang` **0 baris**.
   - 25 Nov 2026: `seed-tim.sql` dijalankan (3 grup, 3 periode, 6 anggota). Uji akurasi dijalankan sebagai sesi `authenticated`: **0 baris**. `cakupan_harian('2026-11-12','2026-12-31')`: **50 hari, 0 kurang**, tepat 2 pagi + 2 malam tiap hari.
@@ -76,12 +76,15 @@ npx supabase link --project-ref <PROJECT_REF>
 
 ## Fase 2
 
-- [ ] **2.1 Wewenang supervisor.** Migrasi 0007 (`DATABASE.md` bagian 1) + halaman Kelola → Wewenang.
+- [x] **2.1 Wewenang supervisor.** Migrasi 0008 + halaman Kelola → Wewenang.
   - Selesai bila: supervisor tanpa wewenang atas grup ditolak saat memproses pengajuan grup itu.
-- [ ] **2.2 Tukar shift.** `ajukan_tukar`, `jawab_tukar`, `proses_tukar` (dengan `berwenang_atas`), halaman Tukar, notifikasi.
+  - 26 Nov 2026: tabel `wewenang_supervisor`, RLS admin-only, fungsi `berwenang_atas`, halaman `kelola/wewenang`, dan pengujian browser admin dikonfirmasi lulus. Migrasi diterapkan ke production.
+- [x] **2.2 Tukar shift.** `ajukan_tukar`, `jawab_tukar`, `proses_tukar` (dengan `berwenang_atas`), halaman Tukar, notifikasi.
   - Selesai bila: semua kasus uji tukar di `TESTING.md` lolos.
+  - 26 Nov 2026: alur pengajuan, jawaban rekan, persetujuan pengelola, notifikasi, pembatasan sesama karyawan, dan pemisahan label `Ajukan Tukar`/`Persetujuan Tukar` selesai. Uji browser production dikonfirmasi lulus oleh pemilik.
 - [ ] **2.3 Cuti/izin/sakit.** Unggah bukti, `ajukan_absen`, `proses_absen`, `saran_pengganti`, halaman Absen.
   - Selesai bila: bukti wajib untuk sakit dan izin; file orang lain tidak bisa dibuka.
+  - 26 Nov 2026: implementasi awal dibuat (`0011_absen.sql`, `src/lib/absen.ts`, halaman `absen`). Bukti tidak dihapus otomatis; penghapusan manual admin. Menunggu uji, review keamanan, dan penyempurnaan pemilihan pengganti.
 - [ ] **2.4 Rekap bulanan.** Halaman Rekap dari `rekap_bulanan`.
   - Selesai bila: cocok dengan hitungan manual untuk satu bulan.
 - [ ] **2.5 Ekspor.** Excel (ExcelJS) dan PDF (jsPDF + autotable).

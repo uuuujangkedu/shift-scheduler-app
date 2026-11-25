@@ -55,7 +55,7 @@ Pilih bawaan yang aman dan catat bila keputusan akhirnya berbeda.
 | # | Pertanyaan | Bawaan sementara | Perlu diputuskan oleh |
 |---|---|---|---|
 | 1 | **Jeda malam → pagi.** Orang yang kerja MALAM (selesai 08:00) lalu PAGI keesokan harinya (mulai 08:00) tidak punya waktu istirahat sama sekali. Rotasi normal tidak pernah menghasilkannya; hanya tukar shift yang bisa. Mau diizinkan, diberi peringatan, atau diblokir? | `peringatan` (aturan `malam_ke_pagi`) | Supervisor / pemilik proyek |
-| 2 | **Lama simpan data** (riwayat perubahan dan bukti sakit/izin), dan siapa yang memutuskan. Surat dokter adalah data kesehatan | Belum ada penghapusan otomatis | Atasan/HRD |
+| 2 | **Lama simpan data** (riwayat perubahan) | Belum ada penghapusan otomatis | Atasan/HRD |
 | 3 | **Persetujuan atasan/HRD** untuk menyimpan data karyawan dan bukti kesehatan di layanan cloud pihak ketiga | Belum dipakai sungguhan sebelum ada persetujuan | Atasan/HRD |
 | 4 | **Notifikasi di luar aplikasi** (mis. Telegram) | Ditinjau setelah uji coba | Pemilik proyek |
 | 5 | **Tim lain dalam satu aplikasi.** `cakupan_harian` menghitung semua orang yang ikut rotasi dengan minimum global 2. Bila tim lain ditambahkan, hitungan per tim akan tercampur | Tambahkan tim lain hanya setelah ada keputusan cara menghitung minimum per tim/grup | Pemilik proyek |
@@ -68,6 +68,7 @@ Pilih bawaan yang aman dan catat bila keputusan akhirnya berbeda.
 | 12 | **Versi SvelteKit.** Versi terbaru (3.x) menghapus `svelte.config.js`, alias `$lib`, dan `adapter-static` versi lama; dokumen di repo memakai cara 2.x | Dipasang SvelteKit 2.x (`2.70.4`, Vite 5, adapter-static 3) agar cocok dengan `ARCHITECTURE.md`; naik ke 3.x berarti memperbarui dokumen | Pemilik proyek |
 | 13 | Letak proyek: akar repo ini, bukan subfolder `jadwal-shift/` seperti di `ARCHITECTURE.md` | Akar repo dipakai karena dokumen sudah ada di sana | Pemilik proyek |
 | 14 | **Hosting frontend: Vercel atau shared hosting?** Keputusan terkunci menyebut shared hosting; akun Vercel sudah disiapkan | `vercel.json` dipakai (`framework: null`, keluaran `build/`, rewrite SPA); `static/.htaccess` tetap disimpan untuk shared hosting | Pemilik proyek |
+| 15 | **Lama simpan bukti absen** | Tidak dihapus otomatis; penghapusan dilakukan manual oleh admin bila diperlukan | Pemilik proyek, 26 Nov 2026 |
 
 ## Catatan
 
