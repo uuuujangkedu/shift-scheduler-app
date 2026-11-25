@@ -70,7 +70,7 @@ npx supabase link --project-ref <PROJECT_REF>
   - 26 Nov 2026: gaya cetak global menyembunyikan bilah/navigasi/saringan, melepas tinggi dan gulir cangkang, menonaktifkan sticky, mengubah chip menjadi kotak hitam-putih, dan mengulang kepala tabel per halaman. `lang="id"` + `theme-color` sudah ada. Keadaan kosong/galat sudah menyediakan kalimat singkat + "Coba lagi". Check 0 error, 17/17 uji, build jalan.
   - 25 Nov 2026: cangkang aplikasi jadi tinggi penuh (`100dvh`); kepala, navigasi, dan kontrol tetap diam, hanya area jadwal yang menggulir (tabel: kolom tanggal + baris judul menempel, keterangan status menempel di bawah).
 - [ ] **1.14 Rilis Fase 1.** Ikuti `DEPLOYMENT.md`; semua kotak daftar periksa rilis tercentang.
-  - 26 Nov 2026: uji akurasi dijalankan di Supabase SQL Editor; **Success. No rows returned**. Cek RLS tabel juga menghasilkan 0 baris.
+  - 26 Nov 2026: checklist Auth, RLS, akurasi, keamanan karyawan, mode ubah, pemberitahuan, Kelola grup, bucket `bukti`, Android, iPhone, desktop, HTTPS, dan catatan operasional dikonfirmasi pemilik. Bucket `bukti`: private, batas 5 MB, MIME JPEG/PNG/PDF. Backup pertama ditunda sampai production siap; persetujuan HRD belum dikonfirmasi.
 
 ## Fase 2
 

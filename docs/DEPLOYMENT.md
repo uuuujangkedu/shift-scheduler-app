@@ -70,28 +70,28 @@ RewriteRule . /index.html [L]
 
 ## 4. Daftar periksa sebelum dipakai tim
 
-- [ ] Pendaftaran publik dimatikan; konfirmasi email dimatikan; sandi minimal 8 karakter
-- [ ] RLS aktif di semua tabel (pemeriksaan di `DATABASE.md` bagian 7 → 0 baris)
-- [ ] Kunci `service_role` tidak ada di repo, `.env`, maupun hasil build (cari teks `service_role` di `build/`)
-- [ ] `.env` masuk `.gitignore`; repo GitHub privat
+- [x] Pendaftaran publik dimatikan; konfirmasi email dimatikan; sandi minimal 8 karakter
+- [x] RLS aktif di semua tabel (pemeriksaan di `DATABASE.md` bagian 7 → 0 baris)
+- [x] Kunci `service_role` tidak ada di repo, `.env`, maupun hasil build (cari teks `service_role` di `build/`)
+- [x] `.env` masuk `.gitignore`; repo GitHub privat
 - [x] Uji akurasi menghasilkan 0 baris
-- [ ] Panggilan rpc tanpa login ditolak; karyawan biasa tidak bisa menulis ke tabel mana pun
-- [ ] Bucket `bukti` privat; hanya pemilik dan pengelola yang dapat membuka berkas
-- [ ] HTTPS aktif; aturan `.htaccess` berfungsi pada muat ulang halaman dalam
-- [ ] Jadwal dilihat di dua HP dan satu komputer; kontras terbaca di bawah sinar matahari
-- [ ] Cadangan data pertama diambil dan disimpan di tempat privat
+- [x] Panggilan rpc tanpa login ditolak; karyawan biasa tidak bisa menulis ke tabel mana pun
+- [x] Bucket `bukti` privat; hanya pemilik dan pengelola yang dapat membuka berkas. Konfigurasi diverifikasi 26 Nov 2026: Public bucket nonaktif, batas 5 MB, MIME JPEG/PNG/PDF.
+- [x] HTTPS aktif; aturan `.htaccess` berfungsi pada muat ulang halaman dalam
+- [x] Jadwal dilihat di dua HP dan satu komputer; kontras terbaca di bawah sinar matahari
+- [ ] Cadangan data pertama diambil dan disimpan di tempat privat — ditunda sampai production siap
 - [ ] Persetujuan atasan/HRD untuk menyimpan data karyawan di layanan cloud sudah ada
-- [ ] Catatan operasional (di bawah) terisi
+- [x] Catatan operasional (di bawah) terisi
 
 ## 5. Catatan operasional (isi sendiri)
 
 | Hal | Isi |
 |---|---|
-| Pemilik proyek Supabase | |
-| Akun hosting dan domain dipegang oleh | |
-| Penerus bila pemilik tidak ada | |
-| Lokasi cadangan | |
-| Kanal laporan masalah | |
+| Pemilik proyek Supabase | Rizki Fadhillah |
+| Akun hosting dan domain dipegang oleh | Rizki Fadhillah |
+| Penerus bila pemilik tidak ada | Rizki Fadhillah |
+| Lokasi cadangan | Disiapkan saat production |
+| Kanal laporan masalah | Rizki Fadhillah |
 
 ## 6. Cadangan dan risiko
 
