@@ -21,7 +21,7 @@ Aplikasi web jadwal shift untuk tim kerja bergilir (pelabuhan), menggantikan Goo
 | `TESTING.md` | Uji akurasi, keamanan, tanggal, perangkat | Setelah tiap langkah |
 | `DEPLOYMENT.md` | Build, unggah, `.htaccess`, daftar periksa rilis | Saat rilis |
 | `DECISIONS.md` | Keputusan terkunci dan pertanyaan yang masih terbuka | Saat ragu |
-| `docs/panduan-pembuatan-jadwal-shift.md` | Sumber SQL lengkap dan kode contoh | Salin SQL dari sini |
+| `panduan-pembuatan-jadwal-shift.md` | Sumber SQL lengkap dan kode contoh | Salin SQL dari sini |
 
 Jika dua dokumen bertentangan, urutan prioritasnya: `DECISIONS.md` > `DATABASE.md` (bagian "Perubahan atas panduan") > panduan asli > dokumen lain.
 

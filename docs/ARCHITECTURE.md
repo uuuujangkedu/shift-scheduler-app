@@ -58,7 +58,7 @@ jadwal-shift/
       (app)/+page.svelte       Jadwal
       (app)/tukar/  absen/  rekap/  riwayat/  kelola/
   static/.htaccess
-  docs/panduan-pembuatan-jadwal-shift.md
+  panduan-pembuatan-jadwal-shift.md
   .env.example
 ```
 

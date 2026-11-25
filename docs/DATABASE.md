@@ -1,6 +1,6 @@
 # DATABASE
 
-Ringkasan model data, fungsi, dan keamanan. **SQL lengkap ada di `docs/panduan-pembuatan-jadwal-shift.md` bagian 5.2**; salin dari sana ke berkas migrasi. Berkas ini menjelaskan maksudnya dan memuat **perubahan yang harus diterapkan di atas SQL panduan**.
+Ringkasan model data, fungsi, dan keamanan. **SQL lengkap ada di `panduan-pembuatan-jadwal-shift.md` bagian 5.2**; salin dari sana ke berkas migrasi. Berkas ini menjelaskan maksudnya dan memuat **perubahan yang harus diterapkan di atas SQL panduan**.
 
 > SQL panduan ditulis dengan teliti dan rumus rotasinya sudah dicocokkan dengan data Sheets, tetapi **belum dijalankan di Postgres sungguhan**. Jalankan di proyek percobaan, lalu pastikan uji di `TESTING.md` lolos.
 
