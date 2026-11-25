@@ -82,6 +82,12 @@ export function labelBulan(tahun: number, bulan: number): string {
   return `${BULAN[bulan - 1]} ${tahun}`;
 }
 
+/** Waktu untuk daftar pemberitahuan: "26/11/2026 14:30" menurut Asia/Jakarta. */
+export function tampilWaktu(iso: string): string {
+  const w = waktuJakarta(new Date(iso));
+  return `${tampilTanggal(w.tanggal)} ${String(w.jam).padStart(2, '0')}:${String(w.menit).padStart(2, '0')}`;
+}
+
 /** 0 = Minggu, 6 = Sabtu. */
 export function hariMinggu(tanggal: string): number {
   return keTanggal(tanggal).getUTCDay();

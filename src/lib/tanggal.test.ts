@@ -10,6 +10,7 @@ import {
   labelTanggal,
   tambahHari,
   tampilTanggal,
+  tampilWaktu,
   waktuJakarta
 } from './tanggal.ts';
 
@@ -32,6 +33,13 @@ test('akhirBulan', () => {
 test('tampilTanggal memakai DD/MM/YYYY tanpa mengubah teks tersimpan', () => {
   assert.equal(tampilTanggal('2026-11-12'), '12/11/2026');
   assert.equal(tampilTanggal('2026-01-05'), '05/01/2026');
+});
+
+test('tampilWaktu menampilkan tanggal dan jam Jakarta', () => {
+  // 2026-11-26 07:30 UTC = 14:30 WIB.
+  assert.equal(tampilWaktu('2026-11-26T07:30:00Z'), '26/11/2026 14:30');
+  // 25 Nov 22:00 UTC = 26 Nov 05:00 WIB (melintasi tanggal).
+  assert.equal(tampilWaktu('2026-11-25T22:00:00Z'), '26/11/2026 05:00');
 });
 
 test('labelBulan dan daftarTanggal', () => {

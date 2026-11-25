@@ -125,7 +125,7 @@ Tiga tampilan; pilihan terakhir diingat di perangkat:
 
 **Kelola** (admin): pengguna, grup dan anggota, pola, aturan, wewenang supervisor.
 
-**Pemberitahuan:** tulisan "Pemberitahuan (3)" di bilah atas; membuka daftar. Tanpa ikon lonceng.
+**Pemberitahuan:** tulisan "Pemberitahuan (3)" di bilah atas; membuka daftar. Tanpa ikon lonceng. Baris belum dibaca diberi batang kiri aksen dan teks "Belum dibaca"; ketuk baris menandai dibaca, ada juga "Tandai semua dibaca".
 
 **Keadaan kosong dan galat:** satu kalimat biasa, misalnya "Belum ada pengajuan." atau "Gagal memuat jadwal. Coba lagi." dengan tombol "Coba lagi".
 

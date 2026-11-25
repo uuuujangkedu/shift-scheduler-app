@@ -49,14 +49,22 @@ jadwal-shift/
       supabase.ts
       tanggal.ts        semua hitung tanggal (Asia/Jakarta)
       jadwal.ts         ambil dan susun data jadwal
-      komponen/         Chip, TabelJadwal, KalenderJadwal, HarianJadwal, DialogUbah
+      jadwal-hari.ts    kelompok/saring/banner per hari
+      kelola.ts         akun pengguna (Edge Function)
+      kelola-grup.ts    grup, periode, anggota, pola, aturan
+      notifikasi.ts     daftar, tanda dibaca, langganan Realtime
+      pola.ts           baca/tulis teks pola rotasi
+      komponen/         Chip, TabelJadwal, KalenderJadwal, HarianJadwal,
+                        DialogUbah, Pemberitahuan, PilihanTampilan
       ekspor/           excel.ts, pdf.ts
     routes/
       +layout.ts        ssr = false
       masuk/+page.svelte
       (app)/+layout.svelte     penjaga login, bilah atas, navigasi
       (app)/+page.svelte       Jadwal
-      (app)/tukar/  absen/  rekap/  riwayat/  kelola/
+      (app)/kelola/+layout.svelte   sub-navigasi Kelola
+      (app)/kelola/pengguna/   (app)/kelola/grup/
+      (app)/tukar/  absen/  rekap/  riwayat/
   static/.htaccess
   docs/                AGENTS, TASKS, DESIGN, DATABASE, ARCHITECTURE, PRD,
                        TESTING, DEPLOYMENT, DECISIONS, panduan-pembuatan-jadwal-shift

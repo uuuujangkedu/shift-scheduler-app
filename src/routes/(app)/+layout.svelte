@@ -2,6 +2,7 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { onMount } from 'svelte';
+  import Pemberitahuan from '$lib/komponen/Pemberitahuan.svelte';
   import { supabase } from '$lib/supabase';
 
   let { children } = $props();
@@ -10,6 +11,7 @@
   let galat = $state('');
   let nama = $state('');
   let peran = $state('');
+  let saya = $state('');
 
   async function muat() {
     galat = '';
@@ -48,6 +50,7 @@
 
     nama = profil.nama;
     peran = profil.peran;
+    saya = data.session.user.id;
     siap = true;
   }
 
@@ -71,6 +74,7 @@
     <header class="bilah">
       <span class="judul">Jadwal Shift</span>
       <span class="aku">
+        <Pemberitahuan {saya} />
         {nama}
         <button class="tautan" onclick={keluar}>Keluar</button>
       </span>
