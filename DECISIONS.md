@@ -64,6 +64,7 @@ Pilih bawaan yang aman dan catat bila keputusan akhirnya berbeda.
 | 11 | Domain email sintetis (mis. `jadwal.domainmu.com`) | Diuji dengan satu pengguna dulu | Pemilik proyek |
 | 12 | **Versi SvelteKit.** Versi terbaru (3.x) menghapus `svelte.config.js`, alias `$lib`, dan `adapter-static` versi lama; dokumen di repo memakai cara 2.x | Dipasang SvelteKit 2.x (`2.70.4`, Vite 5, adapter-static 3) agar cocok dengan `ARCHITECTURE.md`; naik ke 3.x berarti memperbarui dokumen | Pemilik proyek |
 | 13 | Letak proyek: akar repo ini, bukan subfolder `jadwal-shift/` seperti di `ARCHITECTURE.md` | Akar repo dipakai karena dokumen sudah ada di sana | Pemilik proyek |
+| 14 | **Hosting frontend: Vercel atau shared hosting?** Keputusan terkunci menyebut shared hosting; akun Vercel sudah disiapkan | `vercel.json` dipakai (`framework: null`, keluaran `build/`, rewrite SPA); `static/.htaccess` tetap disimpan untuk shared hosting | Pemilik proyek |
 
 ## Catatan
 
