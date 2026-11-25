@@ -30,6 +30,7 @@
 </script>
 
 <main class="masuk">
+  <a class="kembali" href="/">← Kembali ke jadwal</a>
   <h1>Jadwal Shift</h1>
 
   <form onsubmit={masuk}>
@@ -77,6 +78,12 @@
     max-width: 360px;
     margin: 0 auto;
     padding: 24px 16px;
+  }
+
+  .kembali {
+    display: inline-block;
+    margin-bottom: 16px;
+    color: var(--accent);
   }
 
   form {
