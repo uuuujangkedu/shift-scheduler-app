@@ -80,7 +80,7 @@ RewriteRule . /index.html [L]
 - [x] HTTPS aktif; aturan `.htaccess` berfungsi pada muat ulang halaman dalam
 - [x] Jadwal dilihat di dua HP dan satu komputer; kontras terbaca di bawah sinar matahari
 - [ ] Cadangan data pertama diambil dan disimpan di tempat privat — ditunda sampai production siap
-- [ ] Persetujuan atasan/HRD untuk menyimpan data karyawan di layanan cloud sudah ada
+- [x] Persetujuan atasan/HRD: tidak berlaku — aplikasi digunakan internal oleh Rizki Fadhillah; persetujuan HRD formal belum diperlukan.
 - [x] Catatan operasional (di bawah) terisi
 
 ## 5. Catatan operasional (isi sendiri)
