@@ -43,8 +43,6 @@
 
 <style>
   .bungkus {
-    border: 1px solid var(--line);
-    background: var(--surface);
     /* Batasi lebar papan di layar lebar agar kolom tak melar; sejajar Kalender. */
     max-width: 1000px;
     margin: 0 auto;
@@ -54,9 +52,12 @@
     border-collapse: separate;
     border-spacing: 0;
     /*
-     * Selalu selebar wadah; bila isi lebih lebar dari wadah, tabel melebihi
-     * dan digulir (kolom tak pernah menyempit di bawah isinya).
+     * Latar dan garis di tabel, bukan di .bungkus: bila isi lebih lebar dari
+     * wadah, tabel melimpah keluar .bungkus; dengan latar di tabel, kolom yang
+     * melimpah tetap berlatar sama (tidak menampakkan latar halaman yang gelap).
      */
+    background: var(--surface);
+    border: 1px solid var(--line);
     width: 100%;
     font-size: 15px;
     font-variant-numeric: tabular-nums;
@@ -101,6 +102,7 @@
     text-align: left;
     /* Garis beku lebih tegas + bayangan: nama yang tergeser ke bawah kolom ini
        terbaca sebagai "tertutup kolom beku", bukan teks rusak. */
+    border-left: 1px solid var(--line);
     border-right: 2px solid var(--control);
     box-shadow: 6px 0 8px -6px rgb(0 0 0 / 0.5);
   }
