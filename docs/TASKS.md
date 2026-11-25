@@ -83,6 +83,9 @@ npx supabase link --project-ref <PROJECT_REF>
   - Selesai bila: semua kasus uji tukar di `TESTING.md` lolos.
   - 26 Nov 2026: alur pengajuan, jawaban rekan, persetujuan pengelola, pembatalan oleh pemohon, notifikasi, pembatasan sesama karyawan, dan pemisahan label `Ajukan Tukar`/`Persetujuan Tukar` selesai. Uji browser production dikonfirmasi lulus oleh pemilik.
 - [ ] **2.3 Cuti/izin/sakit.** Unggah bukti, `ajukan_absen`, `proses_absen`, `saran_pengganti`, halaman Absen.
+  - 26 Nov 2026: implementasi awal dibuat (`0011_absen.sql`, `src/lib/absen.ts`, halaman `absen`). Bukti tidak dihapus otomatis; penghapusan manual admin. Menunggu uji, review keamanan, dan penyempurnaan pemilihan pengganti.
+- [x] **2.9 Jadwal publik mingguan.** Jadwal Senin–Minggu berjalan tanpa login, responsif mobile.
+  - 26 Nov 2026: RPC `jadwal_minggu_publik`, halaman `/publik`, tautan dari login. Menampilkan nama lengkap dan status shift sesuai persetujuan pemilik.
   - Selesai bila: bukti wajib untuk sakit dan izin; file orang lain tidak bisa dibuka.
   - 26 Nov 2026: implementasi awal dibuat (`0011_absen.sql`, `src/lib/absen.ts`, halaman `absen`). Bukti tidak dihapus otomatis; penghapusan manual admin. Menunggu uji, review keamanan, dan penyempurnaan pemilihan pengganti.
 - [ ] **2.4 Rekap bulanan.** Halaman Rekap dari `rekap_bulanan`.
