@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'; import { supabase } from '$lib/supabase'; import { ajukanTukar, jawabTukar, muatTukar, prosesTukar, type Tukar } from '$lib/tukar'; import { tampilTanggal } from '$lib/tanggal';
   let saya=$state(''); let orang=$state<{id:string;nama:string}[]>([]); let daftar=$state<Tukar[]>([]); let t1=$state(''); let t2=$state(''); let rekan=$state(''); let alasan=$state(''); let galat=$state(''); let kabar=$state(''); let peran=$state('');
-  async function muat(){const u=await supabase.auth.getUser();saya=u.data.user?.id??'';const p=await supabase.from('profiles').select('id,nama,peran').eq('aktif',true).neq('id',saya).order('nama');orang=(p.data??[]) as {id:string;nama:string}[];peran=(p.data?.find((x)=>x.id===saya) as {peran?:string}|undefined)?.peran??'';daftar=await muatTukar()}
+  async function muat(){const u=await supabase.auth.getUser();saya=u.data.user?.id??'';const p=await supabase.from('profiles').select('id,nama,peran').eq('aktif',true).eq('peran','karyawan').neq('id',saya).order('nama');orang=(p.data??[]) as {id:string;nama:string}[];peran=(p.data?.find((x)=>x.id===saya) as {peran?:string}|undefined)?.peran??'';daftar=await muatTukar()}
   async function kirim(e:SubmitEvent){e.preventDefault();galat='';kabar='';try{await ajukanTukar(rekan,t1,t2||null,alasan);kabar='Permintaan tukar dikirim.';t1='';t2='';rekan='';alasan='';daftar=await muatTukar()}catch{galat='Gagal mengirim permintaan.'}}
   async function jawab(id:number,ok:boolean){try{await jawabTukar(id,ok);daftar=await muatTukar()}catch{galat='Gagal menjawab permintaan.'}}
   async function proses(id:number,ok:boolean){try{await prosesTukar(id,ok,'');daftar=await muatTukar()}catch{galat='Gagal memproses permintaan.'}}
