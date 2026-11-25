@@ -58,7 +58,8 @@ jadwal-shift/
       (app)/+page.svelte       Jadwal
       (app)/tukar/  absen/  rekap/  riwayat/  kelola/
   static/.htaccess
-  panduan-pembuatan-jadwal-shift.md
+  docs/                AGENTS, TASKS, DESIGN, DATABASE, ARCHITECTURE, PRD,
+                       TESTING, DEPLOYMENT, DECISIONS, panduan-pembuatan-jadwal-shift
   .env.example
 ```
 
