@@ -1,0 +1,73 @@
+# TASKS
+
+Kerjakan urut dari atas, satu langkah per sesi/commit. Centang bila **kriteria selesai** terpenuhi dan uji yang disebut sudah lolos (`TESTING.md`).
+
+## Fase 0: Persiapan
+
+- [ ] **0.1 Proyek Supabase.** Buat proyek baru, region **Southeast Asia (Singapore)**. Catat Project URL, kunci publik, dan project ref.
+  - Selesai bila: ketiganya tercatat di tempat privat (bukan di repo).
+- [ ] **0.2 Pengaturan Auth.** Authentication → Settings: matikan *Allow new users to sign up*; matikan *Confirm email*; sandi minimal 8; isi *Site URL* dengan alamat aplikasi.
+  - Selesai bila: pendaftaran publik terbukti ditolak.
+- [ ] **0.3 Repo dan alat.** Repo GitHub privat; Node.js LTS dan Git terpasang. Salin panduan ke `docs/panduan-pembuatan-jadwal-shift.md`.
+- [ ] **0.4 Domain sintetis.** Putuskan domain email login (mis. `jadwal.domainmu.com`). Uji dengan **satu** pengguna dulu; bila format ditolak, ganti domain.
+- [x] **0.5 Kerangka proyek.**
+
+```powershell
+npx sv create jadwal-shift          # SvelteKit minimal, TypeScript, tanpa Tailwind
+cd jadwal-shift
+npm i @supabase/supabase-js @fontsource/ibm-plex-sans @fontsource/ibm-plex-mono
+npm i -D @sveltejs/adapter-static
+npx supabase init
+npx supabase login
+npx supabase link --project-ref <PROJECT_REF>
+```
+
+  Lalu atur `svelte.config.js` (adapter-static, `fallback: 'index.html'`), `src/routes/+layout.ts` (`ssr = false`), `.env.example`, `.gitignore` (termasuk `.env`).
+  - Selesai bila: `npm run dev` tampil dan `npm run build` menghasilkan folder `build/`.
+
+## Fase 1: MVP
+
+- [ ] **1.1 Migrasi 1–4.** Buat dengan `npx supabase migration new skema|fungsi|keamanan|seed_aturan`, isi dari panduan 5.2, terapkan `npx supabase db push`. Terapkan perubahan di `DATABASE.md` bagian 1 (`bukti_wajib_untuk = 'sakit,izin'`).
+  - Selesai bila: migrasi berjalan tanpa galat di proyek percobaan; pemeriksaan "tabel tanpa RLS" menghasilkan 0 baris.
+- [ ] **1.2 Admin pertama.** Buat manual lewat Dashboard → Authentication → Users (`admin@<domain>`, *Auto confirm*), lalu `insert into profiles` dari panduan 5.3.
+- [ ] **1.3 Edge Function.** `admin-buat-user`, `admin-reset-sandi`, `admin-nonaktifkan`. Atur `EMAIL_DOMAIN` dan `ALLOWED_ORIGIN` lewat `npx supabase secrets set`, lalu deploy.
+  - Selesai bila: pemanggil non-admin ditolak (403) dan pemanggil tanpa login ditolak (401).
+- [ ] **1.4 Langkah 1 UI: login.** Login + penjaga rute + bilah atas + keluar + ganti sandi pertama (`selesai_ganti_sandi`).
+  - Selesai bila: login berhasil; salah username dan salah sandi menampilkan pesan yang sama; pengguna tidak aktif ditolak.
+- [ ] **1.5 Langkah 2 UI: Kelola → Pengguna.** Formulir memanggil `admin-buat-user`. Buat admin, 5 supervisor (gultom, budi, aziz, ade, setiawan), dan 6 karyawan (al, rizki, hartoyo, ridho, mamad, luqman).
+  - Selesai bila: semua akun bisa masuk dengan sandi sementara dan diminta menggantinya.
+- [ ] **1.6 Langkah 3: seed grup dan uji akurasi.** Jalankan `seed-tim.sql` (panduan 5.5), lalu `uji-akurasi.sql`.
+  - Selesai bila: uji akurasi **0 baris** dan `cakupan_harian(...) where kurang` **0 baris**.
+- [ ] **1.7 Langkah 4: tampilan Tabel.** Navigasi bulan, penanda hari ini dan kolom sendiri, kolom per grup, komponen `Chip`.
+  - Selesai bila: November dan Desember 2026 tampil sama dengan Sheets; pindah bulan tidak menggeser tanggal.
+- [ ] **1.8 Langkah 5: Harian dan Kalender.** Pilihan tampilan tersimpan di `localStorage` (`try/catch`); Harian bawaan di HP.
+- [ ] **1.9 Langkah 6: pencarian dan banner.** Pencarian nama, filter status, "Hanya saya", banner "Shift berikutnya" (dihitung di browser).
+  - Selesai bila: banner benar pada pergantian tengah malam dan di shift malam yang melewati tengah malam.
+- [ ] **1.10 Langkah 7: mode ubah.** Dialog ubah untuk admin/supervisor, termasuk "Kembalikan ke rotasi".
+  - Selesai bila: karyawan biasa tidak bisa menulis (uji RLS); karyawan terkait menerima pemberitahuan.
+- [ ] **1.11 Langkah 8: Kelola grup dan aturan.** Formulir grup & anggota, pola, dan aturan.
+- [ ] **1.12 Langkah 9: pemberitahuan.** Daftar, penanda dibaca, langganan Realtime.
+- [ ] **1.13 Gaya cetak dan rapikan.** `@media print` untuk tampilan Tabel, keadaan kosong dan galat, `lang="id"`, `theme-color`.
+- [ ] **1.14 Rilis Fase 1.** Ikuti `DEPLOYMENT.md`; semua kotak daftar periksa rilis tercentang.
+
+## Fase 2
+
+- [ ] **2.1 Wewenang supervisor.** Migrasi 0005 (`DATABASE.md` bagian 1) + halaman Kelola → Wewenang.
+  - Selesai bila: supervisor tanpa wewenang atas grup ditolak saat memproses pengajuan grup itu.
+- [ ] **2.2 Tukar shift.** `ajukan_tukar`, `jawab_tukar`, `proses_tukar` (dengan `berwenang_atas`), halaman Tukar, notifikasi.
+  - Selesai bila: semua kasus uji tukar di `TESTING.md` lolos.
+- [ ] **2.3 Cuti/izin/sakit.** Unggah bukti, `ajukan_absen`, `proses_absen`, `saran_pengganti`, halaman Absen.
+  - Selesai bila: bukti wajib untuk sakit dan izin; file orang lain tidak bisa dibuka.
+- [ ] **2.4 Rekap bulanan.** Halaman Rekap dari `rekap_bulanan`.
+  - Selesai bila: cocok dengan hitungan manual untuk satu bulan.
+- [ ] **2.5 Ekspor.** Excel (ExcelJS) dan PDF (jsPDF + autotable).
+  - Selesai bila: berkas terbuka dan tercetak benar; teks status tetap terbaca.
+- [ ] **2.6 Riwayat.** Halaman Riwayat perubahan untuk pengelola.
+- [ ] **2.7 Cadangan data.** Tombol admin mengekspor semua tabel ke satu berkas Excel.
+- [ ] **2.8 PWA (opsional).** Manifest + service worker.
+
+## Aturan umum tiap langkah
+
+1. Baca dokumen yang relevan, kerjakan, jalankan uji terkait.
+2. Satu commit per langkah, pesan singkat bahasa Indonesia.
+3. Bila menemukan keputusan yang belum ada, catat di `DECISIONS.md` (Terbuka) dan pilih bawaan yang aman; jangan menebak diam-diam.

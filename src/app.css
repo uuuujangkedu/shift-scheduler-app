@@ -1,0 +1,74 @@
+:root {
+  --bg: #F5F3EE;
+  --surface: #FFFFFF;
+  --ink: #1C1F23;
+  --muted: #5A626B;
+  --line: #D8D4CA;
+  --control: #868B92;
+  --accent: #0A5A8C;
+  --danger: #A32121;
+
+  --pagi-bg: #F7DE94;
+  --pagi-ink: #3B2A00;
+  --malam-bg: #1F2D4D;
+  --malam-ink: #FFFFFF;
+  --off-bg: #E9E6DE;
+  --off-ink: #5A626B;
+  --absen-bg: #F0D9D5;
+  --absen-ink: #5C1A12;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121518;
+    --surface: #1A1E22;
+    --ink: #E9E7E2;
+    --muted: #9AA3AD;
+    --line: #2B3137;
+    --control: #6B747E;
+    --accent: #6DB3E0;
+    --danger: #F08A84;
+
+    --pagi-bg: #5C4710;
+    --pagi-ink: #F7DE94;
+    --malam-bg: #2E4170;
+    --malam-ink: #E8EEFF;
+    --off-bg: #242A30;
+    --off-ink: #9AA3AD;
+    --absen-bg: #5A2A24;
+    --absen-ink: #F5D5D0;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  line-height: 1.45;
+}
+
+input,
+select,
+button,
+textarea {
+  font: inherit;
+  min-height: 44px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+a {
+  color: var(--accent);
+}
