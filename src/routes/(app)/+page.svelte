@@ -54,6 +54,7 @@
     if (!jadwal || !saya) return undefined;
     // Banner hanya benar bila bulan yang dimuat adalah bulan berjalan.
     if (tahun !== Number(ini.slice(0, 4)) || bulan !== Number(ini.slice(5, 7))) return undefined;
+    // ponytail: batas = akhir bulan yang dimuat; bila shift berikutnya jatuh bulan depan, banner kosong.
     return shiftBerikutnya(
       (t) => jadwal!.sel.get(`${t}|${saya}`)?.status,
       sekarang,
