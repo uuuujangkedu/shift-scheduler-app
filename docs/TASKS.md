@@ -50,11 +50,11 @@ npx supabase link --project-ref <PROJECT_REF>
   - 25 Nov 2026 (celah kanan): `<table>` dibuat `width: 100%` supaya selalu mengisi lebar `.papan`; bila isi lebih lebar dari wadah, tabel melebihi dan digulir (kolom tak pernah menyempit di bawah isinya). Sebelumnya tabel lebih sempit dari wadahnya sehingga muncul pita kosong tanpa garis di kanan yang tampak seperti tabel terpotong. Kolom Tanggal yang menempel diberi bayangan tepi tipis agar sel yang menggulir di bawahnya tidak tampak terpotong begitu saja.
   - 25 Nov 2026 (hari ini): baris hari ini ditandai seluruh baris (`--ini-bg` di tema terang/gelap), bukan hanya tepi kiri kolom Tanggal; tepi kiri aksen dan tanggal tebal tetap ada.
   - 25 Nov 2026 (pita baris): baris berpita (`tbody tr:nth-child(even)`) dihapus. Pita membuat hari bergantian (Selasa/Kamis/Sabtu) tampak ditandai padahal itu hanya urutan baris, dan tidak sama antar-perangkat. Pemisah baris kini hanya garis `--line` per sel.
-  - 25 Nov 2026 (lebar papan): `.bungkus` dibatasi `max-width: 1000px` dan ditengahkan. Di layar lebar kolom tadinya melar sampai ~215 px (chip kecil di sel raksasa) - sangat berbeda dari HP (~68 px). Kini lebar kolom web dan HP sebanding; tampilan Tabel sejajar dengan batas Kalender.
+  - 25 Nov 2026 (lebar papan): awalnya `.bungkus` dibatasi `max-width: 1000px` dan ditengahkan karena di layar lebar kolom melar sampai ~215 px. Kemudian dibalik atas permintaan pemilik: di web papan mengisi penuh lebar halaman (batas 1000 px dibuang), sedangkan di HP tetap menggulir mendatar. Kalender tetap dibatasi 1000 px.
   - 25 Nov 2026 (kolom beku): diputuskan tetap menggulir mendatar di HP agar semua nama tampil utuh. Garis kanan kolom Tanggal dipertegas `2px var(--control)` + bayangan sehingga nama yang tergeser ke bawahnya terbaca sebagai kolom beku, bukan teks rusak.
   - 25 Nov 2026 (latar tabel): latar dan garis dipindah dari `.bungkus` ke `table`. Saat isi lebih lebar, tabel melimpah keluar `.bungkus`; sebelumnya sel yang melimpah transparan sehingga latar halaman (`--bg`, lebih gelap) tembus dan satu-dua kolom kanan tampak beda warna. Kini seluruh tabel berlatar `--surface` dan bergaris penuh.
-- [ ] **1.8 Langkah 5: Harian dan Kalender.** Pilihan tampilan tersimpan di `localStorage` (`try/catch`); Harian bawaan di HP.
-  - 25 Nov 2026: kode selesai — `PilihanTampilan`, `KalenderJadwal`, `HarianJadwal`, `jadwal-hari.ts` (+ uji), `min_per_shift` ikut dimuat. Uji 9/9, check 0 error, build jalan. Uji di HP dan muat ulang menunggu perangkat.
+- [x] **1.8 Langkah 5: Harian dan Kalender.** Pilihan tampilan tersimpan di `localStorage` (`try/catch`); Harian bawaan di HP.
+  - 25 Nov 2026: kode selesai — `PilihanTampilan`, `KalenderJadwal`, `HarianJadwal`, `jadwal-hari.ts` (+ uji), `min_per_shift` ikut dimuat. Uji 9/9, check 0 error, build jalan. Dikonfirmasi pemilik 25 Nov 2026: tiga tampilan dan ingatan pilihan sudah oke.
   - 25 Nov 2026 (saringan kalender): baris saringan dipindah ke luar cabang tampilan. Di Kalender hanya "Hanya saya" yang tampil (Cari nama dan Status tetap khusus Tabel/Harian); saat dicentang, jumlah tim (P/M dan "Kurang") disembunyikan sehingga sel hanya memuat jadwal sendiri.
 - [x] **1.9 Langkah 6: pencarian dan banner.** Pencarian nama, filter status, "Hanya saya", banner "Shift berikutnya" (dihitung di browser).
   - Selesai bila: banner benar pada pergantian tengah malam dan di shift malam yang melewati tengah malam.
@@ -71,7 +71,7 @@ npx supabase link --project-ref <PROJECT_REF>
 
 ## Fase 2
 
-- [ ] **2.1 Wewenang supervisor.** Migrasi 0006 (`DATABASE.md` bagian 1) + halaman Kelola → Wewenang.
+- [ ] **2.1 Wewenang supervisor.** Migrasi 0007 (`DATABASE.md` bagian 1) + halaman Kelola → Wewenang.
   - Selesai bila: supervisor tanpa wewenang atas grup ditolak saat memproses pengajuan grup itu.
 - [ ] **2.2 Tukar shift.** `ajukan_tukar`, `jawab_tukar`, `proses_tukar` (dengan `berwenang_atas`), halaman Tukar, notifikasi.
   - Selesai bila: semua kasus uji tukar di `TESTING.md` lolos.

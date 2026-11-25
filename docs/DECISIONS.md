@@ -32,7 +32,7 @@ Catatan keputusan proyek. Bila ragu, berkas ini menjadi rujukan pertama.
 | Excel | ExcelJS (bukan SheetJS) |
 | Variabel lingkungan | Berawalan `PUBLIC_` untuk yang dibaca browser |
 | Tim lain di Sheets | Disiapkan sendiri oleh admin lewat dashboard; tidak diimpor |
-| Tampilan tanggal | `DD-MM-YYYY` (`tampilTanggal`); teks tersimpan tetap `YYYY-MM-DD` |
+| Tampilan tanggal | `DD/MM/YYYY` (`tampilTanggal`); teks tersimpan tetap `YYYY-MM-DD` |
 
 ## Perubahan atas spesifikasi sebelumnya
 

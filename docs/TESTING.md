@@ -51,7 +51,7 @@ Untuk `src/lib/tanggal.ts`:
 | `labelTanggal('2026-12-01')` | `1 Selasa` |
 | `akhirBulan(2026, 11)` | `2026-11-30` |
 | `akhirBulan(2026, 12)` | `2026-12-31` |
-| `tampilTanggal('2026-11-12')` | `12-11-2026` |
+| `tampilTanggal('2026-11-12')` | `12/11/2026` |
 | `hariIni()` pada 00:30 WIB | tanggal WIB, bukan tanggal UTC hari sebelumnya |
 
 Uji `hariIni()` penting: server dan sebagian perangkat memakai UTC, sedangkan jadwal memakai Jakarta.
@@ -96,7 +96,7 @@ Uji `hariIni()` penting: server dan sebagian perangkat memakai UTC, sedangkan ja
 Dua HP (Android dan iPhone bila ada) dan satu komputer.
 
 - [ ] Login, keluar, ganti sandi pertama
-- [ ] Tiga tampilan jadwal; pilihan diingat setelah muat ulang
+- [x] Tiga tampilan jadwal; pilihan diingat setelah muat ulang
 - [ ] Admin/supervisor: ketuk sel Tabel atau nama Harian → dialog "Ubah jadwal"; karyawan biasa tidak bisa membukanya
 - [ ] Simpan ubah mengubah sel itu; "Kembalikan ke rotasi" mengembalikannya
 - [ ] Karyawan yang jadwalnya diubah menerima pemberitahuan "Jadwal berubah"

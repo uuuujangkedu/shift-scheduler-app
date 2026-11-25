@@ -11,14 +11,15 @@ Jawaban pemilik proyek setelah panduan ditulis. Bagian ini menang bila bertentan
 | # | Perubahan | Dampak |
 |---|---|---|
 | 1 | `aturan.bukti_wajib_untuk` bawaan menjadi `'sakit,izin'` (panduan: `'sakit'`) | Ubah baris seed di migrasi 4 |
-| 2 | Tabel baru `wewenang_supervisor` (supervisor ↔ grup) | Migrasi 0006 |
+| 2 | Tabel baru `wewenang_supervisor` (supervisor ↔ grup) | Migrasi 0007 (0006 dipakai untuk format tanggal pemberitahuan) |
 | 3 | `proses_tukar` dan `proses_absen` hanya boleh dijalankan supervisor yang berwenang atas grup pemohon, atau admin | Ganti pengecekan `adalah_pengelola()` |
 | 4 | Admin mengatur wewenang lewat halaman Kelola | UI Fase 2 |
 | 5 | Username kembar dibedakan angka (`budi1`, `budi2`) | Tidak ada perubahan skema; regex username sudah mengizinkan |
 | 6 | **Hak tabel harus diberikan eksplisit.** Proyek Supabase baru tidak lagi memberi hak bawaan ke `authenticated`/`service_role`; RLS saja tidak cukup dan semua akses ditolak "permission denied for table" | Migrasi 0005 (`grant`) |
 | 7 | **Kolom token `auth.users` harus `''`, bukan `NULL`.** Akun yang dibuat lewat `insert into auth.users` gagal login ("Database error querying schema") bila `confirmation_token`, `recovery_token`, `email_change`, `email_change_token_new`, `email_change_token_current`, `phone_change`, `phone_change_token`, `reauthentication_token` bernilai NULL | `supabase/buat-akun.sql` mengisinya `''` |
+| 8 | Isi pemberitahuan `notif_override` memakai `DD/MM/YYYY` (panduan: `DD-MM-YYYY`), seragam dengan `tampilTanggal()` | Migrasi 0006 |
 
-Draf migrasi 0006 (**belum diuji**):
+Draf migrasi 0007 (**belum diuji**):
 
 ```sql
 create table wewenang_supervisor (

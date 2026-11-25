@@ -66,9 +66,8 @@
 
 <style>
   .bungkus {
-    /* Batasi lebar papan di layar lebar agar kolom tak melar; sejajar Kalender. */
-    max-width: 1000px;
-    margin: 0 auto;
+    /* Papan mengisi penuh lebar halaman web; di HP sudah menggulir mendatar. */
+    min-width: 0;
   }
 
   table {

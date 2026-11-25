@@ -72,10 +72,10 @@ export function labelTanggal(tanggal: string): string {
   return `${hasil.getUTCDate()} ${HARI[hasil.getUTCDay()]}`;
 }
 
-/** Tampilan untuk pengguna: DD-MM-YYYY. Penyimpanan tetap YYYY-MM-DD. */
+/** Tampilan untuk pengguna: DD/MM/YYYY. Penyimpanan tetap YYYY-MM-DD. */
 export function tampilTanggal(tanggal: string): string {
   const [tahun, bulan, hari] = tanggal.split('-');
-  return `${hari}-${bulan}-${tahun}`;
+  return `${hari}/${bulan}/${tahun}`;
 }
 
 export function labelBulan(tahun: number, bulan: number): string {

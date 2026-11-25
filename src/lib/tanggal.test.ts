@@ -29,9 +29,9 @@ test('akhirBulan', () => {
   assert.equal(akhirBulan(2026, 12), '2026-12-31');
 });
 
-test('tampilTanggal memakai DD-MM-YYYY tanpa mengubah teks tersimpan', () => {
-  assert.equal(tampilTanggal('2026-11-12'), '12-11-2026');
-  assert.equal(tampilTanggal('2026-01-05'), '05-01-2026');
+test('tampilTanggal memakai DD/MM/YYYY tanpa mengubah teks tersimpan', () => {
+  assert.equal(tampilTanggal('2026-11-12'), '12/11/2026');
+  assert.equal(tampilTanggal('2026-01-05'), '05/01/2026');
 });
 
 test('labelBulan dan daftarTanggal', () => {
