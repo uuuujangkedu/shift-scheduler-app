@@ -7,7 +7,36 @@ export type Sel = { status: Status; sumber: string };
 
 export type Kolom = { id: string; nama: string; grup: string | null };
 
-export type JadwalBulan = { kolom: Kolom[]; sel: Map<string, Sel> };
+export type JadwalBulan = { kolom: Kolom[]; sel: Map<string, Sel>; min: number };
+
+export type Tampilan = 'tabel' | 'kalender' | 'harian';
+
+export const PILIHAN_TAMPILAN: { id: Tampilan; teks: string }[] = [
+  { id: 'tabel', teks: 'Tabel' },
+  { id: 'kalender', teks: 'Kalender' },
+  { id: 'harian', teks: 'Harian' }
+];
+
+const KUNCI_TAMPILAN = 'tampilan-jadwal';
+
+/** Pilihan terakhir di perangkat; di HP bawaan Harian. */
+export function tampilanAwal(): Tampilan {
+  try {
+    const simpan = localStorage.getItem(KUNCI_TAMPILAN);
+    if (simpan === 'tabel' || simpan === 'kalender' || simpan === 'harian') return simpan;
+  } catch {
+    // localStorage bisa diblokir; jatuh ke bawaan.
+  }
+  return window.matchMedia('(max-width: 639px)').matches ? 'harian' : 'tabel';
+}
+
+export function simpanTampilan(tampilan: Tampilan): void {
+  try {
+    localStorage.setItem(KUNCI_TAMPILAN, tampilan);
+  } catch {
+    // Diblokir: pilihan hanya berlaku sampai halaman dimuat ulang.
+  }
+}
 
 type BarisProfil = { id: string; nama: string; ikut_rotasi: boolean };
 type BarisAnggota = { profile_id: string; grup_rotasi: { nama: string } | null };
@@ -21,10 +50,11 @@ export async function muatBulan(tahun: number, bulan: number): Promise<JadwalBul
   const awal = `${tahun}-${String(bulan).padStart(2, '0')}-01`;
   const akhir = akhirBulan(tahun, bulan);
 
-  const [jadwal, profil, anggota] = await Promise.all([
+  const [jadwal, profil, anggota, aturan] = await Promise.all([
     supabase.rpc('jadwal_rentang', { p_dari: awal, p_sampai: akhir }),
     supabase.from('profiles').select('id, nama, ikut_rotasi').eq('aktif', true),
-    supabase.from('anggota_grup').select('profile_id, grup_rotasi ( nama )')
+    supabase.from('anggota_grup').select('profile_id, grup_rotasi ( nama )'),
+    supabase.from('aturan').select('nilai').eq('kunci', 'min_per_shift').maybeSingle()
   ]);
 
   const galat = jadwal.error ?? profil.error ?? anggota.error;
@@ -48,7 +78,9 @@ export async function muatBulan(tahun: number, bulan: number): Promise<JadwalBul
     .map((o) => ({ id: o.id, nama: o.nama, grup: grupPer.get(o.id) ?? null }))
     .sort(urutKolom);
 
-  return { kolom, sel };
+  const min = Number((aturan.data as { nilai: string } | null)?.nilai ?? 2) || 2;
+
+  return { kolom, sel, min };
 }
 
 export function selDari(jadwal: JadwalBulan, tanggal: string, profileId: string): Sel | undefined {

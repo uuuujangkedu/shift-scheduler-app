@@ -46,6 +46,7 @@ npx supabase link --project-ref <PROJECT_REF>
   - Selesai bila: November dan Desember 2026 tampil sama dengan Sheets; pindah bulan tidak menggeser tanggal.
   - 25 Nov 2026: kode selesai (`jadwal.ts`, `Chip.svelte`, `TabelJadwal.svelte`, halaman Jadwal). Uji tampil menunggu akun (1.2/1.5).
 - [ ] **1.8 Langkah 5: Harian dan Kalender.** Pilihan tampilan tersimpan di `localStorage` (`try/catch`); Harian bawaan di HP.
+  - 25 Nov 2026: kode selesai — `PilihanTampilan`, `KalenderJadwal`, `HarianJadwal`, `jadwal-hari.ts` (+ uji), `min_per_shift` ikut dimuat. Uji 9/9, check 0 error, build jalan. Uji di HP dan muat ulang menunggu perangkat.
 - [ ] **1.9 Langkah 6: pencarian dan banner.** Pencarian nama, filter status, "Hanya saya", banner "Shift berikutnya" (dihitung di browser).
   - Selesai bila: banner benar pada pergantian tengah malam dan di shift malam yang melewati tengah malam.
 - [ ] **1.10 Langkah 7: mode ubah.** Dialog ubah untuk admin/supervisor, termasuk "Kembalikan ke rotasi".

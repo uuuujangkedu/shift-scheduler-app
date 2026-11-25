@@ -4,7 +4,9 @@ import {
   akhirBulan,
   daftarTanggal,
   hariIni,
+  hariMinggu,
   labelBulan,
+  labelPanjang,
   labelTanggal,
   tambahHari,
   tampilTanggal
@@ -46,6 +48,13 @@ test('labelBulan dan daftarTanggal', () => {
 
   const februari = daftarTanggal(2028, 2); // tahun kabisat
   assert.equal(februari.length, 29);
+});
+
+test('hariMinggu dan labelPanjang', () => {
+  assert.equal(hariMinggu('2026-11-12'), 4); // Kamis
+  assert.equal(hariMinggu('2026-11-01'), 0); // Minggu
+  assert.equal(labelPanjang('2026-11-12'), 'Kamis, 12 November 2026');
+  assert.equal(labelPanjang('2026-12-31'), 'Kamis, 31 Desember 2026');
 });
 
 test('hariIni memakai tanggal Jakarta, bukan UTC', () => {

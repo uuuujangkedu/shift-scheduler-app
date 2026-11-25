@@ -1,18 +1,40 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import HarianJadwal from '$lib/komponen/HarianJadwal.svelte';
+  import KalenderJadwal from '$lib/komponen/KalenderJadwal.svelte';
+  import PilihanTampilan from '$lib/komponen/PilihanTampilan.svelte';
   import TabelJadwal from '$lib/komponen/TabelJadwal.svelte';
-  import { muatBulan, type JadwalBulan } from '$lib/jadwal';
+  import {
+    muatBulan,
+    simpanTampilan,
+    tampilanAwal,
+    type JadwalBulan,
+    type Tampilan
+  } from '$lib/jadwal';
   import { supabase } from '$lib/supabase';
-  import { daftarTanggal, hariIni, labelBulan } from '$lib/tanggal';
+  import { akhirBulan, daftarTanggal, hariIni, labelBulan, tambahHari } from '$lib/tanggal';
 
   const ini = hariIni();
 
   let tahun = $state(Number(ini.slice(0, 4)));
   let bulan = $state(Number(ini.slice(5, 7)));
+  let tampilan = $state<Tampilan>('tabel');
+  let tanggalAktif = $state(ini);
   let saya = $state('');
   let jadwal = $state<JadwalBulan | null>(null);
   let galat = $state('');
   let memuat = $state(true);
+
+  const kunciBulan = (t: number, b: number) => `${t}-${String(b).padStart(2, '0')}`;
+
+  /** Jaga tanggalAktif tetap di bulan yang sedang dimuat. */
+  function rapikanTanggal() {
+    const awal = `${kunciBulan(tahun, bulan)}-01`;
+    const akhir = akhirBulan(tahun, bulan);
+    if (tanggalAktif < awal || tanggalAktif > akhir) {
+      tanggalAktif = ini >= awal && ini <= akhir ? ini : awal;
+    }
+  }
 
   async function muat() {
     memuat = true;
@@ -36,10 +58,34 @@
     } else {
       bulan = baru;
     }
+    rapikanTanggal();
     muat();
   }
 
+  function ubahTampilan(t: Tampilan) {
+    tampilan = t;
+    simpanTampilan(t);
+    rapikanTanggal();
+  }
+
+  function bukaHari(t: string) {
+    tanggalAktif = t;
+    ubahTampilan('harian');
+  }
+
+  function pindahHari(delta: number) {
+    const baru = tambahHari(tanggalAktif, delta);
+    tanggalAktif = baru;
+    if (baru.slice(0, 7) !== kunciBulan(tahun, bulan)) {
+      tahun = Number(baru.slice(0, 4));
+      bulan = Number(baru.slice(5, 7));
+      muat();
+    }
+  }
+
   onMount(async () => {
+    tampilan = tampilanAwal();
+    rapikanTanggal();
     const { data } = await supabase.auth.getUser();
     saya = data.user?.id ?? '';
     await muat();
@@ -52,6 +98,7 @@
     <span class="judul-bulan">{labelBulan(tahun, bulan)}</span>
     <button class="panah" onclick={() => geser(1)} aria-label="Bulan berikutnya">›</button>
   </div>
+  <PilihanTampilan nilai={tampilan} onubah={ubahTampilan} />
 </section>
 
 {#if galat}
@@ -64,13 +111,22 @@
 {:else if jadwal}
   {#if jadwal.kolom.length === 0}
     <p class="pesan">Belum ada orang yang ikut rotasi.</p>
-  {:else}
+  {:else if tampilan === 'tabel'}
     <TabelJadwal {jadwal} {saya} hariIni={ini} tanggal={daftarTanggal(tahun, bulan)} />
+  {:else if tampilan === 'kalender'}
+    <KalenderJadwal {jadwal} {tahun} {bulan} {saya} hariIni={ini} onpilih={bukaHari} />
+  {:else}
+    <HarianJadwal {jadwal} tanggal={tanggalAktif} {saya} onpindah={pindahHari} />
   {/if}
 {/if}
 
 <style>
   .kepala {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     padding: 12px 16px;
   }
 

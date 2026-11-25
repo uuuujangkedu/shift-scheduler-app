@@ -63,6 +63,17 @@ export function labelBulan(tahun: number, bulan: number): string {
   return `${BULAN[bulan - 1]} ${tahun}`;
 }
 
+/** 0 = Minggu, 6 = Sabtu. */
+export function hariMinggu(tanggal: string): number {
+  return keTanggal(tanggal).getUTCDay();
+}
+
+/** "Kamis, 12 November 2026" untuk judul tampilan Harian. */
+export function labelPanjang(tanggal: string): string {
+  const d = keTanggal(tanggal);
+  return `${HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
 /** Semua tanggal dalam satu bulan, urut naik. */
 export function daftarTanggal(tahun: number, bulan: number): string[] {
   const jumlah = Number(akhirBulan(tahun, bulan).slice(8));
