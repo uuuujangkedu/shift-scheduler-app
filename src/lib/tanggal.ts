@@ -1,0 +1,40 @@
+const ZONA = 'Asia/Jakarta';
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+/** Mengubah teks YYYY-MM-DD menjadi Date pada tengah malam UTC (tanpa zona lokal). */
+function keTanggal(tanggal: string): Date {
+  const [tahun, bulan, hari] = tanggal.split('-').map(Number);
+  return new Date(Date.UTC(tahun, bulan - 1, hari));
+}
+
+function dariTanggal(tanggal: Date): string {
+  const bulan = String(tanggal.getUTCMonth() + 1).padStart(2, '0');
+  const hari = String(tanggal.getUTCDate()).padStart(2, '0');
+  return `${tanggal.getUTCFullYear()}-${bulan}-${hari}`;
+}
+
+/** Teks tanggal hari ini di Asia/Jakarta, bukan tanggal UTC server. */
+export function hariIni(sekarang: Date = new Date()): string {
+  // en-CA menghasilkan YYYY-MM-DD
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: ZONA,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(sekarang);
+}
+
+export function tambahHari(tanggal: string, jumlah: number): string {
+  const hasil = keTanggal(tanggal);
+  hasil.setUTCDate(hasil.getUTCDate() + jumlah);
+  return dariTanggal(hasil);
+}
+
+export function akhirBulan(tahun: number, bulan: number): string {
+  return dariTanggal(new Date(Date.UTC(tahun, bulan, 0)));
+}
+
+export function labelTanggal(tanggal: string): string {
+  const hasil = keTanggal(tanggal);
+  return `${hasil.getUTCDate()} ${HARI[hasil.getUTCDay()]}`;
+}
