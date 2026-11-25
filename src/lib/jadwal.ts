@@ -11,6 +11,15 @@ export type JadwalBulan = { kolom: Kolom[]; sel: Map<string, Sel>; min: number }
 
 export type Tampilan = 'tabel' | 'kalender' | 'harian';
 
+export const DAFTAR_STATUS: { id: Status; teks: string }[] = [
+  { id: 'pagi', teks: 'Pagi' },
+  { id: 'malam', teks: 'Malam' },
+  { id: 'off', teks: 'Off' },
+  { id: 'cuti', teks: 'Cuti' },
+  { id: 'izin', teks: 'Izin' },
+  { id: 'sakit', teks: 'Sakit' }
+];
+
 export const PILIHAN_TAMPILAN: { id: Tampilan; teks: string }[] = [
   { id: 'tabel', teks: 'Tabel' },
   { id: 'kalender', teks: 'Kalender' },
@@ -87,6 +96,36 @@ export async function muatBulan(tahun: number, bulan: number): Promise<JadwalBul
 
 export function selDari(jadwal: JadwalBulan, tanggal: string, profileId: string): Sel | undefined {
   return jadwal.sel.get(`${tanggal}|${profileId}`);
+}
+
+export type Ubah = {
+  tanggal: string;
+  profileId: string;
+  status: Status;
+  catatan?: string;
+};
+
+/** Tulis penyimpangan manual. RLS menolak siapa pun selain admin/supervisor. */
+export async function simpanOverride(u: Ubah, oleh: string): Promise<void> {
+  const { error } = await supabase.from('shift_override').upsert({
+    tanggal: u.tanggal,
+    profile_id: u.profileId,
+    status: u.status,
+    sumber: 'manual',
+    catatan: u.catatan?.trim() || null,
+    dibuat_oleh: oleh
+  });
+  if (error) throw new Error(error.message);
+}
+
+/** Hapus penyimpangan: tanggal itu kembali mengikuti rotasi. */
+export async function hapusOverride(tanggal: string, profileId: string): Promise<void> {
+  const { error } = await supabase
+    .from('shift_override')
+    .delete()
+    .eq('tanggal', tanggal)
+    .eq('profile_id', profileId);
+  if (error) throw new Error(error.message);
 }
 
 function urutKolom(a: Kolom, b: Kolom): number {

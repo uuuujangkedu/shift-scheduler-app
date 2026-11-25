@@ -1,15 +1,32 @@
 <script lang="ts">
   import Chip from './Chip.svelte';
-  import { selDari, type JadwalBulan } from '$lib/jadwal';
-  import { labelTanggal } from '$lib/tanggal';
+  import { selDari, type JadwalBulan, type Kolom, type Status } from '$lib/jadwal';
+  import { labelTanggal, tampilTanggal } from '$lib/tanggal';
 
   let {
     jadwal,
     tanggal,
     saya,
-    hariIni
-  }: { jadwal: JadwalBulan; tanggal: string[]; saya: string; hariIni: string } = $props();
+    hariIni,
+    bolehUbah = false,
+    onubah
+  }: {
+    jadwal: JadwalBulan;
+    tanggal: string[];
+    saya: string;
+    hariIni: string;
+    bolehUbah?: boolean;
+    onubah?: (tanggal: string, kolom: Kolom) => void;
+  } = $props();
 </script>
+
+{#snippet isi(status: Status | undefined)}
+  {#if status}
+    <Chip {status} />
+  {:else}
+    <span class="kosong">–</span>
+  {/if}
+{/snippet}
 
 <div class="bungkus">
   <table>
@@ -28,10 +45,16 @@
           {#each jadwal.kolom as k (k.id)}
             {@const sel = selDari(jadwal, t, k.id)}
             <td class:sendiri={k.id === saya}>
-              {#if sel}
-                <Chip status={sel.status} />
+              {#if bolehUbah}
+                <button
+                  class="pilih"
+                  onclick={() => onubah?.(t, k)}
+                  aria-label={`Ubah jadwal ${k.nama}, ${tampilTanggal(t)}`}
+                >
+                  {@render isi(sel?.status)}
+                </button>
               {:else}
-                <span class="kosong">–</span>
+                {@render isi(sel?.status)}
               {/if}
             </td>
           {/each}
@@ -128,5 +151,23 @@
 
   .kosong {
     color: var(--muted);
+  }
+
+  /* Sel yang bisa diketuk untuk mengubah jadwal: seluruh sel jadi sasaran sentuh. */
+  .pilih {
+    display: block;
+    width: 100%;
+    min-height: 30px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .pilih:hover {
+    background: var(--bg);
   }
 </style>

@@ -1,19 +1,23 @@
 <script lang="ts">
   import Chip from './Chip.svelte';
   import { kelompokHari } from '$lib/jadwal-hari';
-  import type { JadwalBulan } from '$lib/jadwal';
+  import type { JadwalBulan, Kolom } from '$lib/jadwal';
   import { labelPanjang } from '$lib/tanggal';
 
   let {
     jadwal,
     tanggal,
     saya,
-    onpindah
+    onpindah,
+    bolehUbah = false,
+    onubah
   }: {
     jadwal: JadwalBulan;
     tanggal: string;
     saya: string;
     onpindah: (delta: number) => void;
+    bolehUbah?: boolean;
+    onubah?: (tanggal: string, kolom: Kolom) => void;
   } = $props();
 
   const k = $derived(kelompokHari(jadwal, tanggal));
@@ -47,8 +51,15 @@
         {#each b.orang as o (o.id)}
           {@const s = jadwal.sel.get(`${tanggal}|${o.id}`)}
           <li class:aku={o.id === saya}>
-            <span class="nama">{o.nama}</span>
-            {#if b.absen && s}<Chip status={s.status} />{/if}
+            {#if bolehUbah}
+              <button class="pilih" onclick={() => onubah?.(tanggal, o)}>
+                <span class="nama">{o.nama}</span>
+                {#if b.absen && s}<Chip status={s.status} />{/if}
+              </button>
+            {:else}
+              <span class="nama">{o.nama}</span>
+              {#if b.absen && s}<Chip status={s.status} />{/if}
+            {/if}
           </li>
         {/each}
       </ul>
@@ -133,5 +144,22 @@
   .kosong {
     margin: 4px 0;
     color: var(--muted);
+  }
+
+  /* Baris nama yang bisa diketuk untuk mengubah jadwal orang itu. */
+  .pilih {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
   }
 </style>

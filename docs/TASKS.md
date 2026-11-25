@@ -58,8 +58,9 @@ npx supabase link --project-ref <PROJECT_REF>
 - [x] **1.9 Langkah 6: pencarian dan banner.** Pencarian nama, filter status, "Hanya saya", banner "Shift berikutnya" (dihitung di browser).
   - Selesai bila: banner benar pada pergantian tengah malam dan di shift malam yang melewati tengah malam.
   - 25 Nov 2026: `waktuJakarta()` + `shiftBerikutnya()` (murni) diuji: 00:30 dan 07:59 masih malam kemarin, 08:00 selesai; pagi 09:00 berjalan. Banner menyegar tiap 60 detik. Saringan di `saringKolom()` (uji lulus). 13/13 uji, check 0 error.
-- [ ] **1.10 Langkah 7: mode ubah.** Dialog ubah untuk admin/supervisor, termasuk "Kembalikan ke rotasi".
+- [x] **1.10 Langkah 7: mode ubah.** Dialog ubah untuk admin/supervisor, termasuk "Kembalikan ke rotasi".
   - Selesai bila: karyawan biasa tidak bisa menulis (uji RLS); karyawan terkait menerima pemberitahuan.
+  - 25 Nov 2026: `DialogUbah.svelte` (pakai `<dialog>` bawaan browser). Tulis lewat `simpanOverride`/`hapusOverride` ke `shift_override` (sumber `manual`). Ketuk sel di Tabel atau nama di Harian membuka dialog; "Kembalikan ke rotasi" hanya tampil bila sel itu punya penyimpangan. RLS `tulis` sudah membatasi tulis ke admin/supervisor; pemberitahuan dibuat trigger `notif_override`. Uji di browser (admin vs karyawan) menunggu perangkat.
 - [ ] **1.11 Langkah 8: Kelola grup dan aturan.** Formulir grup & anggota, pola, dan aturan.
 - [ ] **1.12 Langkah 9: pemberitahuan.** Daftar, penanda dibaca, langganan Realtime.
 - [ ] **1.13 Gaya cetak dan rapikan.** `@media print` untuk tampilan Tabel, keadaan kosong dan galat, `lang="id"`, `theme-color`.

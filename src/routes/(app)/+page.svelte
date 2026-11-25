@@ -1,14 +1,19 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import DialogUbah from '$lib/komponen/DialogUbah.svelte';
   import HarianJadwal from '$lib/komponen/HarianJadwal.svelte';
   import KalenderJadwal from '$lib/komponen/KalenderJadwal.svelte';
   import PilihanTampilan from '$lib/komponen/PilihanTampilan.svelte';
   import TabelJadwal from '$lib/komponen/TabelJadwal.svelte';
   import {
+    hapusOverride,
     muatBulan,
+    simpanOverride,
     simpanTampilan,
     tampilanAwal,
     type JadwalBulan,
+    type Kolom,
+    type Sel,
     type Status,
     type Tampilan
   } from '$lib/jadwal';
@@ -32,6 +37,7 @@
   let tanggalAktif = $state(ini);
   let sekarang = $state(waktuJakarta());
   let saya = $state('');
+  let peran = $state('');
   let jadwal = $state<JadwalBulan | null>(null);
   let galat = $state('');
   let memuat = $state(true);
@@ -39,6 +45,10 @@
   let cari = $state('');
   let status = $state<Status | 'semua'>('semua');
   let hanyaSaya = $state(false);
+
+  let ubah = $state<{ tanggal: string; kolom: Kolom; sel: Sel | undefined } | null>(null);
+
+  const bolehUbah = $derived(peran === 'admin' || peran === 'supervisor');
 
   const kunciBulan = (t: number, b: number) => `${t}-${String(b).padStart(2, '0')}`;
 
@@ -133,6 +143,26 @@
     }
   }
 
+  function bukaUbah(tanggal: string, kolom: Kolom) {
+    if (!bolehUbah) return;
+    ubah = { tanggal, kolom, sel: jadwal?.sel.get(`${tanggal}|${kolom.id}`) };
+  }
+
+  async function simpanUbah(s: Status, catatan: string): Promise<void> {
+    if (!ubah) return;
+    await simpanOverride(
+      { tanggal: ubah.tanggal, profileId: ubah.kolom.id, status: s, catatan },
+      saya
+    );
+    await muat();
+  }
+
+  async function kembalikanUbah(): Promise<void> {
+    if (!ubah) return;
+    await hapusOverride(ubah.tanggal, ubah.kolom.id);
+    await muat();
+  }
+
   onMount(() => {
     // Perbarui banner saat jam berganti (termasuk lewat tengah malam).
     const jam = setInterval(() => (sekarang = waktuJakarta()), 60_000);
@@ -145,6 +175,12 @@
 
     const { data } = await supabase.auth.getUser();
     saya = data.user?.id ?? '';
+    const { data: profil } = await supabase
+      .from('profiles')
+      .select('peran')
+      .eq('id', saya)
+      .maybeSingle();
+    peran = profil?.peran ?? '';
     await muat();
   });
 </script>
@@ -216,15 +252,36 @@
             {saya}
             hariIni={ini}
             tanggal={daftarTanggal(tahun, bulan)}
+            {bolehUbah}
+            onubah={bukaUbah}
           />
         {:else if jadwalTampil}
-          <HarianJadwal jadwal={jadwalTampil} tanggal={tanggalAktif} {saya} onpindah={pindahHari} />
+          <HarianJadwal
+            jadwal={jadwalTampil}
+            tanggal={tanggalAktif}
+            {saya}
+            onpindah={pindahHari}
+            {bolehUbah}
+            onubah={bukaUbah}
+          />
         {/if}
       </div>
 
       <p class="keterangan">PAGI 08:00–20:00 · MALAM 20:00–08:00 · OFF</p>
     {/if}
   {/if}
+{/if}
+
+{#if ubah}
+  <DialogUbah
+    nama={ubah.kolom.nama}
+    tanggal={ubah.tanggal}
+    awal={ubah.sel?.status ?? null}
+    adaOverride={!!ubah.sel && ubah.sel.sumber !== 'rotasi'}
+    onsimpan={simpanUbah}
+    onkembalikan={kembalikanUbah}
+    ontutup={() => (ubah = null)}
+  />
 {/if}
 
 <style>
