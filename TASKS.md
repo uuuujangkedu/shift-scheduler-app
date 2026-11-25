@@ -29,7 +29,8 @@ npx supabase link --project-ref <PROJECT_REF>
 
 - [x] **1.1 Migrasi 1–4.** Buat dengan `npx supabase migration new skema|fungsi|keamanan|seed_aturan`, isi dari panduan 5.2, terapkan `npx supabase db push`. Terapkan perubahan di `DATABASE.md` bagian 1 (`bukti_wajib_untuk = 'sakit,izin'`).
   - Selesai bila: migrasi berjalan tanpa galat di proyek percobaan; pemeriksaan "tabel tanpa RLS" menghasilkan 0 baris. → Diterapkan 25 Nov 2026 ke `qkkydaweeginfmyjfooj` (`db push --remote`); 11 tabel, 0 tanpa RLS, 19 kebijakan, bucket `bukti` privat.
-- [ ] **1.2 Admin pertama.** Buat manual lewat Dashboard → Authentication → Users (`admin@<domain>`, *Auto confirm*), lalu `insert into profiles` dari panduan 5.3.
+- [x] **1.2 Admin pertama.** Buat manual lewat Dashboard → Authentication → Users (`admin@<domain>`, *Auto confirm*), lalu `insert into profiles` dari panduan 5.3.
+  - Selesai bila: bisa masuk. → 25 Nov 2026: `admin@shift-scheduler-app-kjtq.vercel.app`, peran `admin`, `aktif`, terkonfirmasi; baris `profiles` ada.
 - [ ] **1.3 Edge Function.** `admin-buat-user`, `admin-reset-sandi`, `admin-nonaktifkan`. Atur `EMAIL_DOMAIN` dan `ALLOWED_ORIGIN` lewat `npx supabase secrets set`, lalu deploy.
   - Selesai bila: pemanggil non-admin ditolak (403) dan pemanggil tanpa login ditolak (401).
 - [ ] **1.4 Langkah 1 UI: login.** Login + penjaga rute + bilah atas + keluar + ganti sandi pertama (`selesai_ganti_sandi`).

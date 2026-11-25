@@ -1,18 +1,28 @@
 // Dipakai bersama oleh Edge Function admin-*. Satu-satunya tempat service_role dipakai.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-export const cors = {
-  'Access-Control-Allow-Origin': Deno.env.get('ALLOWED_ORIGIN') ?? '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type'
+/** ALLOWED_ORIGIN boleh berisi beberapa alamat, dipisah koma (produksi + preview Vercel). */
+const diizinkan = (Deno.env.get('ALLOWED_ORIGIN') ?? '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+export const corsUntuk = (req: Request) => {
+  const asal = req.headers.get('Origin') ?? '';
+  return {
+    'Access-Control-Allow-Origin': diizinkan.includes(asal) ? asal : (diizinkan[0] ?? '*'),
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    Vary: 'Origin'
+  };
 };
 
-export const balas = (status: number, body: unknown) =>
+export const balas = (req: Request, status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...cors, 'Content-Type': 'application/json' }
+    headers: { ...corsUntuk(req), 'Content-Type': 'application/json' }
   });
 
-export const preflight = () => new Response('ok', { headers: cors });
+export const preflight = (req: Request) => new Response('ok', { headers: corsUntuk(req) });
 
 /** Klien admin (service_role). Hanya boleh dipakai di Edge Function. */
 const klien = () =>
@@ -26,7 +36,7 @@ export async function adminSaja(req: Request) {
   const {
     data: { user }
   } = await admin.auth.getUser(token);
-  if (!user) return { galat: balas(401, { error: 'Belum masuk' }) };
+  if (!user) return { galat: balas(req, 401, { error: 'Belum masuk' }) };
 
   const { data: pemanggil } = await admin
     .from('profiles')
@@ -35,7 +45,7 @@ export async function adminSaja(req: Request) {
     .single();
 
   if (!pemanggil?.aktif || pemanggil.peran !== 'admin') {
-    return { galat: balas(403, { error: 'Khusus admin' }) };
+    return { galat: balas(req, 403, { error: 'Khusus admin' }) };
   }
 
   return { admin, uid: user.id };

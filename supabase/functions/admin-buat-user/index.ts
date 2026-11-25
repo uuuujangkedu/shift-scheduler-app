@@ -1,8 +1,8 @@
 import { adminSaja, balas, preflight } from '../_shared/admin.ts';
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return preflight();
-  if (req.method !== 'POST') return balas(405, { error: 'Metode tidak didukung' });
+  if (req.method === 'OPTIONS') return preflight(req);
+  if (req.method !== 'POST') return balas(req, 405, { error: 'Metode tidak didukung' });
 
   const hasil = await adminSaja(req);
   if (hasil.galat) return hasil.galat;
@@ -17,15 +17,15 @@ Deno.serve(async (req) => {
   } = await req.json();
 
   if (!/^[a-z0-9._-]{2,32}$/.test(username ?? '')) {
-    return balas(400, {
+    return balas(req, 400, {
       error: 'Username tidak valid (huruf kecil, angka, titik, strip, 2–32 karakter)'
     });
   }
   if (!nama || (sandi ?? '').length < 8) {
-    return balas(400, { error: 'Nama wajib diisi, sandi minimal 8 karakter' });
+    return balas(req, 400, { error: 'Nama wajib diisi, sandi minimal 8 karakter' });
   }
   if (!['admin', 'supervisor', 'karyawan'].includes(peran)) {
-    return balas(400, { error: 'Peran tidak valid' });
+    return balas(req, 400, { error: 'Peran tidak valid' });
   }
 
   const email = `${username}@${Deno.env.get('EMAIL_DOMAIN')}`;
@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     password: sandi,
     email_confirm: true
   });
-  if (e1 || !baru.user) return balas(400, { error: e1?.message ?? 'Gagal membuat akun' });
+  if (e1 || !baru.user) return balas(req, 400, { error: e1?.message ?? 'Gagal membuat akun' });
 
   const { error: e2 } = await admin.from('profiles').insert({
     id: baru.user.id,
@@ -45,8 +45,8 @@ Deno.serve(async (req) => {
   });
   if (e2) {
     await admin.auth.admin.deleteUser(baru.user.id);
-    return balas(400, { error: e2.message });
+    return balas(req, 400, { error: e2.message });
   }
 
-  return balas(201, { id: baru.user.id, username });
+  return balas(req, 201, { id: baru.user.id, username });
 });
