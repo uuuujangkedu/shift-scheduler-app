@@ -106,6 +106,8 @@ Tanggal      AL      Rizki   Hartoyo  Ridho   Mamad   Luqman
 Keterangan: PAGI 08:00–20:00 · MALAM 20:00–08:00 · OFF
 ```
 
+Kolom Tanggal tetap `12 Kamis`. Tanggal lengkap di tampilan lain (dialog ubah, riwayat, rekap, filter) memakai `DD-MM-YYYY` lewat `tampilTanggal()`.
+
 Tiga tampilan; pilihan terakhir diingat di perangkat:
 1. **Tabel:** baris = tanggal, kolom = orang, meniru Sheets. Kolom tanggal dan baris judul menempel saat digulir. Kolom milik sendiri bergaris atas 2 px `--accent`; baris hari ini berbatang kiri 3 px `--accent`. Di layar sempit sel memakai P / M / O.
 2. **Kalender:** kisi bulanan; tiap sel memuat tanggal, status milik sendiri, dan jumlah orang ("P 2 · M 2"). Sel di bawah minimum diberi teks "Kurang". Ketuk sel membuka tampilan Harian untuk tanggal itu.
