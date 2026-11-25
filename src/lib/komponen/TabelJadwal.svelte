@@ -50,6 +50,8 @@
   table {
     border-collapse: separate;
     border-spacing: 0;
+    width: max-content;
+    min-width: 100%;
     font-size: 15px;
     font-variant-numeric: tabular-nums;
   }
@@ -92,6 +94,8 @@
     font-weight: 400;
     text-align: left;
     border-right: 2px solid var(--line);
+    /* Kolom menggulir di atas sel lain; sinari tepi kanan agar tak tampak terpotong. */
+    box-shadow: 4px 0 4px -4px rgb(0 0 0 / 0.35);
   }
 
   thead .kolom-tanggal {
