@@ -5,6 +5,7 @@
 
   let username = $state('');
   let sandi = $state('');
+  let tampilkanSandi = $state(false);
   let galat = $state('');
   let memuat = $state(false);
 
@@ -39,13 +40,28 @@
 
     <label>
       Sandi
-      <input
-        bind:value={sandi}
-        name="sandi"
-        type="password"
-        autocomplete="current-password"
-        required
-      />
+      <span class="bungkus-sandi">
+        <input
+          bind:value={sandi}
+          name="sandi"
+          type={tampilkanSandi ? 'text' : 'password'}
+          autocomplete="current-password"
+          required
+        />
+        <button
+          class="lihat-sandi"
+          type="button"
+          aria-label={tampilkanSandi ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
+          title={tampilkanSandi ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
+          onclick={() => (tampilkanSandi = !tampilkanSandi)}
+        >
+          {#if tampilkanSandi}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" /><circle cx="12" cy="12" r="2.5" /><path d="m4 4 16 16" /></svg>
+          {:else}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" /><circle cx="12" cy="12" r="2.5" /></svg>
+          {/if}
+        </button>
+      </span>
     </label>
 
     {#if galat}
@@ -72,6 +88,47 @@
     display: grid;
     gap: 4px;
     color: var(--muted);
+  }
+
+  .bungkus-sandi {
+    position: relative;
+    display: block;
+  }
+
+  .bungkus-sandi input {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 42px;
+  }
+
+  .lihat-sandi {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    background: none;
+    border: 0;
+    color: var(--muted);
+  }
+
+  .lihat-sandi:hover,
+  .lihat-sandi:focus-visible {
+    color: var(--ink);
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
   }
 
   input {
