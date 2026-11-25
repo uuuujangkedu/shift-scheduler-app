@@ -50,8 +50,11 @@
   table {
     border-collapse: separate;
     border-spacing: 0;
-    width: max-content;
-    min-width: 100%;
+    /*
+     * Selalu selebar wadah; bila isi lebih lebar dari wadah, tabel melebihi
+     * dan digulir (kolom tak pernah menyempit di bawah isinya).
+     */
+    width: 100%;
     font-size: 15px;
     font-variant-numeric: tabular-nums;
   }
