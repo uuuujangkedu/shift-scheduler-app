@@ -10,7 +10,8 @@
     bulan,
     saya,
     hariIni,
-    onpilih
+    onpilih,
+    hanyaSaya = false
   }: {
     jadwal: JadwalBulan;
     tahun: number;
@@ -18,6 +19,7 @@
     saya: string;
     hariIni: string;
     onpilih: (tanggal: string) => void;
+    hanyaSaya?: boolean;
   } = $props();
 
   const HARI_PENDEK = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
@@ -44,15 +46,19 @@
         class="sel"
         class:ini={t === hariIni}
         onclick={() => onpilih(t)}
-        aria-label={`${labelPanjang(t)}. ${sel ? `Saya ${sel.status}. ` : ''}Pagi ${c.pagi}, malam ${c.malam}${c.kurang ? ', kurang' : ''}`}
+        aria-label={hanyaSaya
+          ? `${labelPanjang(t)}. ${sel ? `Saya ${sel.status}.` : 'Tidak ada jadwal.'}`
+          : `${labelPanjang(t)}. ${sel ? `Saya ${sel.status}. ` : ''}Pagi ${c.pagi}, malam ${c.malam}${c.kurang ? ', kurang' : ''}`}
       >
         <span class="tgl">{Number(t.slice(8))}</span>
-        <span class="jml">
-          <span class="mini pagi">P{c.pagi}</span>
-          <span class="mini malam">M{c.malam}</span>
-        </span>
+        {#if !hanyaSaya}
+          <span class="jml">
+            <span class="mini pagi">P{c.pagi}</span>
+            <span class="mini malam">M{c.malam}</span>
+          </span>
+        {/if}
         {#if sel}<Chip status={sel.status} />{/if}
-        {#if c.kurang}<span class="kurang">Kurang</span>{/if}
+        {#if !hanyaSaya && c.kurang}<span class="kurang">Kurang</span>{/if}
       </button>
     {/each}
   </div>

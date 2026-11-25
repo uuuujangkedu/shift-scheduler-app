@@ -55,6 +55,7 @@ npx supabase link --project-ref <PROJECT_REF>
   - 25 Nov 2026 (latar tabel): latar dan garis dipindah dari `.bungkus` ke `table`. Saat isi lebih lebar, tabel melimpah keluar `.bungkus`; sebelumnya sel yang melimpah transparan sehingga latar halaman (`--bg`, lebih gelap) tembus dan satu-dua kolom kanan tampak beda warna. Kini seluruh tabel berlatar `--surface` dan bergaris penuh.
 - [ ] **1.8 Langkah 5: Harian dan Kalender.** Pilihan tampilan tersimpan di `localStorage` (`try/catch`); Harian bawaan di HP.
   - 25 Nov 2026: kode selesai — `PilihanTampilan`, `KalenderJadwal`, `HarianJadwal`, `jadwal-hari.ts` (+ uji), `min_per_shift` ikut dimuat. Uji 9/9, check 0 error, build jalan. Uji di HP dan muat ulang menunggu perangkat.
+  - 25 Nov 2026 (saringan kalender): baris saringan dipindah ke luar cabang tampilan. Di Kalender hanya "Hanya saya" yang tampil (Cari nama dan Status tetap khusus Tabel/Harian); saat dicentang, jumlah tim (P/M dan "Kurang") disembunyikan sehingga sel hanya memuat jadwal sendiri.
 - [x] **1.9 Langkah 6: pencarian dan banner.** Pencarian nama, filter status, "Hanya saya", banner "Shift berikutnya" (dihitung di browser).
   - Selesai bila: banner benar pada pergantian tengah malam dan di shift malam yang melewati tengah malam.
   - 25 Nov 2026: `waktuJakarta()` + `shiftBerikutnya()` (murni) diuji: 00:30 dan 07:59 masih malam kemarin, 08:00 selesai; pagi 09:00 berjalan. Banner menyegar tiap 60 detik. Saringan di `saringKolom()` (uji lulus). 13/13 uji, check 0 error.

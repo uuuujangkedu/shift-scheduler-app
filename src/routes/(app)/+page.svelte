@@ -209,12 +209,8 @@
       <PilihanTampilan nilai={tampilan} onubah={ubahTampilan} />
     </section>
 
-    {#if tampilan === 'kalender'}
-      <div class="papan">
-        <KalenderJadwal {jadwal} {tahun} {bulan} {saya} hariIni={ini} onpilih={bukaHari} />
-      </div>
-    {:else}
-      <div class="saring">
+    <div class="saring">
+      {#if tampilan !== 'kalender'}
         <label class="cari">
           <span>Cari nama</span>
           <input type="search" bind:value={cari} autocomplete="off" placeholder="Nama" />
@@ -232,13 +228,27 @@
             <option value="sakit">Sakit</option>
           </select>
         </label>
+      {/if}
 
-        <label class="saya">
-          <input type="checkbox" bind:checked={hanyaSaya} />
-          Hanya saya
-        </label>
+      <label class="saya">
+        <input type="checkbox" bind:checked={hanyaSaya} />
+        Hanya saya
+      </label>
+    </div>
+
+    {#if tampilan === 'kalender'}
+      <div class="papan">
+        <KalenderJadwal
+          {jadwal}
+          {tahun}
+          {bulan}
+          {saya}
+          hariIni={ini}
+          onpilih={bukaHari}
+          {hanyaSaya}
+        />
       </div>
-
+    {:else}
       {#if tampilan === 'tabel' && status !== 'semua'}
         <p class="catatan">Status dilihat pada {tampilTanggal(tanggalAktif)}.</p>
       {/if}

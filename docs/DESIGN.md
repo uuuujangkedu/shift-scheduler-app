@@ -110,7 +110,7 @@ Kolom Tanggal tetap `12 Kamis`. Tanggal lengkap di tampilan lain (dialog ubah, r
 
 Tiga tampilan; pilihan terakhir diingat di perangkat:
 1. **Tabel:** baris = tanggal, kolom = orang, meniru Sheets. Papan dibatasi 1000 px dan ditengahkan (sejajar Kalender). Kolom tanggal dan baris judul menempel saat digulir. Kolom milik sendiri bergaris atas 2 px `--accent`; baris hari ini berlatar penuh `--ini-bg` dengan batang kiri 3 px `--accent`. Tanpa pita baris bergantian. Di layar sempit sel memakai P / M / O.
-2. **Kalender:** kisi bulanan; tiap sel memuat tanggal, status milik sendiri, dan jumlah orang ("P 2 · M 2"). Sel di bawah minimum diberi teks "Kurang". Ketuk sel membuka tampilan Harian untuk tanggal itu.
+2. **Kalender:** kisi bulanan; tiap sel memuat tanggal, status milik sendiri, dan jumlah orang ("P 2 · M 2"). Sel di bawah minimum diberi teks "Kurang". Ketuk sel membuka tampilan Harian untuk tanggal itu. Saringan "Hanya saya" menyembunyikan jumlah tim dan menyisakan jadwal sendiri.
 3. **Harian:** satu tanggal; nama dikelompokkan PAGI, MALAM, OFF, lalu ABSEN. **Bawaan di HP.**
 
 **Mode ubah** (admin/supervisor): ketuk sel → dialog "Ubah jadwal AL, 12 November": pilihan status, catatan, tombol **Simpan** dan **Kembalikan ke rotasi**.
