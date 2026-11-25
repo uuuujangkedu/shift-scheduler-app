@@ -46,6 +46,7 @@ npx supabase link --project-ref <PROJECT_REF>
   - Selesai bila: November dan Desember 2026 tampil sama dengan Sheets; pindah bulan tidak menggeser tanggal.
   - 25 Nov 2026: kode selesai (`jadwal.ts`, `Chip.svelte`, `TabelJadwal.svelte`, halaman Jadwal). Uji tampil menunggu akun (1.2/1.5).
   - 25 Nov 2026 (rapikan): sel data ditengahkan, chip berlebar seragam, kolom Tanggal menempel dengan garis pemisah tegas, baris genap digariskan untuk memindai, garis ganda di tepi dibuang, dan keterangan `PAGI/MALAM/OFF` dipindah ke luar area gulir agar selalu terlihat. Chip OFF diberi garis tepi `--control` karena bentuknya nyaris tak terlihat di tema gelap.
+  - 25 Nov 2026 (kolom kosong): orang `ikut_rotasi` tanpa grup (mis. `ergin`) tidak lagi tampil sebagai kolom penuh `–`; yang tampil hanya anggota grup rotasi atau yang punya baris jadwal bulan itu.
 - [ ] **1.8 Langkah 5: Harian dan Kalender.** Pilihan tampilan tersimpan di `localStorage` (`try/catch`); Harian bawaan di HP.
   - 25 Nov 2026: kode selesai — `PilihanTampilan`, `KalenderJadwal`, `HarianJadwal`, `jadwal-hari.ts` (+ uji), `min_per_shift` ikut dimuat. Uji 9/9, check 0 error, build jalan. Uji di HP dan muat ulang menunggu perangkat.
 - [x] **1.9 Langkah 6: pencarian dan banner.** Pencarian nama, filter status, "Hanya saya", banner "Shift berikutnya" (dihitung di browser).

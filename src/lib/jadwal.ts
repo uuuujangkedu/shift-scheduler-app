@@ -38,7 +38,7 @@ export function simpanTampilan(tampilan: Tampilan): void {
   }
 }
 
-type BarisProfil = { id: string; nama: string; ikut_rotasi: boolean };
+type BarisProfil = { id: string; nama: string };
 type BarisAnggota = { profile_id: string; grup_rotasi: { nama: string } | null };
 type BarisJadwal = { tanggal: string; profile_id: string; status: Status; sumber: string };
 
@@ -52,7 +52,7 @@ export async function muatBulan(tahun: number, bulan: number): Promise<JadwalBul
 
   const [jadwal, profil, anggota, aturan] = await Promise.all([
     supabase.rpc('jadwal_rentang', { p_dari: awal, p_sampai: akhir }),
-    supabase.from('profiles').select('id, nama, ikut_rotasi').eq('aktif', true),
+    supabase.from('profiles').select('id, nama').eq('aktif', true),
     supabase.from('anggota_grup').select('profile_id, grup_rotasi ( nama )'),
     supabase.from('aturan').select('nilai').eq('kunci', 'min_per_shift').maybeSingle()
   ]);
@@ -61,10 +61,10 @@ export async function muatBulan(tahun: number, bulan: number): Promise<JadwalBul
   if (galat) throw new Error(galat.message);
 
   const sel = new Map<string, Sel>();
-  const adaPenyimpangan = new Set<string>();
+  const adaBaris = new Set<string>();
   for (const j of (jadwal.data ?? []) as BarisJadwal[]) {
     sel.set(`${j.tanggal}|${j.profile_id}`, { status: j.status, sumber: j.sumber });
-    adaPenyimpangan.add(j.profile_id);
+    adaBaris.add(j.profile_id);
   }
 
   const grupPer = new Map<string, string>();
@@ -72,9 +72,11 @@ export async function muatBulan(tahun: number, bulan: number): Promise<JadwalBul
     if (a.grup_rotasi) grupPer.set(a.profile_id, a.grup_rotasi.nama);
   }
 
-  // Yang ikut rotasi selalu muncul; yang tidak ikut hanya bila ada penyimpangan bulan ini.
+  // Muncul bila anggota grup rotasi (walau bulan ini tanpa data), atau punya baris
+  // bulan ini (mis. supervisor dengan penyimpangan). Orang ikut_rotasi tanpa grup
+  // tidak ditampilkan sebagai kolom kosong.
   const kolom: Kolom[] = ((profil.data ?? []) as BarisProfil[])
-    .filter((o) => o.ikut_rotasi || adaPenyimpangan.has(o.id))
+    .filter((o) => grupPer.has(o.id) || adaBaris.has(o.id))
     .map((o) => ({ id: o.id, nama: o.nama, grup: grupPer.get(o.id) ?? null }))
     .sort(urutKolom);
 
