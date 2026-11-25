@@ -25,7 +25,7 @@
       return;
     }
 
-    await goto('/');
+    await goto('/jadwal');
   }
 </script>
 
