@@ -3,6 +3,9 @@
   import {
     buatPengguna,
     daftarPengguna,
+    resetSandi,
+    ubahAktif,
+    ubahPengguna,
     PERAN,
     type Peran,
     type Pengguna
@@ -19,6 +22,36 @@
   let peran = $state<Peran>('karyawan');
   let ikutRotasi = $state(true);
   let mengirim = $state(false);
+  let cari = $state('');
+  let filterPeran = $state<'semua' | Peran>('semua');
+  let filterStatus = $state<'semua' | 'aktif' | 'nonaktif'>('semua');
+  let edit = $state<Pengguna | null>(null);
+  let sandiTarget = $state<Pengguna | null>(null);
+  let sandiBaru = $state('');
+
+  const tampil = $derived(pengguna.filter((p) =>
+    `${p.nama} ${p.username}`.toLowerCase().includes(cari.toLowerCase()) &&
+    (filterPeran === 'semua' || p.peran === filterPeran) &&
+    (filterStatus === 'semua' || (filterStatus === 'aktif' ? p.aktif : !p.aktif))
+  ));
+
+  async function simpanEdit() {
+    if (!edit) return;
+    try { await ubahPengguna(edit); edit = null; await muat(); kabar = 'Pengguna diperbarui.'; }
+    catch (err) { galat = err instanceof Error ? err.message : 'Gagal menyimpan.'; }
+  }
+
+  async function ubahStatus(p: Pengguna) {
+    try { await ubahAktif(p.id, !p.aktif); await muat(); kabar = p.aktif ? 'Akun dinonaktifkan.' : 'Akun diaktifkan.'; }
+    catch (err) { galat = err instanceof Error ? err.message : 'Gagal mengubah status.'; }
+  }
+
+  async function kirimReset() {
+    if (!sandiTarget) return;
+    if (sandiBaru.length < 8) { galat = 'Sandi minimal 8 karakter.'; return; }
+    try { await resetSandi(sandiTarget.id, sandiBaru); sandiTarget = null; sandiBaru = ''; kabar = 'Sandi direset; pengguna wajib menggantinya saat masuk.'; }
+    catch (err) { galat = err instanceof Error ? err.message : 'Gagal mereset sandi.'; }
+  }
 
   async function muat() {
     memuat = true;
@@ -112,35 +145,27 @@
 </section>
 
 <section class="daftar">
-  <h3>Daftar pengguna ({pengguna.length})</h3>
+  <h3>Daftar pengguna ({tampil.length})</h3>
+  <div class="filters"><input bind:value={cari} placeholder="Cari nama/username" /><select bind:value={filterPeran}><option value="semua">Semua peran</option>{#each PERAN as p}<option value={p.id}>{p.teks}</option>{/each}</select><select bind:value={filterStatus}><option value="semua">Semua status</option><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select></div>
 
   {#if memuat}
     <p class="pesan">Memuat...</p>
   {:else}
     <table>
       <thead>
-        <tr>
-          <th>Nama</th>
-          <th>Username</th>
-          <th>Peran</th>
-          <th>Rotasi</th>
-          <th>Status</th>
-        </tr>
+        <tr><th>Nama</th><th>Username</th><th>Peran</th><th>Rotasi</th><th>Status</th><th>Aksi</th></tr>
       </thead>
       <tbody>
-        {#each pengguna as p (p.id)}
-          <tr class:mati={!p.aktif}>
-            <td>{p.nama}</td>
-            <td class="mono">{p.username}</td>
-            <td>{teksPeran[p.peran]}</td>
-            <td>{p.ikut_rotasi ? 'Ya' : 'Tidak'}</td>
-            <td>{p.aktif ? 'Aktif' : 'Nonaktif'}</td>
-          </tr>
+        {#each tampil as p (p.id)}
+          <tr class:mati={!p.aktif}><td>{p.nama}</td><td class="mono">{p.username}</td><td>{teksPeran[p.peran]}</td><td>{p.ikut_rotasi ? 'Ya' : 'Tidak'}</td><td>{p.aktif ? 'Aktif' : 'Nonaktif'}</td><td><button onclick={() => (edit = { ...p })}>Edit</button> <button onclick={() => ubahStatus(p)}>{p.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button> <button onclick={() => (sandiTarget = p)}>Reset sandi</button></td></tr>
         {/each}
       </tbody>
     </table>
   {/if}
 </section>
+
+{#if edit}<dialog open><form onsubmit={(e) => { e.preventDefault(); simpanEdit(); }}><h3>Edit {edit.username}</h3><label>Nama<input bind:value={edit.nama} /></label><label>Peran<select bind:value={edit.peran}>{#each PERAN as p}<option value={p.id}>{p.teks}</option>{/each}</select></label><label class="centang"><input type="checkbox" bind:checked={edit.ikut_rotasi} /> Ikut rotasi</label><button>Simpan</button><button type="button" onclick={() => (edit = null)}>Batal</button></form></dialog>{/if}
+{#if sandiTarget}<dialog open><form onsubmit={(e) => { e.preventDefault(); kirimReset(); }}><h3>Reset sandi {sandiTarget.username}</h3><label>Sandi sementara<input type="password" bind:value={sandiBaru} minlength="8" /></label><button>Reset</button><button type="button" onclick={() => (sandiTarget = null)}>Batal</button></form></dialog>{/if}
 
 <style>
   .judul {
