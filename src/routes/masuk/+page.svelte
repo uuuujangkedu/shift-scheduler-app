@@ -31,8 +31,6 @@
 <main class="masuk">
   <h1>Jadwal Shift</h1>
 
-  <p class="publik"><a href="/publik">Lihat jadwal minggu ini tanpa login</a></p>
-
   <form onsubmit={masuk}>
     <label>
       Username
