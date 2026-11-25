@@ -110,6 +110,11 @@
     background: var(--bg);
   }
 
+  /* Hari ini: seluruh baris diberi latar, bukan hanya pojok kolom Tanggal. */
+  tbody tr.ini > * {
+    background: var(--ini-bg);
+  }
+
   .sendiri {
     border-top: 2px solid var(--accent);
   }

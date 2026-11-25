@@ -16,6 +16,9 @@
   --off-ink: #5A626B;
   --absen-bg: #F0D9D5;
   --absen-ink: #5C1A12;
+
+  /* Baris "hari ini" pada tabel. */
+  --ini-bg: #DCE9F2;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -37,6 +40,9 @@
     --off-ink: #9AA3AD;
     --absen-bg: #5A2A24;
     --absen-ink: #F5D5D0;
+
+    /* Baris "hari ini" pada tabel. */
+    --ini-bg: #1B2A34;
   }
 }
 
