@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cakupanHari, kelompokHari } from './jadwal-hari.ts';
-import type { Kolom, Sel } from './jadwal';
+import { cakupanHari, kelompokHari, saringKolom, shiftBerikutnya } from './jadwal-hari.ts';
+import type { Kolom, Sel, Status } from './jadwal';
 
 const kolom = (id: string): Kolom => ({ id, nama: id, grup: 'Grup A' });
 
@@ -35,4 +35,83 @@ test('cakupanHari menandai pagi di bawah minimum', () => {
 
   const cukup = { ...jadwal, min: 1 };
   assert.equal(cakupanHari(cukup, '2026-11-12').kurang, false);
+});
+
+test('saringKolom: nama, status pada tanggal, dan hanya saya', () => {
+  const semua = { cari: '', status: 'semua' as Status | 'semua', hanyaSaya: false };
+
+  assert.deepEqual(
+    saringKolom(jadwal, jadwal.kolom, semua, '2026-11-12', 'a').map((k) => k.id),
+    ['a', 'b', 'c', 'd', 'e']
+  );
+  assert.deepEqual(
+    saringKolom(jadwal, jadwal.kolom, { ...semua, cari: 'B' }, '2026-11-12', 'a').map((k) => k.id),
+    ['b']
+  );
+  assert.deepEqual(
+    saringKolom(jadwal, jadwal.kolom, { ...semua, status: 'malam' }, '2026-11-12', 'a').map(
+      (k) => k.id
+    ),
+    ['a', 'b']
+  );
+  assert.deepEqual(
+    saringKolom(jadwal, jadwal.kolom, { ...semua, hanyaSaya: true }, '2026-11-12', 'c').map(
+      (k) => k.id
+    ),
+    ['c']
+  );
+});
+
+test('shiftBerikutnya: malam melewati tengah malam', () => {
+  const status =
+    (peta: Record<string, Status>) =>
+    (tanggal: string): Status | undefined =>
+      peta[tanggal];
+
+  const hanyaMalam = status({ '2026-11-12': 'malam' });
+
+  // Sore: malam belum mulai.
+  assert.deepEqual(shiftBerikutnya(hanyaMalam, { tanggal: '2026-11-12', jam: 15, menit: 0 }, '2026-11-30'), {
+    status: 'malam',
+    tanggal: '2026-11-12',
+    mulai: '20:00',
+    selesai: '08:00',
+    sedang: false
+  });
+
+  // Lewat tengah malam: masih malam yang kemarin.
+  const lewat = shiftBerikutnya(hanyaMalam, { tanggal: '2026-11-13', jam: 0, menit: 30 }, '2026-11-30');
+  assert.equal(lewat?.sedang, true);
+  assert.equal(lewat?.tanggal, '2026-11-12');
+  assert.equal(lewat?.selesai, '08:00');
+
+  // 07:59 masih berjalan; 08:00 sudah selesai.
+  assert.equal(
+    shiftBerikutnya(hanyaMalam, { tanggal: '2026-11-13', jam: 7, menit: 59 }, '2026-11-30')?.sedang,
+    true
+  );
+  assert.equal(
+    shiftBerikutnya(hanyaMalam, { tanggal: '2026-11-13', jam: 8, menit: 0 }, '2026-11-30'),
+    undefined
+  );
+});
+
+test('shiftBerikutnya: pagi hari ini atau besok', () => {
+  const peta = (tanggal: string): Status | undefined =>
+    tanggal === '2026-11-14' ? 'pagi' : 'off';
+
+  // Masih off hari ini: ambil pagi besok.
+  const besok = shiftBerikutnya(peta, { tanggal: '2026-11-13', jam: 22, menit: 0 }, '2026-11-30');
+  assert.deepEqual(besok, {
+    status: 'pagi',
+    tanggal: '2026-11-14',
+    mulai: '08:00',
+    selesai: '20:00',
+    sedang: false
+  });
+
+  // Pukul 09:00 pagi sedang berjalan.
+  const jalan = shiftBerikutnya(peta, { tanggal: '2026-11-14', jam: 9, menit: 0 }, '2026-11-30');
+  assert.equal(jalan?.sedang, true);
+  assert.equal(jalan?.selesai, '20:00');
 });

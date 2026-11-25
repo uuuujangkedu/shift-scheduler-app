@@ -29,13 +29,32 @@ function dariTanggal(tanggal: Date): string {
 
 /** Teks tanggal hari ini di Asia/Jakarta, bukan tanggal UTC server. */
 export function hariIni(sekarang: Date = new Date()): string {
-  // en-CA menghasilkan YYYY-MM-DD
-  return new Intl.DateTimeFormat('en-CA', {
+  return waktuJakarta(sekarang).tanggal;
+}
+
+/** Tanggal dan jam di Asia/Jakarta. Dipakai banner dan uji tengah malam. */
+export function waktuJakarta(sekarang: Date = new Date()): {
+  tanggal: string;
+  jam: number;
+  menit: number;
+} {
+  const bagian = new Intl.DateTimeFormat('en-CA', {
     timeZone: ZONA,
     year: 'numeric',
     month: '2-digit',
-    day: '2-digit'
-  }).format(sekarang);
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(sekarang);
+
+  const ambil = (jenis: string) => Number(bagian.find((b) => b.type === jenis)?.value);
+
+  return {
+    tanggal: `${ambil('year')}-${String(ambil('month')).padStart(2, '0')}-${String(ambil('day')).padStart(2, '0')}`,
+    jam: ambil('hour') % 24,
+    menit: ambil('minute')
+  };
 }
 
 export function tambahHari(tanggal: string, jumlah: number): string {

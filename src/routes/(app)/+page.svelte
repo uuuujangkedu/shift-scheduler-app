@@ -9,10 +9,20 @@
     simpanTampilan,
     tampilanAwal,
     type JadwalBulan,
+    type Status,
     type Tampilan
   } from '$lib/jadwal';
+  import { saringKolom, shiftBerikutnya, type ShiftTerdekat } from '$lib/jadwal-hari';
   import { supabase } from '$lib/supabase';
-  import { akhirBulan, daftarTanggal, hariIni, labelBulan, tambahHari } from '$lib/tanggal';
+  import {
+    akhirBulan,
+    daftarTanggal,
+    hariIni,
+    labelBulan,
+    tambahHari,
+    tampilTanggal,
+    waktuJakarta
+  } from '$lib/tanggal';
 
   const ini = hariIni();
 
@@ -20,12 +30,51 @@
   let bulan = $state(Number(ini.slice(5, 7)));
   let tampilan = $state<Tampilan>('tabel');
   let tanggalAktif = $state(ini);
+  let sekarang = $state(waktuJakarta());
   let saya = $state('');
   let jadwal = $state<JadwalBulan | null>(null);
   let galat = $state('');
   let memuat = $state(true);
 
+  let cari = $state('');
+  let status = $state<Status | 'semua'>('semua');
+  let hanyaSaya = $state(false);
+
   const kunciBulan = (t: number, b: number) => `${t}-${String(b).padStart(2, '0')}`;
+
+  const kolomTampil = $derived(
+    jadwal
+      ? saringKolom(jadwal, jadwal.kolom, { cari, status, hanyaSaya }, tanggalAktif, saya)
+      : []
+  );
+
+  const jadwalTampil = $derived(jadwal ? { ...jadwal, kolom: kolomTampil } : null);
+
+  const banner = $derived.by((): ShiftTerdekat | undefined => {
+    if (!jadwal || !saya) return undefined;
+    // Banner hanya benar bila bulan yang dimuat adalah bulan berjalan.
+    if (tahun !== Number(ini.slice(0, 4)) || bulan !== Number(ini.slice(5, 7))) return undefined;
+    return shiftBerikutnya(
+      (t) => jadwal!.sel.get(`${t}|${saya}`)?.status,
+      sekarang,
+      akhirBulan(tahun, bulan)
+    );
+  });
+
+  function teksBanner(b: ShiftTerdekat): string {
+    const kapan =
+      b.tanggal === sekarang.tanggal
+        ? 'hari ini'
+        : b.tanggal === tambahHari(sekarang.tanggal, -1)
+          ? 'kemarin'
+          : b.tanggal === tambahHari(sekarang.tanggal, 1)
+            ? 'besok'
+            : tampilTanggal(b.tanggal);
+
+    return b.sedang
+      ? `Sekarang shift ${b.status.toUpperCase()}, sampai ${b.selesai}.`
+      : `Shift berikutnya: ${b.status.toUpperCase()}, ${kapan} ${b.mulai} – ${b.selesai}.`;
+  }
 
   /** Jaga tanggalAktif tetap di bulan yang sedang dimuat. */
   function rapikanTanggal() {
@@ -83,23 +132,21 @@
     }
   }
 
+  onMount(() => {
+    // Perbarui banner saat jam berganti (termasuk lewat tengah malam).
+    const jam = setInterval(() => (sekarang = waktuJakarta()), 60_000);
+    return () => clearInterval(jam);
+  });
+
   onMount(async () => {
     tampilan = tampilanAwal();
     rapikanTanggal();
+
     const { data } = await supabase.auth.getUser();
     saya = data.user?.id ?? '';
     await muat();
   });
 </script>
-
-<section class="kepala">
-  <div class="bulan">
-    <button class="panah" onclick={() => geser(-1)} aria-label="Bulan sebelumnya">‹</button>
-    <span class="judul-bulan">{labelBulan(tahun, bulan)}</span>
-    <button class="panah" onclick={() => geser(1)} aria-label="Bulan berikutnya">›</button>
-  </div>
-  <PilihanTampilan nilai={tampilan} onubah={ubahTampilan} />
-</section>
 
 {#if galat}
   <p class="pesan">
@@ -111,16 +158,78 @@
 {:else if jadwal}
   {#if jadwal.kolom.length === 0}
     <p class="pesan">Belum ada orang yang ikut rotasi.</p>
-  {:else if tampilan === 'tabel'}
-    <TabelJadwal {jadwal} {saya} hariIni={ini} tanggal={daftarTanggal(tahun, bulan)} />
-  {:else if tampilan === 'kalender'}
-    <KalenderJadwal {jadwal} {tahun} {bulan} {saya} hariIni={ini} onpilih={bukaHari} />
   {:else}
-    <HarianJadwal {jadwal} tanggal={tanggalAktif} {saya} onpindah={pindahHari} />
+    {#if banner}
+      <p class="banner">{teksBanner(banner)}</p>
+    {/if}
+
+    <section class="kepala">
+      <div class="bulan">
+        <button class="panah" onclick={() => geser(-1)} aria-label="Bulan sebelumnya">‹</button>
+        <span class="judul-bulan">{labelBulan(tahun, bulan)}</span>
+        <button class="panah" onclick={() => geser(1)} aria-label="Bulan berikutnya">›</button>
+      </div>
+      <PilihanTampilan nilai={tampilan} onubah={ubahTampilan} />
+    </section>
+
+    {#if tampilan === 'kalender'}
+      <KalenderJadwal {jadwal} {tahun} {bulan} {saya} hariIni={ini} onpilih={bukaHari} />
+    {:else}
+      <div class="saring">
+        <label class="cari">
+          <span>Cari nama</span>
+          <input type="search" bind:value={cari} autocomplete="off" placeholder="Nama" />
+        </label>
+
+        <label class="status">
+          <span>Status</span>
+          <select bind:value={status}>
+            <option value="semua">Semua</option>
+            <option value="pagi">Pagi</option>
+            <option value="malam">Malam</option>
+            <option value="off">Off</option>
+            <option value="cuti">Cuti</option>
+            <option value="izin">Izin</option>
+            <option value="sakit">Sakit</option>
+          </select>
+        </label>
+
+        <label class="saya">
+          <input type="checkbox" bind:checked={hanyaSaya} />
+          Hanya saya
+        </label>
+      </div>
+
+      {#if tampilan === 'tabel' && status !== 'semua'}
+        <p class="catatan">Status dilihat pada {tampilTanggal(tanggalAktif)}.</p>
+      {/if}
+
+      {#if jadwalTampil && kolomTampil.length === 0}
+        <p class="pesan">Tidak ada yang cocok dengan saringan.</p>
+      {:else if jadwalTampil && tampilan === 'tabel'}
+        <TabelJadwal
+          jadwal={jadwalTampil}
+          {saya}
+          hariIni={ini}
+          tanggal={daftarTanggal(tahun, bulan)}
+        />
+      {:else if jadwalTampil}
+        <HarianJadwal jadwal={jadwalTampil} tanggal={tanggalAktif} {saya} onpindah={pindahHari} />
+      {/if}
+    {/if}
   {/if}
 {/if}
 
 <style>
+  .banner {
+    margin: 0;
+    padding: 8px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    font-weight: 600;
+  }
+
   .kepala {
     display: flex;
     flex-wrap: wrap;
@@ -150,6 +259,56 @@
     font-size: 18px;
     line-height: 1;
     min-width: 44px;
+  }
+
+  .saring {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+    padding: 0 16px 8px;
+  }
+
+  .saring label {
+    display: grid;
+    gap: 2px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .cari {
+    flex: 1 1 10rem;
+  }
+
+  .cari input,
+  .status select {
+    border: 1px solid var(--control);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 8px 10px;
+  }
+
+  .saya {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px !important;
+    color: var(--ink) !important;
+  }
+
+  .saya input {
+    min-height: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
+
+  .catatan {
+    margin: 0;
+    padding: 0 16px 8px;
+    color: var(--muted);
+    font-size: 13px;
   }
 
   .pesan {

@@ -1,4 +1,5 @@
-import type { JadwalBulan, Kolom } from './jadwal';
+import type { JadwalBulan, Kolom, Status } from './jadwal';
+import { tambahHari } from './tanggal.ts';
 
 export type Kelompok = { pagi: Kolom[]; malam: Kolom[]; off: Kolom[]; absen: Kolom[] };
 
@@ -32,4 +33,83 @@ export function cakupanHari(
     malam: k.malam.length,
     kurang: k.pagi.length < jadwal.min || k.malam.length < jadwal.min
   };
+}
+
+export type Saringan = { cari: string; status: Status | 'semua'; hanyaSaya: boolean };
+
+/** Cari nama, saring status pada satu tanggal, dan "Hanya saya". */
+export function saringKolom(
+  jadwal: Pick<JadwalBulan, 'sel'>,
+  kolom: Kolom[],
+  saringan: Saringan,
+  tanggal: string,
+  saya: string
+): Kolom[] {
+  const cari = saringan.cari.trim().toLowerCase();
+
+  return kolom.filter((k) => {
+    if (saringan.hanyaSaya && k.id !== saya) return false;
+    if (cari && !k.nama.toLowerCase().includes(cari)) return false;
+    if (saringan.status !== 'semua') {
+      if (jadwal.sel.get(`${tanggal}|${k.id}`)?.status !== saringan.status) return false;
+    }
+    return true;
+  });
+}
+
+export type ShiftTerdekat = {
+  status: 'pagi' | 'malam';
+  tanggal: string;
+  mulai: string;
+  selesai: string;
+  sedang: boolean;
+};
+
+const MULAI: Record<'pagi' | 'malam', number> = { pagi: 8 * 60, malam: 20 * 60 };
+const PANJANG = 12 * 60;
+
+function jam(menit: number): string {
+  const m = ((menit % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+/**
+ * Shift yang sedang berjalan atau berikutnya, dalam menit sejak tengah malam `sekarang.tanggal`.
+ * `batas` = tanggal terakhir yang datanya tersedia (akhir bulan yang dimuat).
+ * Malam dihitung 20:00 sampai 08:00 hari berikutnya, jadi melewati tengah malam.
+ */
+export function shiftBerikutnya(
+  statusPada: (tanggal: string) => Status | undefined,
+  sekarang: { tanggal: string; jam: number; menit: number },
+  batas: string
+): ShiftTerdekat | undefined {
+  const kini = sekarang.jam * 60 + sekarang.menit;
+  let sedang: { awal: number; hasil: ShiftTerdekat } | undefined;
+  let berikut: { awal: number; hasil: ShiftTerdekat } | undefined;
+
+  for (let offset = -1; offset <= 62; offset++) {
+    const tanggal = tambahHari(sekarang.tanggal, offset);
+    if (tanggal > batas) break;
+
+    const status = statusPada(tanggal);
+    if (status !== 'pagi' && status !== 'malam') continue;
+
+    const awal = offset * 1440 + MULAI[status];
+    const akhir = awal + PANJANG;
+    const hasil: ShiftTerdekat = {
+      status,
+      tanggal,
+      mulai: jam(MULAI[status]),
+      selesai: jam(MULAI[status] + PANJANG),
+      sedang: false
+    };
+
+    if (awal <= kini && kini < akhir) {
+      if (!sedang || awal > sedang.awal) sedang = { awal, hasil: { ...hasil, sedang: true } };
+    } else if (awal > kini) {
+      if (!berikut || awal < berikut.awal) berikut = { awal, hasil };
+    }
+  }
+
+  return sedang?.hasil ?? berikut?.hasil;
 }

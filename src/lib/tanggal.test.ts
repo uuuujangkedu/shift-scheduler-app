@@ -9,7 +9,8 @@ import {
   labelPanjang,
   labelTanggal,
   tambahHari,
-  tampilTanggal
+  tampilTanggal,
+  waktuJakarta
 } from './tanggal.ts';
 
 test('tambahHari', () => {
@@ -55,6 +56,20 @@ test('hariMinggu dan labelPanjang', () => {
   assert.equal(hariMinggu('2026-11-01'), 0); // Minggu
   assert.equal(labelPanjang('2026-11-12'), 'Kamis, 12 November 2026');
   assert.equal(labelPanjang('2026-12-31'), 'Kamis, 31 Desember 2026');
+});
+
+test('waktuJakarta melewati tengah malam Jakarta', () => {
+  // 2026-11-12T17:30Z = 2026-11-13 00:30 WIB
+  const lewat = waktuJakarta(new Date('2026-11-12T17:30:00Z'));
+  assert.equal(lewat.tanggal, '2026-11-13');
+  assert.equal(lewat.jam, 0);
+  assert.equal(lewat.menit, 30);
+
+  // 2026-11-12T16:59Z = 2026-11-12 23:59 WIB
+  const hampir = waktuJakarta(new Date('2026-11-12T16:59:00Z'));
+  assert.equal(hampir.tanggal, '2026-11-12');
+  assert.equal(hampir.jam, 23);
+  assert.equal(hampir.menit, 59);
 });
 
 test('hariIni memakai tanggal Jakarta, bukan UTC', () => {

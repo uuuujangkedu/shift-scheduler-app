@@ -47,8 +47,9 @@ npx supabase link --project-ref <PROJECT_REF>
   - 25 Nov 2026: kode selesai (`jadwal.ts`, `Chip.svelte`, `TabelJadwal.svelte`, halaman Jadwal). Uji tampil menunggu akun (1.2/1.5).
 - [ ] **1.8 Langkah 5: Harian dan Kalender.** Pilihan tampilan tersimpan di `localStorage` (`try/catch`); Harian bawaan di HP.
   - 25 Nov 2026: kode selesai — `PilihanTampilan`, `KalenderJadwal`, `HarianJadwal`, `jadwal-hari.ts` (+ uji), `min_per_shift` ikut dimuat. Uji 9/9, check 0 error, build jalan. Uji di HP dan muat ulang menunggu perangkat.
-- [ ] **1.9 Langkah 6: pencarian dan banner.** Pencarian nama, filter status, "Hanya saya", banner "Shift berikutnya" (dihitung di browser).
+- [x] **1.9 Langkah 6: pencarian dan banner.** Pencarian nama, filter status, "Hanya saya", banner "Shift berikutnya" (dihitung di browser).
   - Selesai bila: banner benar pada pergantian tengah malam dan di shift malam yang melewati tengah malam.
+  - 25 Nov 2026: `waktuJakarta()` + `shiftBerikutnya()` (murni) diuji: 00:30 dan 07:59 masih malam kemarin, 08:00 selesai; pagi 09:00 berjalan. Banner menyegar tiap 60 detik. Saringan di `saringKolom()` (uji lulus). 13/13 uji, check 0 error.
 - [ ] **1.10 Langkah 7: mode ubah.** Dialog ubah untuk admin/supervisor, termasuk "Kembalikan ke rotasi".
   - Selesai bila: karyawan biasa tidak bisa menulis (uji RLS); karyawan terkait menerima pemberitahuan.
 - [ ] **1.11 Langkah 8: Kelola grup dan aturan.** Formulir grup & anggota, pola, dan aturan.
