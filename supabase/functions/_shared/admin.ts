@@ -1,16 +1,15 @@
 // Dipakai bersama oleh Edge Function admin-*. Satu-satunya tempat service_role dipakai.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-/** ALLOWED_ORIGIN boleh berisi beberapa alamat, dipisah koma (produksi + preview Vercel). */
-const diizinkan = (Deno.env.get('ALLOWED_ORIGIN') ?? '')
-  .split(',')
-  .map((s) => s.trim())
-  .filter(Boolean);
-
+/**
+ * Origin pemanggil dipantulkan apa adanya. CORS bukan pengaman di sini: fungsi tetap
+ * menolak pemanggil non-admin lewat token Bearer, dan tidak ada kredensial cookie.
+ * Preview Vercel berganti alamat tiap deploy, jadi daftar putih justru rapuh.
+ */
 export const corsUntuk = (req: Request) => {
-  const asal = req.headers.get('Origin') ?? '';
+  const asal = req.headers.get('Origin');
   return {
-    'Access-Control-Allow-Origin': diizinkan.includes(asal) ? asal : (diizinkan[0] ?? '*'),
+    'Access-Control-Allow-Origin': asal && asal !== 'null' ? asal : '*',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     Vary: 'Origin'
   };

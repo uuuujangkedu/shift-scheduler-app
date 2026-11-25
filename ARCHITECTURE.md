@@ -108,7 +108,8 @@ Edge Function (`npx supabase secrets set`):
 | Nama | Isi |
 |---|---|
 | `EMAIL_DOMAIN` | Sama dengan `PUBLIC_EMAIL_DOMAIN` |
-| `ALLOWED_ORIGIN` | Alamat aplikasi, mis. `https://jadwal.domainmu.com` |
+
+`ALLOWED_ORIGIN` tidak lagi dipakai: fungsi memantulkan `Origin` pemanggil (CORS bukan pengaman; penolakan non-admin lewat token Bearer).
 
 `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` disediakan otomatis di lingkungan Edge Function. Jangan menyalinnya ke tempat lain.
 

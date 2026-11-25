@@ -20,7 +20,7 @@ from auth.users where email = 'admin@jadwal.domainmu.com';
 5. Edge Function:
 
 ```powershell
-npx supabase secrets set EMAIL_DOMAIN=jadwal.domainmu.com ALLOWED_ORIGIN=https://jadwal.domainmu.com
+npx supabase secrets set EMAIL_DOMAIN=jadwal.domainmu.com
 npx supabase functions deploy admin-buat-user
 npx supabase functions deploy admin-reset-sandi
 npx supabase functions deploy admin-nonaktifkan
@@ -110,5 +110,5 @@ RewriteRule . /index.html [L]
 | Supabase menolak format email | Ganti domain sintetis |
 | Jadwal bergeser satu hari | Ada hitung tanggal di luar `tanggal.ts` (konversi zona waktu) |
 | Fungsi rpc mengembalikan "permission denied" | Lupa `grant execute ... to authenticated` |
-| Browser memblokir panggilan ke Edge Function | `ALLOWED_ORIGIN` tidak sama dengan alamat aplikasi |
+| Browser memblokir panggilan ke Edge Function | Cek header `Access-Control-Allow-Origin`; fungsi memantulkan `Origin` pemanggil |
 | Versi lama masih tampil | `index.html` ter-cache; cek aturan `Cache-Control` |

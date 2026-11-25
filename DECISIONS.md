@@ -46,6 +46,7 @@ Catatan keputusan proyek. Bila ragu, berkas ini menjadi rujukan pertama.
 | `bukti_wajib_untuk = sakit` | `sakit,izin` | Jawaban pemilik proyek |
 | Persetujuan oleh semua pengelola | Hanya supervisor yang berwenang atas grup | Jawaban pemilik proyek; tabel `wewenang_supervisor` |
 | Pembuatan akun hanya lewat Edge Function `admin-buat-user` (panduan 5.3) | 11 akun awal dibuat sekali lewat `supabase/buat-akun.sql` (`auth.users` + `auth.identities` + `profiles`) | Pemilik proyek memilih jalur SQL agar tidak menunggu deploy Edge Function; hanya untuk menyiapkan tim sekali. Setelah ini, pembuatan akun lewat Edge Function |
+| CORS Edge Function memakai daftar putih `ALLOWED_ORIGIN` (panduan 5.3) | Origin pemanggil dipantulkan apa adanya; rahasia `ALLOWED_ORIGIN` tidak dipakai | Preview Vercel berganti alamat tiap deploy sehingga daftar putih rapuh. CORS bukan pengaman di sini: penolakan non-admin tetap lewat token Bearer, tanpa kredensial cookie |
 
 ## Terbuka
 

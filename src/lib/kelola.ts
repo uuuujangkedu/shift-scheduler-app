@@ -42,25 +42,28 @@ export type PenggunaBaru = {
 export async function buatPengguna(baru: PenggunaBaru): Promise<void> {
   const { data, error } = await supabase.functions.invoke('admin-buat-user', { body: baru });
 
-  if (error) {
-    const pesan = await bacaGalat(error);
-    throw new Error(pesan);
-  }
+  if (error) throw new Error(await pesanGalat(error));
 
   const hasil = data as { error?: string } | null;
   if (hasil?.error) throw new Error(hasil.error);
 }
 
-/** Ambil { error } dari badan balasan Edge Function bila ada. */
-async function bacaGalat(error: unknown): Promise<string> {
+/** Terjemahkan galat Edge Function/platform menjadi satu kalimat untuk pengguna. */
+async function pesanGalat(error: unknown): Promise<string> {
   const ctx = (error as { context?: Response }).context;
   if (ctx && typeof ctx.json === 'function') {
     try {
-      const badan = (await ctx.json()) as { error?: string };
+      const badan = (await ctx.json()) as { error?: string; message?: string };
       if (badan?.error) return badan.error;
+      if (badan?.message) return badan.message;
     } catch {
-      // Badan bukan JSON; jatuh ke pesan umum.
+      // Badan bukan JSON; lanjut ke pesan berikutnya.
     }
+  }
+
+  const pesan = (error as { message?: string })?.message ?? '';
+  if (/fetch|network|load failed/i.test(pesan)) {
+    return 'Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.';
   }
   return 'Gagal membuat akun. Coba lagi.';
 }
