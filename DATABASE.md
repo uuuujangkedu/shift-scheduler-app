@@ -11,10 +11,11 @@ Jawaban pemilik proyek setelah panduan ditulis. Bagian ini menang bila bertentan
 | # | Perubahan | Dampak |
 |---|---|---|
 | 1 | `aturan.bukti_wajib_untuk` bawaan menjadi `'sakit,izin'` (panduan: `'sakit'`) | Ubah baris seed di migrasi 4 |
-| 2 | Tabel baru `wewenang_supervisor` (supervisor ↔ grup) | Migrasi 0005 |
+| 2 | Tabel baru `wewenang_supervisor` (supervisor ↔ grup) | Migrasi 0006 |
 | 3 | `proses_tukar` dan `proses_absen` hanya boleh dijalankan supervisor yang berwenang atas grup pemohon, atau admin | Ganti pengecekan `adalah_pengelola()` |
 | 4 | Admin mengatur wewenang lewat halaman Kelola | UI Fase 2 |
 | 5 | Username kembar dibedakan angka (`budi1`, `budi2`) | Tidak ada perubahan skema; regex username sudah mengizinkan |
+| 6 | **Hak tabel harus diberikan eksplisit.** Proyek Supabase baru tidak lagi memberi hak bawaan ke `authenticated`/`service_role`; RLS saja tidak cukup dan semua akses ditolak "permission denied for table" | Migrasi 0005 (`grant`) |
 
 Draf migrasi 0005 (**belum diuji**):
 
@@ -165,6 +166,13 @@ Akibat offset 0/4/2: setiap hari tepat satu grup berstatus tiap shift, sehingga 
 - Bucket `bukti`: privat; baca oleh pemilik (folder = `auth.uid()`) dan pengelola; unggah hanya ke folder sendiri.
 
 Aturan untuk tabel atau fungsi baru: RLS dan `revoke/grant` **sebelum** dipakai.
+
+**Hak tabel wajib, bukan hanya RLS.** RLS menentukan baris; `grant` menentukan boleh atau tidak sama sekali. Proyek Supabase baru hanya memberi `TRUNCATE/REFERENCES/TRIGGER/MAINTAIN` secara bawaan, sehingga tanpa `grant` semua muncul sebagai "permission denied for table". Migrasi 0005 mengatur:
+
+- `authenticated`: `select` semua tabel; `insert, update, delete` hanya `profiles`, `pola_rotasi`, `grup_rotasi`, `grup_periode`, `anggota_grup`, `shift_override`, `aturan`; `notifikasi` hanya kolom `dibaca_pada`; `usage, select` semua sequence.
+- `service_role` (Edge Function saja): penuh.
+- `anon`: tidak ada.
+- `alter default privileges` mengikuti pola yang sama untuk tabel baru.
 
 Pemeriksaan tabel tanpa RLS (harus 0 baris):
 

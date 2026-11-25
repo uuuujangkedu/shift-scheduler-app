@@ -54,7 +54,7 @@ npx supabase link --project-ref <PROJECT_REF>
 
 ## Fase 2
 
-- [ ] **2.1 Wewenang supervisor.** Migrasi 0005 (`DATABASE.md` bagian 1) + halaman Kelola → Wewenang.
+- [ ] **2.1 Wewenang supervisor.** Migrasi 0006 (`DATABASE.md` bagian 1) + halaman Kelola → Wewenang.
   - Selesai bila: supervisor tanpa wewenang atas grup ditolak saat memproses pengajuan grup itu.
 - [ ] **2.2 Tukar shift.** `ajukan_tukar`, `jawab_tukar`, `proses_tukar` (dengan `berwenang_atas`), halaman Tukar, notifikasi.
   - Selesai bila: semua kasus uji tukar di `TESTING.md` lolos.
