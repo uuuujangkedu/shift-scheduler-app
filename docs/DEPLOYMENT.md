@@ -74,7 +74,7 @@ RewriteRule . /index.html [L]
 - [ ] RLS aktif di semua tabel (pemeriksaan di `DATABASE.md` bagian 7 → 0 baris)
 - [ ] Kunci `service_role` tidak ada di repo, `.env`, maupun hasil build (cari teks `service_role` di `build/`)
 - [ ] `.env` masuk `.gitignore`; repo GitHub privat
-- [ ] Uji akurasi menghasilkan 0 baris
+- [x] Uji akurasi menghasilkan 0 baris
 - [ ] Panggilan rpc tanpa login ditolak; karyawan biasa tidak bisa menulis ke tabel mana pun
 - [ ] Bucket `bukti` privat; hanya pemilik dan pengelola yang dapat membuka berkas
 - [ ] HTTPS aktif; aturan `.htaccess` berfungsi pada muat ulang halaman dalam
