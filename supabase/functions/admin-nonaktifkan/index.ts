@@ -13,6 +13,15 @@ Deno.serve(async (req) => {
   const profil = await cariProfil(admin, id, username);
   if (!profil) return balas(req, 404, { error: 'Pengguna tidak ditemukan' });
   if (profil.id === hasil.uid) return balas(req, 400, { error: 'Tidak bisa menonaktifkan diri sendiri' });
+  if (profil.peran === 'admin' && profil.aktif) {
+    const { count, error: hitungError } = await admin
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq('peran', 'admin')
+      .eq('aktif', true);
+    if (hitungError) return balas(req, 400, { error: hitungError.message });
+    if ((count ?? 0) < 2) return balas(req, 400, { error: 'Minimal satu admin aktif harus tersisa' });
+  }
 
   // Akun tidak dihapus agar riwayat tetap utuh.
   const { error } = await admin.from('profiles').update({ aktif: false }).eq('id', profil.id);

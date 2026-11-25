@@ -30,6 +30,13 @@ export async function daftarPengguna(): Promise<Pengguna[]> {
   return (data ?? []) as Pengguna[];
 }
 
+export function saranUsername(username: string, pengguna: Pengguna[]): string[] {
+  const dasar = username.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+  const ada = new Set(pengguna.map((p) => p.username));
+  if (!dasar || !ada.has(dasar)) return dasar ? [dasar] : [];
+  return [1, 2, 3].map((angka) => `${dasar}${angka}`).filter((nama) => !ada.has(nama));
+}
+
 export type PenggunaBaru = {
   username: string;
   nama: string;

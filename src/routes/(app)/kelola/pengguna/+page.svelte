@@ -4,6 +4,7 @@
     buatPengguna,
     daftarPengguna,
     resetSandi,
+    saranUsername,
     ubahAktif,
     ubahPengguna,
     PERAN,
@@ -28,6 +29,8 @@
   let edit = $state<Pengguna | null>(null);
   let sandiTarget = $state<Pengguna | null>(null);
   let sandiBaru = $state('');
+
+  const saran = $derived(saranUsername(username, pengguna));
 
   const tampil = $derived(pengguna.filter((p) =>
     `${p.nama} ${p.username}`.toLowerCase().includes(cari.toLowerCase()) &&
@@ -111,6 +114,9 @@
     <label>
       Username
       <input bind:value={username} autocomplete="off" required />
+      {#if saran.length > 0 && pengguna.some((p) => p.username === username)}
+        <small>Username sudah dipakai. Saran: {#each saran as pilihan, i}<button type="button" class="saran" onclick={() => (username = pilihan)}>{pilihan}</button>{#if i < saran.length - 1}, {/if}{/each}</small>
+      {/if}
     </label>
 
     <label>
@@ -236,6 +242,19 @@
 
   .galat {
     color: var(--danger);
+  }
+
+  small {
+    color: var(--muted);
+  }
+
+  .saran {
+    min-height: 28px;
+    padding: 2px 6px;
+    background: none;
+    border: 0;
+    color: var(--accent);
+    font-weight: 400;
   }
 
   .kabar {

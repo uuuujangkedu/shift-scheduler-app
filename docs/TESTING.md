@@ -96,6 +96,7 @@ Uji `hariIni()` penting: server dan sebagian perangkat memakai UTC, sedangkan ja
 Dua HP (Android dan iPhone bila ada) dan satu komputer.
 
 - [ ] Login, keluar, ganti sandi pertama
+- [ ] Kelola Pengguna: edit, nonaktifkan/aktifkan, reset sandi, guard admin terakhir, saran username kembar
 - [x] Tiga tampilan jadwal; pilihan diingat setelah muat ulang
 - [ ] Admin/supervisor: ketuk sel Tabel atau nama Harian → dialog "Ubah jadwal"; karyawan biasa tidak bisa membukanya
 - [ ] Simpan ubah mengubah sel itu; "Kembalikan ke rotasi" mengembalikannya

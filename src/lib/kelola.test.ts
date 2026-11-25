@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { saranUsername, type Pengguna } from './kelola.ts';
+
+const pengguna = (username: string): Pengguna => ({
+  id: username,
+  username,
+  nama: username,
+  peran: 'karyawan',
+  ikut_rotasi: true,
+  aktif: true
+});
+
+test('saranUsername memberi akhiran angka saat username kembar', () => {
+  assert.deepEqual(saranUsername('budi', [pengguna('budi')]), ['budi1', 'budi2', 'budi3']);
+  assert.deepEqual(saranUsername('budi', [pengguna('budi'), pengguna('budi1')]), ['budi2', 'budi3']);
+});
+
+test('saranUsername membersihkan huruf besar dan spasi', () => {
+  assert.deepEqual(saranUsername(' Budi ', []), ['budi']);
+});
