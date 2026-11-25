@@ -105,11 +105,6 @@
     z-index: 3;
   }
 
-  /* Baris genap digariskan agar mudah dipindai pada tabel lebar. */
-  tbody tr:nth-child(even) > * {
-    background: var(--bg);
-  }
-
   /* Hari ini: seluruh baris diberi latar, bukan hanya pojok kolom Tanggal. */
   tbody tr.ini > * {
     background: var(--ini-bg);
