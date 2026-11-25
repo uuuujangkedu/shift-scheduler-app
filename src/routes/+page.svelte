@@ -10,7 +10,7 @@
   onMount(muat);
 </script>
 
-<svelte:head><title>Jadwal Minggu Ini</title></svelte:head>
+<svelte:head><title>Jadwal Shift</title></svelte:head>
 <main class="publik">
   <header><h1>Jadwal Shift</h1><a class="login" href="/masuk">Masuk</a></header>
   <p class="subjudul">Jadwal minggu ini · Senin–Minggu</p>
