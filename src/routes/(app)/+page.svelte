@@ -174,7 +174,9 @@
     </section>
 
     {#if tampilan === 'kalender'}
-      <KalenderJadwal {jadwal} {tahun} {bulan} {saya} hariIni={ini} onpilih={bukaHari} />
+      <div class="papan">
+        <KalenderJadwal {jadwal} {tahun} {bulan} {saya} hariIni={ini} onpilih={bukaHari} />
+      </div>
     {:else}
       <div class="saring">
         <label class="cari">
@@ -205,18 +207,20 @@
         <p class="catatan">Status dilihat pada {tampilTanggal(tanggalAktif)}.</p>
       {/if}
 
-      {#if jadwalTampil && kolomTampil.length === 0}
-        <p class="pesan">Tidak ada yang cocok dengan saringan.</p>
-      {:else if jadwalTampil && tampilan === 'tabel'}
-        <TabelJadwal
-          jadwal={jadwalTampil}
-          {saya}
-          hariIni={ini}
-          tanggal={daftarTanggal(tahun, bulan)}
-        />
-      {:else if jadwalTampil}
-        <HarianJadwal jadwal={jadwalTampil} tanggal={tanggalAktif} {saya} onpindah={pindahHari} />
-      {/if}
+      <div class="papan">
+        {#if jadwalTampil && kolomTampil.length === 0}
+          <p class="pesan">Tidak ada yang cocok dengan saringan.</p>
+        {:else if jadwalTampil && tampilan === 'tabel'}
+          <TabelJadwal
+            jadwal={jadwalTampil}
+            {saya}
+            hariIni={ini}
+            tanggal={daftarTanggal(tahun, bulan)}
+          />
+        {:else if jadwalTampil}
+          <HarianJadwal jadwal={jadwalTampil} tanggal={tanggalAktif} {saya} onpindah={pindahHari} />
+        {/if}
+      </div>
     {/if}
   {/if}
 {/if}
@@ -319,5 +323,12 @@
 
   .pesan button {
     margin-left: 8px;
+  }
+
+  /* Isi halaman yang menggulir sendiri; kepala dan saringan tetap diam. */
+  .papan {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
   }
 </style>

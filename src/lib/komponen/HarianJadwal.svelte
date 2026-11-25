@@ -58,11 +58,15 @@
 
 <style>
   .pindah {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     padding: 12px 16px;
+    background: var(--surface);
     border-bottom: 1px solid var(--line);
   }
 

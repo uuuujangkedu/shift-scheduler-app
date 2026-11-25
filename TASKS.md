@@ -55,6 +55,7 @@ npx supabase link --project-ref <PROJECT_REF>
 - [ ] **1.11 Langkah 8: Kelola grup dan aturan.** Formulir grup & anggota, pola, dan aturan.
 - [ ] **1.12 Langkah 9: pemberitahuan.** Daftar, penanda dibaca, langganan Realtime.
 - [ ] **1.13 Gaya cetak dan rapikan.** `@media print` untuk tampilan Tabel, keadaan kosong dan galat, `lang="id"`, `theme-color`.
+  - 25 Nov 2026: cangkang aplikasi jadi tinggi penuh (`100dvh`); kepala, navigasi, dan kontrol tetap diam, hanya area jadwal yang menggulir (tabel: kolom tanggal + baris judul menempel, keterangan status menempel di bawah).
 - [ ] **1.14 Rilis Fase 1.** Ikuti `DEPLOYMENT.md`; semua kotak daftar periksa rilis tercentang.
 
 ## Fase 2

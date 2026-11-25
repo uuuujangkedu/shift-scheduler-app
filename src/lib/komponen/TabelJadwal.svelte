@@ -45,8 +45,6 @@
 
 <style>
   .bungkus {
-    overflow: auto;
-    max-height: 70vh;
     border: 1px solid var(--line);
     background: var(--surface);
   }
@@ -103,8 +101,14 @@
   }
 
   .keterangan {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    margin: 0;
+    padding: 6px 16px;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
     color: var(--muted);
     font-size: 13px;
-    padding: 0 16px;
   }
 </style>

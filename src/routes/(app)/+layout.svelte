@@ -67,25 +67,45 @@
 {:else if !siap}
   <p class="pesan">Memuat...</p>
 {:else}
-  <header class="bilah">
-    <span class="judul">Jadwal Shift</span>
-    <span class="aku">
-      {nama}
-      <button class="tautan" onclick={keluar}>Keluar</button>
-    </span>
-  </header>
+  <div class="shell">
+    <header class="bilah">
+      <span class="judul">Jadwal Shift</span>
+      <span class="aku">
+        {nama}
+        <button class="tautan" onclick={keluar}>Keluar</button>
+      </span>
+    </header>
 
-  <nav class="nav" aria-label="Navigasi utama">
-    <a href="/" class:aktif={!page.url.pathname.startsWith('/kelola')} aria-current={!page.url.pathname.startsWith('/kelola') ? 'page' : undefined}>Jadwal</a>
-    {#if peran === 'admin'}
-      <a href="/kelola/pengguna" class:aktif={page.url.pathname.startsWith('/kelola')} aria-current={page.url.pathname.startsWith('/kelola') ? 'page' : undefined}>Kelola</a>
-    {/if}
-  </nav>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="/" class:aktif={!page.url.pathname.startsWith('/kelola')} aria-current={!page.url.pathname.startsWith('/kelola') ? 'page' : undefined}>Jadwal</a>
+      {#if peran === 'admin'}
+        <a href="/kelola/pengguna" class:aktif={page.url.pathname.startsWith('/kelola')} aria-current={page.url.pathname.startsWith('/kelola') ? 'page' : undefined}>Kelola</a>
+      {/if}
+    </nav>
 
-  {@render children()}
+    <main class="isi">
+      {@render children()}
+    </main>
+  </div>
 {/if}
 
 <style>
+  .shell {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .isi {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+
   .bilah {
     display: flex;
     align-items: center;
