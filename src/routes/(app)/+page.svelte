@@ -221,6 +221,8 @@
           <HarianJadwal jadwal={jadwalTampil} tanggal={tanggalAktif} {saya} onpindah={pindahHari} />
         {/if}
       </div>
+
+      <p class="keterangan">PAGI 08:00–20:00 · MALAM 20:00–08:00 · OFF</p>
     {/if}
   {/if}
 {/if}
@@ -330,5 +332,15 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
+  }
+
+  /* Selalu terlihat: di luar area gulir. */
+  .keterangan {
+    margin: 0;
+    padding: 6px 16px;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
   }
 </style>

@@ -1,6 +1,6 @@
 <script lang="ts">
   import Chip from './Chip.svelte';
-  import { selDari, type JadwalBulan, type Kolom } from '$lib/jadwal';
+  import { selDari, type JadwalBulan } from '$lib/jadwal';
   import { labelTanggal } from '$lib/tanggal';
 
   let {
@@ -41,8 +41,6 @@
   </table>
 </div>
 
-<p class="keterangan">PAGI 08:00–20:00 · MALAM 20:00–08:00 · OFF</p>
-
 <style>
   .bungkus {
     border: 1px solid var(--line);
@@ -58,11 +56,22 @@
 
   th,
   td {
+    height: 36px;
+    padding: 3px 8px;
     border-bottom: 1px solid var(--line);
     border-right: 1px solid var(--line);
-    padding: 4px 8px;
-    text-align: left;
+    vertical-align: middle;
+    text-align: center;
     white-space: nowrap;
+  }
+
+  /* Garis luar dari .bungkus; hindari garis ganda di tepi. */
+  tr > :last-child {
+    border-right: 0;
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
   }
 
   thead th {
@@ -70,6 +79,7 @@
     top: 0;
     z-index: 2;
     background: var(--surface);
+    color: var(--ink);
     font-weight: 600;
   }
 
@@ -80,10 +90,17 @@
     background: var(--surface);
     color: var(--muted);
     font-weight: 400;
+    text-align: left;
+    border-right: 2px solid var(--line);
   }
 
   thead .kolom-tanggal {
     z-index: 3;
+  }
+
+  /* Baris genap digariskan agar mudah dipindai pada tabel lebar. */
+  tbody tr:nth-child(even) > * {
+    background: var(--bg);
   }
 
   .sendiri {
@@ -98,17 +115,5 @@
 
   .kosong {
     color: var(--muted);
-  }
-
-  .keterangan {
-    position: sticky;
-    bottom: 0;
-    z-index: 4;
-    margin: 0;
-    padding: 6px 16px;
-    background: var(--bg);
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 13px;
   }
 </style>

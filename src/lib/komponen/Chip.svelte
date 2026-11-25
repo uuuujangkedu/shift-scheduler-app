@@ -30,8 +30,11 @@
 <style>
   .chip {
     display: inline-block;
+    border: 1px solid transparent;
     border-radius: 3px;
     padding: 2px 6px;
+    min-width: 2.2em;
+    text-align: center;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.02em;
@@ -52,6 +55,7 @@
   .off {
     background: var(--off-bg);
     color: var(--off-ink);
+    border-color: var(--control);
   }
 
   .cuti,

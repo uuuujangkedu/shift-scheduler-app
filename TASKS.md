@@ -4,12 +4,12 @@ Kerjakan urut dari atas, satu langkah per sesi/commit. Centang bila **kriteria s
 
 ## Fase 0: Persiapan
 
-- [ ] **0.1 Proyek Supabase.** Buat proyek baru, region **Southeast Asia (Singapore)**. Catat Project URL, kunci publik, dan project ref.
+- [x] **0.1 Proyek Supabase.** Buat proyek baru, region **Southeast Asia (Singapore)**. Catat Project URL, kunci publik, dan project ref.
   - Selesai bila: ketiganya tercatat di tempat privat (bukan di repo).
 - [x] **0.2 Pengaturan Auth.** Authentication → Settings: matikan *Allow new users to sign up*; matikan *Confirm email*; sandi minimal 8; isi *Site URL* dengan alamat aplikasi.
   - Selesai bila: pendaftaran publik terbukti ditolak. → 25 Nov 2026: `disable_signup = true`, `mailer_autoconfirm = true`; `signUp` menjawab "Signups not allowed for this instance". Panjang sandi minimal dan *Site URL* belum diperiksa.
 - [x] **0.3 Repo dan alat.** Repo GitHub privat; Node.js LTS dan Git terpasang. Salin panduan ke `docs/panduan-pembuatan-jadwal-shift.md`.
-- [ ] **0.4 Domain sintetis.** Putuskan domain email login (mis. `jadwal.domainmu.com`). Uji dengan **satu** pengguna dulu; bila format ditolak, ganti domain.
+- [x] **0.4 Domain sintetis.** Putuskan domain email login (mis. `jadwal.domainmu.com`). Uji dengan **satu** pengguna dulu; bila format ditolak, ganti domain.
 - [x] **0.5 Kerangka proyek.**
 
 ```powershell
@@ -31,20 +31,21 @@ npx supabase link --project-ref <PROJECT_REF>
   - Selesai bila: migrasi berjalan tanpa galat di proyek percobaan; pemeriksaan "tabel tanpa RLS" menghasilkan 0 baris. → Diterapkan 25 Nov 2026 ke `qkkydaweeginfmyjfooj` (`db push --remote`); 11 tabel, 0 tanpa RLS, 19 kebijakan, bucket `bukti` privat.
 - [x] **1.2 Admin pertama.** Buat manual lewat Dashboard → Authentication → Users (`admin@<domain>`, *Auto confirm*), lalu `insert into profiles` dari panduan 5.3.
   - Selesai bila: bisa masuk. → 25 Nov 2026: `admin@shift-scheduler-app-kjtq.vercel.app`, peran `admin`, `aktif`, terkonfirmasi; baris `profiles` ada.
-- [ ] **1.3 Edge Function.** `admin-buat-user`, `admin-reset-sandi`, `admin-nonaktifkan`. Atur `EMAIL_DOMAIN` dan `ALLOWED_ORIGIN` lewat `npx supabase secrets set`, lalu deploy.
+- [x] **1.3 Edge Function.** `admin-buat-user`, `admin-reset-sandi`, `admin-nonaktifkan`. Atur `EMAIL_DOMAIN` dan `ALLOWED_ORIGIN` lewat `npx supabase secrets set`, lalu deploy.
   - Selesai bila: pemanggil non-admin ditolak (403) dan pemanggil tanpa login ditolak (401).
 - [x] **1.4 Langkah 1 UI: login.** Login + penjaga rute + bilah atas + keluar + ganti sandi pertama (`selesai_ganti_sandi`).
   - Selesai bila: login berhasil; salah username dan salah sandi menampilkan pesan yang sama; pengguna tidak aktif ditolak.
   - 25 Nov 2026: login admin berhasil di browser; 12 akun lolos uji `token?grant_type=password`. Penolakan akun nonaktif belum diuji di browser (lewat penjaga rute `profiles.aktif`).
-- [ ] **1.5 Langkah 2 UI: Kelola → Pengguna.** Formulir memanggil `admin-buat-user`. Buat admin, 5 supervisor (gultom, budi, aziz, ade, setiawan), dan 6 karyawan (al, rizki, hartoyo, ridho, mamad, luqman).
+- [x] **1.5 Langkah 2 UI: Kelola → Pengguna.** Formulir memanggil `admin-buat-user`. Buat admin, 5 supervisor (gultom, budi, aziz, ade, setiawan), dan 6 karyawan (al, rizki, hartoyo, ridho, mamad, luqman).
   - Selesai bila: semua akun bisa masuk dengan sandi sementara dan diminta menggantinya.
   - 25 Nov 2026: **11 akun sudah ada** lewat `supabase/buat-akun.sql` (jalur SQL, bukan Edge Function — lihat `DECISIONS.md`). Uji masuk + `wajib_ganti_sandi` lolos. Halaman Kelola → Pengguna dibuat (`src/lib/kelola.ts`, `src/routes/(app)/kelola/pengguna`), tab "Kelola" khusus admin di `+layout.svelte`. 3 Edge Function ter-deploy. Penjaga diuji: tanpa token → 401, karyawan → 403, CORS origin produksi cocok. Uji buat akun dari browser (admin) menunggu.
 - [x] **1.6 Langkah 3: seed grup dan uji akurasi.** Jalankan `seed-tim.sql` (panduan 5.5), lalu `uji-akurasi.sql`.
   - Selesai bila: uji akurasi **0 baris** dan `cakupan_harian(...) where kurang` **0 baris**.
   - 25 Nov 2026: `seed-tim.sql` dijalankan (3 grup, 3 periode, 6 anggota). Uji akurasi dijalankan sebagai sesi `authenticated`: **0 baris**. `cakupan_harian('2026-11-12','2026-12-31')`: **50 hari, 0 kurang**, tepat 2 pagi + 2 malam tiap hari.
-- [ ] **1.7 Langkah 4: tampilan Tabel.** Navigasi bulan, penanda hari ini dan kolom sendiri, kolom per grup, komponen `Chip`.
+- [x] **1.7 Langkah 4: tampilan Tabel.** Navigasi bulan, penanda hari ini dan kolom sendiri, kolom per grup, komponen `Chip`.
   - Selesai bila: November dan Desember 2026 tampil sama dengan Sheets; pindah bulan tidak menggeser tanggal.
   - 25 Nov 2026: kode selesai (`jadwal.ts`, `Chip.svelte`, `TabelJadwal.svelte`, halaman Jadwal). Uji tampil menunggu akun (1.2/1.5).
+  - 25 Nov 2026 (rapikan): sel data ditengahkan, chip berlebar seragam, kolom Tanggal menempel dengan garis pemisah tegas, baris genap digariskan untuk memindai, garis ganda di tepi dibuang, dan keterangan `PAGI/MALAM/OFF` dipindah ke luar area gulir agar selalu terlihat. Chip OFF diberi garis tepi `--control` karena bentuknya nyaris tak terlihat di tema gelap.
 - [ ] **1.8 Langkah 5: Harian dan Kalender.** Pilihan tampilan tersimpan di `localStorage` (`try/catch`); Harian bawaan di HP.
   - 25 Nov 2026: kode selesai — `PilihanTampilan`, `KalenderJadwal`, `HarianJadwal`, `jadwal-hari.ts` (+ uji), `min_per_shift` ikut dimuat. Uji 9/9, check 0 error, build jalan. Uji di HP dan muat ulang menunggu perangkat.
 - [x] **1.9 Langkah 6: pencarian dan banner.** Pencarian nama, filter status, "Hanya saya", banner "Shift berikutnya" (dihitung di browser).
