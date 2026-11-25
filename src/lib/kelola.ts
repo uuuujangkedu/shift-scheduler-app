@@ -1,15 +1,10 @@
 import { supabase } from './supabase';
+import type { Pengguna } from './kelola-types';
+import { saranUsername } from './kelola-util';
 
 export type Peran = 'admin' | 'supervisor' | 'karyawan';
-
-export type Pengguna = {
-  id: string;
-  username: string;
-  nama: string;
-  peran: Peran;
-  ikut_rotasi: boolean;
-  aktif: boolean;
-};
+export type { Pengguna } from './kelola-types';
+export { saranUsername } from './kelola-util';
 
 export const PERAN: { id: Peran; teks: string }[] = [
   { id: 'karyawan', teks: 'Karyawan' },
@@ -28,13 +23,6 @@ export async function daftarPengguna(): Promise<Pengguna[]> {
 
   if (error) throw new Error(error.message);
   return (data ?? []) as Pengguna[];
-}
-
-export function saranUsername(username: string, pengguna: Pengguna[]): string[] {
-  const dasar = username.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
-  const ada = new Set(pengguna.map((p) => p.username));
-  if (!dasar || !ada.has(dasar)) return dasar ? [dasar] : [];
-  return [1, 2, 3].map((angka) => `${dasar}${angka}`).filter((nama) => !ada.has(nama));
 }
 
 export type PenggunaBaru = {

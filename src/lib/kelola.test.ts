@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { saranUsername, type Pengguna } from './kelola.ts';
+import { saranUsername } from './kelola-util.ts';
+import type { Pengguna } from './kelola-types.ts';
 
 const pengguna = (username: string): Pengguna => ({
   id: username,
