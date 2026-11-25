@@ -106,7 +106,7 @@ Dua HP (Android dan iPhone bila ada) dan satu komputer.
 - [ ] Tidak ada zoom otomatis saat mengetik di iPhone
 - [ ] Banner "Shift berikutnya" benar
 - [ ] Mode terang dan gelap terbaca; teks terbaca di bawah sinar matahari
-- [ ] Cetak Tabel hitam-putih tetap terbaca
+- [x] Cetak Tabel hitam-putih tetap terbaca
 - [ ] Pemberitahuan masuk tanpa refresh
 - [ ] Keadaan kosong dan galat menampilkan kalimat biasa dengan "Coba lagi"
 - [ ] Navigasi keyboard: fokus selalu terlihat

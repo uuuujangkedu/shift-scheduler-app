@@ -78,3 +78,66 @@ textarea {
 a {
   color: var(--accent);
 }
+
+/*
+ * Cetak: hanya isi jadwal. Cangkang setinggi layar dilepas agar seluruh tabel
+ * ikut tercetak, dan chip dijadikan kotak bergaris supaya terbaca hitam-putih.
+ */
+@media print {
+  .bilah,
+  .nav,
+  .sub,
+  .saring,
+  .catatan,
+  .banner,
+  .kepala .panah,
+  .kepala .pilih {
+    display: none !important;
+  }
+
+  .shell,
+  .isi,
+  .papan {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .kolom-tanggal,
+  thead th {
+    position: static !important;
+    box-shadow: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  a {
+    color: #000;
+  }
+
+  .chip {
+    background: #fff !important;
+    color: #000 !important;
+    border-color: #000 !important;
+  }
+
+  tbody tr.ini > * {
+    background: none !important;
+  }
+
+  tr,
+  li {
+    break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  .kisi {
+    background: none;
+  }
+}
