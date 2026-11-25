@@ -45,6 +45,9 @@
   .bungkus {
     border: 1px solid var(--line);
     background: var(--surface);
+    /* Batasi lebar papan di layar lebar agar kolom tak melar; sejajar Kalender. */
+    max-width: 1000px;
+    margin: 0 auto;
   }
 
   table {
