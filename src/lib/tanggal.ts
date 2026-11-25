@@ -1,5 +1,19 @@
 const ZONA = 'Asia/Jakarta';
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const BULAN = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember'
+];
 
 /** Mengubah teks YYYY-MM-DD menjadi Date pada tengah malam UTC (tanpa zona lokal). */
 function keTanggal(tanggal: string): Date {
@@ -43,4 +57,15 @@ export function labelTanggal(tanggal: string): string {
 export function tampilTanggal(tanggal: string): string {
   const [tahun, bulan, hari] = tanggal.split('-');
   return `${hari}-${bulan}-${tahun}`;
+}
+
+export function labelBulan(tahun: number, bulan: number): string {
+  return `${BULAN[bulan - 1]} ${tahun}`;
+}
+
+/** Semua tanggal dalam satu bulan, urut naik. */
+export function daftarTanggal(tahun: number, bulan: number): string[] {
+  const jumlah = Number(akhirBulan(tahun, bulan).slice(8));
+  const awalan = `${tahun}-${String(bulan).padStart(2, '0')}-`;
+  return Array.from({ length: jumlah }, (_, i) => awalan + String(i + 1).padStart(2, '0'));
 }

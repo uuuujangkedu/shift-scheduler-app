@@ -1,0 +1,110 @@
+<script lang="ts">
+  import Chip from './Chip.svelte';
+  import { selDari, type JadwalBulan, type Kolom } from '$lib/jadwal';
+  import { labelTanggal } from '$lib/tanggal';
+
+  let {
+    jadwal,
+    tanggal,
+    saya,
+    hariIni
+  }: { jadwal: JadwalBulan; tanggal: string[]; saya: string; hariIni: string } = $props();
+</script>
+
+<div class="bungkus">
+  <table>
+    <thead>
+      <tr>
+        <th class="kolom-tanggal">Tanggal</th>
+        {#each jadwal.kolom as k (k.id)}
+          <th class="nama" class:sendiri={k.id === saya} title={k.grup ?? 'tanpa grup'}>{k.nama}</th>
+        {/each}
+      </tr>
+    </thead>
+    <tbody>
+      {#each tanggal as t (t)}
+        <tr class:ini={t === hariIni}>
+          <th class="kolom-tanggal" scope="row">{labelTanggal(t)}</th>
+          {#each jadwal.kolom as k (k.id)}
+            {@const sel = selDari(jadwal, t, k.id)}
+            <td class:sendiri={k.id === saya}>
+              {#if sel}
+                <Chip status={sel.status} />
+              {:else}
+                <span class="kosong">–</span>
+              {/if}
+            </td>
+          {/each}
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+</div>
+
+<p class="keterangan">PAGI 08:00–20:00 · MALAM 20:00–08:00 · OFF</p>
+
+<style>
+  .bungkus {
+    overflow: auto;
+    max-height: 70vh;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    border-bottom: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    padding: 4px 8px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface);
+    font-weight: 600;
+  }
+
+  .kolom-tanggal {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface);
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  thead .kolom-tanggal {
+    z-index: 3;
+  }
+
+  .sendiri {
+    border-top: 2px solid var(--accent);
+  }
+
+  tr.ini .kolom-tanggal {
+    border-left: 3px solid var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .kosong {
+    color: var(--muted);
+  }
+
+  .keterangan {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 0 16px;
+  }
+</style>

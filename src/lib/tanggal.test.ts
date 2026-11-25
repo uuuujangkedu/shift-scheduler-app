@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { akhirBulan, hariIni, labelTanggal, tambahHari, tampilTanggal } from './tanggal.ts';
+import {
+  akhirBulan,
+  daftarTanggal,
+  hariIni,
+  labelBulan,
+  labelTanggal,
+  tambahHari,
+  tampilTanggal
+} from './tanggal.ts';
 
 test('tambahHari', () => {
   assert.equal(tambahHari('2026-12-31', 1), '2027-01-01');
@@ -21,6 +29,23 @@ test('akhirBulan', () => {
 test('tampilTanggal memakai DD-MM-YYYY tanpa mengubah teks tersimpan', () => {
   assert.equal(tampilTanggal('2026-11-12'), '12-11-2026');
   assert.equal(tampilTanggal('2026-01-05'), '05-01-2026');
+});
+
+test('labelBulan dan daftarTanggal', () => {
+  assert.equal(labelBulan(2026, 11), 'November 2026');
+  assert.equal(labelBulan(2026, 12), 'Desember 2026');
+
+  const november = daftarTanggal(2026, 11);
+  assert.equal(november.length, 30);
+  assert.equal(november[0], '2026-11-01');
+  assert.equal(november[29], '2026-11-30');
+
+  const desember = daftarTanggal(2026, 12);
+  assert.equal(desember.length, 31);
+  assert.equal(desember[30], '2026-12-31');
+
+  const februari = daftarTanggal(2028, 2); // tahun kabisat
+  assert.equal(februari.length, 29);
 });
 
 test('hariIni memakai tanggal Jakarta, bukan UTC', () => {

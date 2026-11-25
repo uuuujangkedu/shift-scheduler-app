@@ -41,6 +41,7 @@ npx supabase link --project-ref <PROJECT_REF>
   - 25 Nov 2026: berkas dibuat. Rumus rotasi di `0002_fungsi.sql` sudah diuji di database (50 hari, pola `MPO MPO OMP OMP POM POM`, 0 selisih). Sisa: butuh 6 akun karyawan untuk menjalankan `seed-tim.sql`.
 - [ ] **1.7 Langkah 4: tampilan Tabel.** Navigasi bulan, penanda hari ini dan kolom sendiri, kolom per grup, komponen `Chip`.
   - Selesai bila: November dan Desember 2026 tampil sama dengan Sheets; pindah bulan tidak menggeser tanggal.
+  - 25 Nov 2026: kode selesai (`jadwal.ts`, `Chip.svelte`, `TabelJadwal.svelte`, halaman Jadwal). Uji tampil menunggu akun (1.2/1.5).
 - [ ] **1.8 Langkah 5: Harian dan Kalender.** Pilihan tampilan tersimpan di `localStorage` (`try/catch`); Harian bawaan di HP.
 - [ ] **1.9 Langkah 6: pencarian dan banner.** Pencarian nama, filter status, "Hanya saya", banner "Shift berikutnya" (dihitung di browser).
   - Selesai bila: banner benar pada pergantian tengah malam dan di shift malam yang melewati tengah malam.
