@@ -80,7 +80,7 @@ Uji browser production dikonfirmasi lulus oleh pemilik. Navigasi menampilkan `Aj
 
 ## 6. Uji absen (Fase 2)
 
-Implementasi awal tersedia, belum dianggap lulus. Sebelum mencentang tugas, uji: bukti wajib untuk sakit/izin, upload hanya ke folder sendiri, file privat, pengajuan karyawan, persetujuan supervisor berwenang/admin, penolakan supervisor tanpa wewenang, override pengganti, notifikasi, dan pemrosesan ganda.
+Implementasi awal tersedia. Migrasi `0014_perketat_absen.sql` menambah validasi server untuk bukti, overlap tanggal, akses saran pengganti, dan kelayakan pengganti. Fitur belum dianggap lulus sebelum uji production berikut selesai: bukti wajib untuk sakit/izin, upload hanya ke folder sendiri, file privat, pengajuan karyawan, persetujuan supervisor berwenang/admin, penolakan supervisor tanpa wewenang, override pengganti, notifikasi, pemrosesan ganda, serta pengajuan tanggal bertabrakan ditolak.
 
 
 

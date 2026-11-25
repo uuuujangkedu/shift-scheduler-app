@@ -84,7 +84,7 @@ Perubahan jadwal langsung (`shift_override` dengan sumber `manual`) tetap boleh 
 | `shift_override` | **Hanya** penyimpangan dari rotasi | PK `(tanggal, profile_id)`. `sumber`: `manual`, `tukar`, `cuti`, `pengganti` |
 | `aturan` | Pengaturan kunci–nilai | Lihat bagian 6 |
 | `tukar_shift` | Pengajuan tukar | `disetujui_rekan` + `status` |
-| `pengajuan_absen` | Cuti/izin/sakit | `bukti_path` di Storage |
+| `pengajuan_absen` | Cuti/izin/sakit | `bukti_path` di Storage; rentang aktif tidak boleh tumpang tindih per karyawan |
 | `notifikasi` | Pemberitahuan dalam aplikasi | Pengguna hanya mengubah `dibaca_pada` |
 | `riwayat_perubahan` | Log otomatis lewat trigger | Hanya dibaca pengelola |
 | `wewenang_supervisor` | Supervisor ↔ grup (Fase 2) | Hanya admin yang menulis |
