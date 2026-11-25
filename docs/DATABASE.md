@@ -19,7 +19,9 @@ Jawaban pemilik proyek setelah panduan ditulis. Bagian ini menang bila bertentan
 | 7 | **Kolom token `auth.users` harus `''`, bukan `NULL`.** Akun yang dibuat lewat `insert into auth.users` gagal login ("Database error querying schema") bila `confirmation_token`, `recovery_token`, `email_change`, `email_change_token_new`, `email_change_token_current`, `phone_change`, `phone_change_token`, `reauthentication_token` bernilai NULL | `supabase/buat-akun.sql` mengisinya `''` |
 | 8 | Isi pemberitahuan `notif_override` memakai `DD/MM/YYYY` (panduan: `DD-MM-YYYY`), seragam dengan `tampilTanggal()` | Migrasi 0006 |
 
-Draf migrasi 0007 (**belum diuji**):
+Migrasi 0008 (`supabase/migrations/0008_wewenang_supervisor.sql`) menerapkan tabel, RLS, trigger riwayat, fungsi `berwenang_atas`, dan hak tabel. Migrasi 0007 dipakai untuk hak fungsi jadwal.
+
+Draf migrasi 0008 (**sudah dibuat; belum diuji di produksi saat task ini dimulai**):
 
 ```sql
 create table wewenang_supervisor (
