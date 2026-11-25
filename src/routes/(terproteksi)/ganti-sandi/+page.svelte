@@ -32,7 +32,7 @@
 
     await supabase.rpc('selesai_ganti_sandi');
     memuat = false;
-    await goto('/');
+    await goto('/jadwal');
   }
 </script>
 

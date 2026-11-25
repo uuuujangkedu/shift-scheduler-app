@@ -18,7 +18,7 @@
 
     const { data } = await supabase.auth.getSession();
     if (!data.session) {
-      await goto('/');
+      await goto('/jadwal');
       return;
     }
 
@@ -44,7 +44,7 @@
     }
 
     if (profil.peran !== 'admin' && page.url.pathname.startsWith('/kelola')) {
-      await goto('/');
+      await goto('/jadwal');
       return;
     }
 
@@ -56,7 +56,7 @@
 
   async function keluar() {
     await supabase.auth.signOut();
-    await goto('/');
+    await goto('/jadwal');
   }
 
   onMount(muat);
