@@ -8,7 +8,7 @@ Kerjakan urut dari atas, satu langkah per sesi/commit. Centang bila **kriteria s
   - Selesai bila: ketiganya tercatat di tempat privat (bukan di repo).
 - [ ] **0.2 Pengaturan Auth.** Authentication → Settings: matikan *Allow new users to sign up*; matikan *Confirm email*; sandi minimal 8; isi *Site URL* dengan alamat aplikasi.
   - Selesai bila: pendaftaran publik terbukti ditolak.
-- [ ] **0.3 Repo dan alat.** Repo GitHub privat; Node.js LTS dan Git terpasang. Salin panduan ke `docs/panduan-pembuatan-jadwal-shift.md`.
+- [x] **0.3 Repo dan alat.** Repo GitHub privat; Node.js LTS dan Git terpasang. Salin panduan ke `docs/panduan-pembuatan-jadwal-shift.md`.
 - [ ] **0.4 Domain sintetis.** Putuskan domain email login (mis. `jadwal.domainmu.com`). Uji dengan **satu** pengguna dulu; bila format ditolak, ganti domain.
 - [x] **0.5 Kerangka proyek.**
 
@@ -27,8 +27,8 @@ npx supabase link --project-ref <PROJECT_REF>
 
 ## Fase 1: MVP
 
-- [ ] **1.1 Migrasi 1–4.** Buat dengan `npx supabase migration new skema|fungsi|keamanan|seed_aturan`, isi dari panduan 5.2, terapkan `npx supabase db push`. Terapkan perubahan di `DATABASE.md` bagian 1 (`bukti_wajib_untuk = 'sakit,izin'`).
-  - Selesai bila: migrasi berjalan tanpa galat di proyek percobaan; pemeriksaan "tabel tanpa RLS" menghasilkan 0 baris.
+- [x] **1.1 Migrasi 1–4.** Buat dengan `npx supabase migration new skema|fungsi|keamanan|seed_aturan`, isi dari panduan 5.2, terapkan `npx supabase db push`. Terapkan perubahan di `DATABASE.md` bagian 1 (`bukti_wajib_untuk = 'sakit,izin'`).
+  - Selesai bila: migrasi berjalan tanpa galat di proyek percobaan; pemeriksaan "tabel tanpa RLS" menghasilkan 0 baris. → Diterapkan 25 Nov 2026 ke `qkkydaweeginfmyjfooj` (`db push --remote`); 11 tabel, 0 tanpa RLS, 19 kebijakan, bucket `bukti` privat.
 - [ ] **1.2 Admin pertama.** Buat manual lewat Dashboard → Authentication → Users (`admin@<domain>`, *Auto confirm*), lalu `insert into profiles` dari panduan 5.3.
 - [ ] **1.3 Edge Function.** `admin-buat-user`, `admin-reset-sandi`, `admin-nonaktifkan`. Atur `EMAIL_DOMAIN` dan `ALLOWED_ORIGIN` lewat `npx supabase secrets set`, lalu deploy.
   - Selesai bila: pemanggil non-admin ditolak (403) dan pemanggil tanpa login ditolak (401).
