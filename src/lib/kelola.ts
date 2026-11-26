@@ -2,21 +2,12 @@ import { supabase } from './supabase';
 import type { Pengguna, SubPeran } from './kelola-types';
 import { saranUsername } from './kelola-util';
 
-export type Peran = 'admin' | 'supervisor' | 'karyawan';
+export type Peran = string;
 export type { Pengguna, SubPeran } from './kelola-types';
 export { saranUsername } from './kelola-util';
 
-export const PERAN: { id: Peran; teks: string }[] = [
-  { id: 'karyawan', teks: 'Karyawan' },
-  { id: 'supervisor', teks: 'Supervisor' },
-  { id: 'admin', teks: 'Admin' }
-];
-
-export const SUB_PERAN: { id: SubPeran; teks: string }[] = [
-  { id: 'security', teks: 'security' },
-  { id: 'planner', teks: 'planner' },
-  { id: 'admin', teks: 'admin' }
-];
+/** Peran sistem yang tidak bisa dihapus dari UI */
+export const PERAN_SISTEM = ['admin', 'supervisor', 'karyawan'];
 
 const KOLOM = 'id, username, nama, peran, sub_peran, ikut_rotasi, aktif';
 
@@ -31,12 +22,56 @@ export async function daftarPengguna(): Promise<Pengguna[]> {
   return (data ?? []) as Pengguna[];
 }
 
+/** Daftar pilihan peran dari DB */
+export async function daftarPeran(): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('peran_pilihan')
+    .select('nama')
+    .order('nama');
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((r) => r.nama as string);
+}
+
+/** Tambah nilai peran baru (lewat fungsi DB) */
+export async function tambahPeran(nama: string): Promise<void> {
+  const { error } = await supabase.rpc('tambah_peran', { p_nama: nama });
+  if (error) throw new Error(error.message);
+}
+
+/** Hapus nilai peran (lewat fungsi DB) */
+export async function hapusPeran(nama: string): Promise<void> {
+  const { error } = await supabase.rpc('hapus_peran', { p_nama: nama });
+  if (error) throw new Error(error.message);
+}
+
+/** Daftar pilihan sub peran dari DB */
+export async function daftarSubPeran(): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('sub_peran_pilihan')
+    .select('nama')
+    .order('nama');
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((r) => r.nama as string);
+}
+
+/** Tambah nilai sub peran baru (lewat fungsi DB) */
+export async function tambahSubPeran(nama: string): Promise<void> {
+  const { error } = await supabase.rpc('tambah_sub_peran', { p_nama: nama });
+  if (error) throw new Error(error.message);
+}
+
+/** Hapus nilai sub peran (lewat fungsi DB) */
+export async function hapusSubPeran(nama: string): Promise<void> {
+  const { error } = await supabase.rpc('hapus_sub_peran', { p_nama: nama });
+  if (error) throw new Error(error.message);
+}
+
 export type PenggunaBaru = {
   username: string;
   nama: string;
   sandi: string;
-  peran: Peran;
-  sub_peran: SubPeran | null;
+  peran: string;
+  sub_peran: string | null;
   ikut_rotasi: boolean;
 };
 
