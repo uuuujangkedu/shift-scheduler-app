@@ -88,7 +88,7 @@
   th,
   td {
     height: 36px;
-    padding: 3px 8px;
+    padding: 4px 8px;
     border-bottom: 1px solid var(--line);
     border-right: 1px solid var(--line);
     vertical-align: middle;

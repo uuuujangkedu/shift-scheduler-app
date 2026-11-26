@@ -93,35 +93,37 @@ MIT License, Copyright (c) Jedi-hongbin (hongbin) -->
   }
 
   .tombol-kembali {
-    display: flex;
-    width: 100px;
-    height: 3em;
+    display: inline-flex;
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0 12px;
+    gap: 8px;
     align-items: center;
     justify-content: center;
     margin-bottom: 16px;
     background: var(--surface);
     color: var(--ink);
-    border: 0;
+    border: 1px solid var(--control);
     border-radius: 3px;
-    letter-spacing: 1px;
     text-decoration: none;
-    transition: all 0.2s linear;
+    transition: background-color 150ms ease, border-color 150ms ease;
     cursor: pointer;
   }
 
   .tombol-kembali > svg {
-    margin: 0 5px;
-    transition: all 0.4s ease-in;
+    width: 16px;
+    height: 16px;
     fill: currentColor;
+    stroke: none;
+    transition: transform 150ms ease;
   }
 
   .tombol-kembali:hover > svg {
-    transform: translateX(-5px);
+    transform: translateX(-3px);
   }
 
   .tombol-kembali:hover {
-    box-shadow: 9px 9px 33px var(--line), -9px -9px 33px var(--surface);
-    transform: translateY(-2px);
+    border-color: var(--ink);
   }
 
   form {
@@ -129,8 +131,8 @@ MIT License, Copyright (c) Jedi-hongbin (hongbin) -->
     gap: 12px;
     padding: 24px;
     background: var(--surface);
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
+    border: 1px solid var(--line);
+    border-radius: 3px;
   }
 
   label {
@@ -182,18 +184,15 @@ MIT License, Copyright (c) Jedi-hongbin (hongbin) -->
 
   input {
     border: 1px solid var(--control);
-    border-radius: 6px;
+    border-radius: 3px;
     background: var(--surface);
     color: var(--ink);
     padding: 10px;
-    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    transition: border-color 150ms ease;
   }
 
   input:focus {
-    background: var(--surface);
     border-color: var(--accent);
-    outline: none;
-    box-shadow: 0 0 0 1px var(--accent);
   }
 
   .galat {
