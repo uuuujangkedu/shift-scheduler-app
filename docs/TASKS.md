@@ -98,7 +98,8 @@ npx supabase link --project-ref <PROJECT_REF>
   - 26 Nov 2026: dibuat `src/lib/riwayat.ts`, halaman `/riwayat` (khusus admin & supervisor dengan filter tabel), dan tautan navigasi di `(terproteksi)/+layout.svelte`.
 - [x] **2.7 Cadangan data.** Tombol admin mengekspor semua tabel ke satu berkas Excel.
   - 26 Nov 2026: dibuat `src/lib/ekspor/cadangan.ts`, halaman `/kelola/cadangan`, dan tab "Cadangan" di `kelola/+layout.svelte`.
-- [ ] **2.8 PWA (opsional).** Manifest + service worker.
+- [x] **2.8 PWA (opsional).** Manifest + service worker.
+  - 27 Nov 2026: ditambahkan `static/manifest.webmanifest`, ikon (`static/icons/icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`), `src/service-worker.ts` (cache aset build/static + fallback navigasi SPA saat offline, tanpa menyentuh API lintas origin), serta tag PWA di `src/app.html`.
 - [x] **Tambahan (27 Nov 2026):**
   - Mode terang dan gelap (`src/lib/tema.ts`, `TombolTema.svelte`, `app.css`, `app.html`).
   - Sub peran pengguna (`0015_sub_peran.sql`, Edge Functions `admin-buat-user` & `admin-ubah-user`, Kelola → Pengguna).
