@@ -4,6 +4,7 @@
   import { onMount } from 'svelte';
   import Pemberitahuan from '$lib/komponen/Pemberitahuan.svelte';
   import TombolTema from '$lib/komponen/TombolTema.svelte';
+  import { catatAktivitas, hapusAktivitas, sudahKedaluwarsa } from '$lib/sesi';
   import { supabase } from '$lib/supabase';
 
   let { children } = $props();
@@ -19,7 +20,15 @@
 
     const { data } = await supabase.auth.getSession();
     if (!data.session) {
+      hapusAktivitas();
       await goto('/masuk');
+      return;
+    }
+
+    if (sudahKedaluwarsa()) {
+      hapusAktivitas();
+      await supabase.auth.signOut();
+      await goto('/masuk?kedaluwarsa=1');
       return;
     }
 
@@ -52,24 +61,55 @@
     nama = profil.nama;
     peran = profil.peran;
     saya = data.session.user.id;
+    catatAktivitas();
     siap = true;
   }
 
   async function keluar() {
     siap = false;
+    hapusAktivitas();
     await supabase.auth.signOut();
     await goto('/masuk');
   }
 
   onMount(() => {
     void muat();
+    let terakhirCatat = 0;
+
+    const segarkanAktivitas = () => {
+      if (document.visibilityState === 'visible' && sudahKedaluwarsa()) {
+        siap = false;
+        hapusAktivitas();
+        void supabase.auth.signOut().then(() => goto('/masuk?kedaluwarsa=1'));
+        return;
+      }
+      const sekarang = Date.now();
+      if (sekarang - terakhirCatat >= 60_000) {
+        terakhirCatat = sekarang;
+        catatAktivitas(sekarang);
+      }
+    };
+
+    window.addEventListener('pointerdown', segarkanAktivitas);
+    window.addEventListener('keydown', segarkanAktivitas);
+    document.addEventListener('visibilitychange', segarkanAktivitas);
+
     const { data: langganan } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') {
         siap = false;
-        void goto('/masuk');
+        hapusAktivitas();
+        if (!page.url.pathname.startsWith('/masuk')) {
+          void goto('/masuk');
+        }
       }
     });
-    return () => langganan.subscription.unsubscribe();
+
+    return () => {
+      window.removeEventListener('pointerdown', segarkanAktivitas);
+      window.removeEventListener('keydown', segarkanAktivitas);
+      document.removeEventListener('visibilitychange', segarkanAktivitas);
+      langganan.subscription.unsubscribe();
+    };
   });
 </script>
 

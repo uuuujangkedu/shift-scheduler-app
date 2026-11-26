@@ -1,7 +1,10 @@
 <script lang="ts">
   import { PUBLIC_EMAIL_DOMAIN } from '$env/static/public';
   import { goto } from '$app/navigation';
+  import { page } from '$app/state';
+  import { onMount } from 'svelte';
   import TombolTema from '$lib/komponen/TombolTema.svelte';
+  import { catatAktivitas } from '$lib/sesi';
   import { supabase } from '$lib/supabase';
 
   let username = $state('');
@@ -9,6 +12,12 @@
   let tampilkanSandi = $state(false);
   let galat = $state('');
   let memuat = $state(false);
+
+  onMount(() => {
+    if (page.url.searchParams.get('kedaluwarsa') === '1') {
+      galat = 'Sesi berakhir karena tidak aktif selama 7 hari. Silakan masuk kembali.';
+    }
+  });
 
   async function masuk(e: SubmitEvent) {
     e.preventDefault();
@@ -38,6 +47,7 @@
       return;
     }
 
+    catatAktivitas();
     memuat = false;
     await goto('/jadwal');
   }
