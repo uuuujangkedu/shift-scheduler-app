@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import DialogUbah from '$lib/komponen/DialogUbah.svelte';
   import HarianJadwal from '$lib/komponen/HarianJadwal.svelte';
   import KalenderJadwal from '$lib/komponen/KalenderJadwal.svelte';
@@ -130,6 +130,14 @@
     tampilan = t;
     simpanTampilan(t);
     rapikanTanggal();
+    if (t !== 'harian') void fokusHariIni();
+  }
+
+  async function fokusHariIni() {
+    await tick();
+    document
+      .querySelector<HTMLElement>('.papan .ini')
+      ?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
   }
 
   function bukaHari(t: string) {
@@ -186,6 +194,7 @@
       .maybeSingle();
     peran = profil?.peran ?? '';
     await muat();
+    await fokusHariIni();
   });
 </script>
 
