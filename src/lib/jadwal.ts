@@ -28,20 +28,25 @@ export const PILIHAN_TAMPILAN: { id: Tampilan; teks: string }[] = [
 
 const KUNCI_TAMPILAN = 'tampilan-jadwal';
 
-/** Pilihan terakhir di perangkat; di HP bawaan Harian. */
-export function tampilanAwal(): Tampilan {
+function kunciTampilan(peran?: string): string {
+  return peran ? `${KUNCI_TAMPILAN}-${peran}` : KUNCI_TAMPILAN;
+}
+
+/** Pilihan terakhir di perangkat; admin/supervisor bawaan Tabel, karyawan di HP bawaan Harian. */
+export function tampilanAwal(peran?: string): Tampilan {
   try {
-    const simpan = localStorage.getItem(KUNCI_TAMPILAN);
+    const simpan = localStorage.getItem(kunciTampilan(peran));
     if (simpan === 'tabel' || simpan === 'kalender' || simpan === 'harian') return simpan;
   } catch {
     // localStorage bisa diblokir; jatuh ke bawaan.
   }
+  if (peran === 'admin' || peran === 'supervisor') return 'tabel';
   return window.matchMedia('(max-width: 639px)').matches ? 'harian' : 'tabel';
 }
 
-export function simpanTampilan(tampilan: Tampilan): void {
+export function simpanTampilan(tampilan: Tampilan, peran?: string): void {
   try {
-    localStorage.setItem(KUNCI_TAMPILAN, tampilan);
+    localStorage.setItem(kunciTampilan(peran), tampilan);
   } catch {
     // Diblokir: pilihan hanya berlaku sampai halaman dimuat ulang.
   }

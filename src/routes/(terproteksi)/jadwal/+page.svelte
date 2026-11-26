@@ -129,7 +129,7 @@
 
   function ubahTampilan(t: Tampilan) {
     tampilan = t;
-    simpanTampilan(t);
+    simpanTampilan(t, peran);
     rapikanTanggal();
     if (t !== 'harian') void fokusHariIni();
   }
@@ -201,9 +201,6 @@
   });
 
   onMount(async () => {
-    tampilan = tampilanAwal();
-    rapikanTanggal();
-
     const { data } = await supabase.auth.getUser();
     saya = data.user?.id ?? '';
     const { data: profil } = await supabase
@@ -212,6 +209,8 @@
       .eq('id', saya)
       .maybeSingle();
     peran = profil?.peran ?? '';
+    tampilan = tampilanAwal(peran);
+    rapikanTanggal();
     await muat();
     await fokusHariIni();
 

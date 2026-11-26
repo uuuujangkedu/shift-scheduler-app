@@ -13,7 +13,18 @@
   let galat = $state('');
   let nama = $state('');
   let peran = $state('');
+  let subPeran = $state<string | null>(null);
   let saya = $state('');
+
+  function kapital(teks: string): string {
+    return teks ? teks[0].toUpperCase() + teks.slice(1) : '';
+  }
+
+  const labelPeran = $derived(
+    peran === 'karyawan' && subPeran
+      ? `${kapital(peran)} · ${kapital(subPeran)}`
+      : kapital(peran)
+  );
 
   async function muat() {
     galat = '';
@@ -34,7 +45,7 @@
 
     const { data: profil, error } = await supabase
       .from('profiles')
-      .select('nama, peran, aktif, wajib_ganti_sandi')
+      .select('nama, peran, sub_peran, aktif, wajib_ganti_sandi')
       .eq('id', data.session.user.id)
       .maybeSingle();
 
@@ -60,6 +71,7 @@
 
     nama = profil.nama;
     peran = profil.peran;
+    subPeran = profil.sub_peran ?? null;
     saya = data.session.user.id;
     catatAktivitas();
     siap = true;
@@ -127,7 +139,12 @@
       <span class="aku">
         <TombolTema />
         <Pemberitahuan {saya} />
-        {nama}
+        <span class="identitas">
+          <span class="nama-user">{nama}</span>
+          {#if labelPeran}
+            <span class="peran-badge">{labelPeran}</span>
+          {/if}
+        </span>
         <button class="tautan" onclick={keluar}>Keluar</button>
       </span>
     </header>
@@ -184,9 +201,32 @@
 
   .aku {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    justify-content: flex-end;
+    gap: 10px;
     color: var(--muted);
+  }
+
+  .identitas {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nama-user {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .peran-badge {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--muted);
+    white-space: nowrap;
   }
 
   .tautan {
