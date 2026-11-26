@@ -219,7 +219,7 @@
       .channel('jadwal-realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'shift_override' }, jadwalkanSegar)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'anggota_grup' }, jadwalkanSegar)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'periode_rotasi' }, jadwalkanSegar)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'grup_periode' }, jadwalkanSegar)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tukar_shift' }, jadwalkanSegar)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'pengajuan_absen' }, jadwalkanSegar)
       .subscribe();

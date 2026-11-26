@@ -88,7 +88,7 @@ grant execute on function proses_absen(bigint, boolean, uuid, text) to authentic
 do $$
 declare t text;
 begin
-  foreach t in array array['shift_override', 'anggota_grup', 'periode_rotasi', 'tukar_shift', 'pengajuan_absen']
+  foreach t in array array['shift_override', 'anggota_grup', 'grup_periode', 'tukar_shift', 'pengajuan_absen']
   loop
     if not exists (
       select 1 from pg_publication_tables
