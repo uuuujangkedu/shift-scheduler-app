@@ -102,6 +102,7 @@ npx supabase link --project-ref <PROJECT_REF>
 - [x] **Tambahan (27 Nov 2026):**
   - Mode terang dan gelap (`src/lib/tema.ts`, `TombolTema.svelte`, `app.css`, `app.html`).
   - Sub peran pengguna (`0015_sub_peran.sql`, Edge Functions `admin-buat-user` & `admin-ubah-user`, Kelola → Pengguna).
+  - Auto scroll ke hari ini saat buka halaman Jadwal (`onMount` → `fokusHariIni()` via `.papan .ini`).
 
 ## Aturan umum tiap langkah
 
