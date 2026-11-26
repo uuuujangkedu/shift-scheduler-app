@@ -464,6 +464,11 @@
     color: var(--danger);
   }
 
+  .status-dibatalkan {
+    border-color: var(--line);
+    color: var(--muted);
+  }
+
   .ket {
     margin: 0;
     font-size: 14px;

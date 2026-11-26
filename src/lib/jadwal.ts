@@ -117,6 +117,7 @@ export async function simpanOverride(u: Ubah, oleh: string): Promise<void> {
     profile_id: u.profileId,
     status: u.status,
     sumber: 'manual',
+    referensi_id: null,
     catatan: u.catatan?.trim() || null,
     dibuat_oleh: oleh
   });
