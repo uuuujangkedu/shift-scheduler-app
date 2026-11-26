@@ -84,6 +84,10 @@
       <a href="/jadwal" class:aktif={page.url.pathname.startsWith('/jadwal')} aria-current={page.url.pathname.startsWith('/jadwal') ? 'page' : undefined}>Jadwal</a>
       <a href="/tukar" class:aktif={page.url.pathname.startsWith('/tukar')} aria-current={page.url.pathname.startsWith('/tukar') ? 'page' : undefined}>{peran === 'karyawan' ? 'Ajukan Tukar' : 'Persetujuan Tukar'}</a>
       <a href="/absen" class:aktif={page.url.pathname.startsWith('/absen')} aria-current={page.url.pathname.startsWith('/absen') ? 'page' : undefined}>Absen</a>
+      <a href="/rekap" class:aktif={page.url.pathname.startsWith('/rekap')} aria-current={page.url.pathname.startsWith('/rekap') ? 'page' : undefined}>Rekap</a>
+      {#if peran === 'admin' || peran === 'supervisor'}
+        <a href="/riwayat" class:aktif={page.url.pathname.startsWith('/riwayat')} aria-current={page.url.pathname.startsWith('/riwayat') ? 'page' : undefined}>Riwayat</a>
+      {/if}
       {#if peran === 'admin'}
         <a href="/kelola/pengguna" class:aktif={page.url.pathname.startsWith('/kelola')} aria-current={page.url.pathname.startsWith('/kelola') ? 'page' : undefined}>Kelola</a>
       {/if}

@@ -6,7 +6,8 @@
   const tautan = [
     { href: '/kelola/pengguna', teks: 'Pengguna' },
     { href: '/kelola/grup', teks: 'Grup & aturan' },
-    { href: '/kelola/wewenang', teks: 'Wewenang' }
+    { href: '/kelola/wewenang', teks: 'Wewenang' },
+    { href: '/kelola/cadangan', teks: 'Cadangan' }
   ];
 </script>
 

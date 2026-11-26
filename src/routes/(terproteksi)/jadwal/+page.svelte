@@ -18,6 +18,9 @@
     type Tampilan
   } from '$lib/jadwal';
   import { saringKolom, shiftBerikutnya, type ShiftTerdekat } from '$lib/jadwal-hari';
+  import { eksporJadwalExcel } from '$lib/ekspor/excel';
+  import { eksporJadwalPdf } from '$lib/ekspor/pdf';
+  import { muatRekap } from '$lib/rekap';
   import { supabase } from '$lib/supabase';
   import {
     akhirBulan,
@@ -41,6 +44,7 @@
   let jadwal = $state<JadwalBulan | null>(null);
   let galat = $state('');
   let memuat = $state(true);
+  let mengekspor = $state(false);
 
   let cari = $state('');
   let status = $state<Status | 'semua'>('semua');
@@ -206,7 +210,43 @@
         <span class="judul-bulan">{labelBulan(tahun, bulan)}</span>
         <button class="panah" onclick={() => geser(1)} aria-label="Bulan berikutnya">›</button>
       </div>
-      <PilihanTampilan nilai={tampilan} onubah={ubahTampilan} />
+      <div class="kanan-kepala">
+        <PilihanTampilan nilai={tampilan} onubah={ubahTampilan} />
+        <button
+          type="button"
+          class="ekspor-btn"
+          disabled={mengekspor}
+          onclick={async () => {
+            if (!jadwal) return;
+            mengekspor = true;
+            try {
+              const rekap = await muatRekap(tahun, bulan);
+              await eksporJadwalExcel(tahun, bulan, jadwal, rekap);
+            } finally {
+              mengekspor = false;
+            }
+          }}
+        >
+          Excel
+        </button>
+        <button
+          type="button"
+          class="ekspor-btn"
+          disabled={mengekspor}
+          onclick={async () => {
+            if (!jadwal) return;
+            mengekspor = true;
+            try {
+              const rekap = await muatRekap(tahun, bulan);
+              eksporJadwalPdf(tahun, bulan, jadwal, rekap);
+            } finally {
+              mengekspor = false;
+            }
+          }}
+        >
+          PDF
+        </button>
+      </div>
     </section>
 
     <div class="saring">
@@ -333,6 +373,27 @@
     font-size: 18px;
     line-height: 1;
     min-width: 44px;
+  }
+
+  .kanan-kepala {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ekspor-btn {
+    background: var(--surface);
+    border: 1px solid var(--control);
+    border-radius: 3px;
+    color: var(--ink);
+    padding: 6px 10px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .ekspor-btn:disabled {
+    opacity: 0.6;
   }
 
   .saring {

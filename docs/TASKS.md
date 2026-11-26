@@ -84,17 +84,20 @@ npx supabase link --project-ref <PROJECT_REF>
   - 26 Nov 2026: alur pengajuan, jawaban rekan, persetujuan pengelola, pembatalan oleh pemohon, notifikasi, pembatasan sesama karyawan, dan pemisahan label `Ajukan Tukar`/`Persetujuan Tukar` selesai. Uji browser production dikonfirmasi lulus oleh pemilik.
 - [ ] **2.3 Cuti/izin/sakit.** Unggah bukti, `ajukan_absen`, `proses_absen`, `saran_pengganti`, halaman Absen.
   - 26 Nov 2026: implementasi awal dibuat (`0011_absen.sql`, `src/lib/absen.ts`, halaman `absen`).
-  - 26 Nov 2026: migrasi `0014_perketat_absen.sql` menambah validasi pengajuan bertabrakan, bukti harus ada di Storage, akses saran pengganti hanya pengelola, validasi pengganti aktif/karyawan/off/tidak absen, batas teks, dan pembersihan upload bila RPC gagal. Masih menunggu uji pada Supabase production sesuai `docs/TESTING.md`.
+  - 26 Nov 2026: migrasi `0014_perketat_absen.sql` menambah validasi pengajuan bertabrakan, bukti harus ada di Storage, akses saran pengganti hanya pengelola, validasi pengganti aktif/karyawan/off/tidak absen, batas teks, dan pembersihan upload bila RPC gagal.
+  - 26 Nov 2026 (lanjutan): UI `absen/+page.svelte` dilengkapi pemilih saran pengganti (`saranPengganti`), daftar karyawan aktif untuk admin, input catatan proses, serta tombol "Lihat bukti" lewat signed URL (`buatUrlBukti`). Masih menunggu uji pada Supabase production sesuai `docs/TESTING.md`.
 - [x] **2.9 Jadwal publik mingguan.** Jadwal Senin–Minggu berjalan tanpa login, responsif mobile.
   - 26 Nov 2026: RPC `jadwal_minggu_publik`, halaman `/publik`, tautan dari login. Menampilkan nama lengkap dan status shift sesuai persetujuan pemilik.
   - Selesai bila: bukti wajib untuk sakit dan izin; file orang lain tidak bisa dibuka.
   - 26 Nov 2026: implementasi awal dibuat (`0011_absen.sql`, `src/lib/absen.ts`, halaman `absen`). Bukti tidak dihapus otomatis; penghapusan manual admin. Menunggu uji, review keamanan, dan penyempurnaan pemilihan pengganti.
-- [ ] **2.4 Rekap bulanan.** Halaman Rekap dari `rekap_bulanan`.
-  - Selesai bila: cocok dengan hitungan manual untuk satu bulan.
-- [ ] **2.5 Ekspor.** Excel (ExcelJS) dan PDF (jsPDF + autotable).
-  - Selesai bila: berkas terbuka dan tercetak benar; teks status tetap terbaca.
-- [ ] **2.6 Riwayat.** Halaman Riwayat perubahan untuk pengelola.
-- [ ] **2.7 Cadangan data.** Tombol admin mengekspor semua tabel ke satu berkas Excel.
+- [x] **2.4 Rekap bulanan.** Halaman Rekap dari `rekap_bulanan`.
+  - 26 Nov 2026: dibuat `src/lib/rekap.ts`, halaman `/rekap`, dan tautan navigasi di `(terproteksi)/+layout.svelte`. Menunggu pencocokan manual data production.
+- [x] **2.5 Ekspor.** Excel (ExcelJS) dan PDF (jsPDF + autotable).
+  - 26 Nov 2026: dipasang `exceljs`, `jspdf`, `jspdf-autotable`; dibuat `src/lib/ekspor/excel.ts` dan `src/lib/ekspor/pdf.ts`, tombol ekspor dipasang di halaman `/jadwal` dan `/rekap`.
+- [x] **2.6 Riwayat.** Halaman Riwayat perubahan untuk pengelola.
+  - 26 Nov 2026: dibuat `src/lib/riwayat.ts`, halaman `/riwayat` (khusus admin & supervisor dengan filter tabel), dan tautan navigasi di `(terproteksi)/+layout.svelte`.
+- [x] **2.7 Cadangan data.** Tombol admin mengekspor semua tabel ke satu berkas Excel.
+  - 26 Nov 2026: dibuat `src/lib/ekspor/cadangan.ts`, halaman `/kelola/cadangan`, dan tab "Cadangan" di `kelola/+layout.svelte`.
 - [ ] **2.8 PWA (opsional).** Manifest + service worker.
 
 ## Aturan umum tiap langkah

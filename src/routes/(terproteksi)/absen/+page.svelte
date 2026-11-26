@@ -1,10 +1,450 @@
 <script lang="ts">
- import {onMount} from 'svelte';import {supabase} from '$lib/supabase';import{ajukanAbsen,muatAbsen,prosesAbsen,type Absen}from'$lib/absen';import{tampilTanggal}from'$lib/tanggal';
- let peran=$state(''),saya=$state(''),daftar=$state<Absen[]>([]),jenis=$state('cuti'),mulai=$state(''),selesai=$state(''),alasan=$state(''),bukti=$state<File|null>(null),galat=$state(''),kabar=$state('');let orang=$state<{id:string;nama:string}[]>([]);
- async function muat(){const u=await supabase.auth.getUser();saya=u.data.user?.id??'';const p=await supabase.from('profiles').select('peran').eq('id',saya).single();peran=p.data?.peran??'';const o=await supabase.from('profiles').select('id,nama').eq('aktif',true).eq('peran','karyawan').neq('id',saya).order('nama');orang=o.data??[];daftar=await muatAbsen()}
- async function kirim(e:SubmitEvent){e.preventDefault();galat='';try{if(bukti&&bukti.size>5*1024*1024)throw new Error('Ukuran bukti maksimal 5 MB.');let path:string|null=null;if(bukti){path=`${saya}/${crypto.randomUUID()}-${bukti.name}`;const u=await supabase.storage.from('bukti').upload(path,bukti);if(u.error)throw u.error}try{await ajukanAbsen(jenis,mulai,selesai,alasan,path)}catch(error){if(path)await supabase.storage.from('bukti').remove([path]);throw error}kabar='Pengajuan dikirim.';mulai='';selesai='';alasan='';bukti=null;daftar=await muatAbsen()}catch(e){galat=e instanceof Error?e.message:'Gagal mengirim pengajuan.'}}
- async function proses(id:number,ok:boolean){try{await prosesAbsen(id,ok,null,'');daftar=await muatAbsen()}catch(e){galat=e instanceof Error?e.message:'Gagal memproses.'}}
- onMount(muat);
+  import { onMount } from 'svelte';
+  import { supabase } from '$lib/supabase';
+  import {
+    ajukanAbsen,
+    buatUrlBukti,
+    muatAbsen,
+    prosesAbsen,
+    saranPengganti,
+    type Absen,
+    type Pengganti
+  } from '$lib/absen';
+  import { tampilTanggal } from '$lib/tanggal';
+
+  let memuat = $state(true);
+  let peran = $state('');
+  let saya = $state('');
+  let daftar = $state<Absen[]>([]);
+  let profilMap = $state<Record<string, string>>({});
+  let karyawanAktif = $state<{ id: string; nama: string }[]>([]);
+
+  let jenis = $state('cuti');
+  let mulai = $state('');
+  let selesai = $state('');
+  let alasan = $state('');
+  let bukti = $state<File | null>(null);
+  let mengirim = $state(false);
+
+  let saranPerBaris = $state<Record<number, Pengganti[]>>({});
+  let penggantiPilihan = $state<Record<number, string>>({});
+  let catatanPilihan = $state<Record<number, string>>({});
+  let memprosesId = $state<number | null>(null);
+
+  let galat = $state('');
+  let kabar = $state('');
+
+  const pengelola = $derived(peran === 'admin' || peran === 'supervisor');
+  const wajibBukti = $derived(jenis === 'sakit' || jenis === 'izin');
+
+  async function muat() {
+    galat = '';
+    memuat = true;
+    try {
+      const u = await supabase.auth.getUser();
+      saya = u.data.user?.id ?? '';
+
+      const [profilSaya, semuaProfil, dataAbsen] = await Promise.all([
+        supabase.from('profiles').select('peran').eq('id', saya).single(),
+        supabase.from('profiles').select('id, nama, peran, aktif').order('nama'),
+        muatAbsen()
+      ]);
+
+      if (profilSaya.error) throw new Error('Gagal memuat peran pengguna.');
+      peran = profilSaya.data?.peran ?? '';
+
+      const peta: Record<string, string> = {};
+      const daftarKaryawan: { id: string; nama: string }[] = [];
+      for (const p of semuaProfil.data ?? []) {
+        peta[p.id] = p.nama;
+        if (p.aktif && p.peran === 'karyawan') {
+          daftarKaryawan.push({ id: p.id, nama: p.nama });
+        }
+      }
+      profilMap = peta;
+      karyawanAktif = daftarKaryawan;
+      daftar = dataAbsen;
+    } catch (e) {
+      galat = e instanceof Error ? e.message : 'Gagal memuat data absen.';
+    } finally {
+      memuat = false;
+    }
+  }
+
+  async function kirim(e: SubmitEvent) {
+    e.preventDefault();
+    galat = '';
+    kabar = '';
+    mengirim = true;
+    let path: string | null = null;
+    try {
+      if (wajibBukti && !bukti) {
+        throw new Error('Bukti wajib diunggah untuk izin atau sakit.');
+      }
+      if (bukti && bukti.size > 5 * 1024 * 1024) {
+        throw new Error('Ukuran bukti maksimal 5 MB.');
+      }
+      if (bukti) {
+        path = `${saya}/${crypto.randomUUID()}-${bukti.name}`;
+        const u = await supabase.storage.from('bukti').upload(path, bukti);
+        if (u.error) throw u.error;
+      }
+      try {
+        await ajukanAbsen(jenis, mulai, selesai, alasan, path);
+      } catch (err) {
+        if (path) await supabase.storage.from('bukti').remove([path]);
+        throw err;
+      }
+      kabar = 'Pengajuan dikirim.';
+      mulai = '';
+      selesai = '';
+      alasan = '';
+      bukti = null;
+      daftar = await muatAbsen();
+    } catch (e) {
+      galat = e instanceof Error ? e.message : 'Gagal mengirim pengajuan.';
+    } finally {
+      mengirim = false;
+    }
+  }
+
+  async function muatSaran(absen: Absen) {
+    galat = '';
+    try {
+      const hasil = await saranPengganti(absen.tanggal_mulai);
+      saranPerBaris = { ...saranPerBaris, [absen.id]: hasil };
+      if (hasil.length > 0 && !penggantiPilihan[absen.id]) {
+        penggantiPilihan = { ...penggantiPilihan, [absen.id]: hasil[0].profile_id };
+      }
+    } catch (e) {
+      galat = e instanceof Error ? e.message : 'Gagal memuat saran pengganti.';
+    }
+  }
+
+  async function bukaBukti(path: string) {
+    galat = '';
+    try {
+      const url = await buatUrlBukti(path);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch (e) {
+      galat = e instanceof Error ? e.message : 'Gagal membuka bukti.';
+    }
+  }
+
+  async function proses(id: number, ok: boolean) {
+    galat = '';
+    kabar = '';
+    memprosesId = id;
+    try {
+      const penggantiId = ok ? penggantiPilihan[id] || null : null;
+      const catatan = catatanPilihan[id] ?? '';
+      await prosesAbsen(id, ok, penggantiId, catatan);
+      kabar = ok ? 'Pengajuan disetujui.' : 'Pengajuan ditolak.';
+      daftar = await muatAbsen();
+    } catch (e) {
+      galat = e instanceof Error ? e.message : 'Gagal memproses pengajuan.';
+    } finally {
+      memprosesId = null;
+    }
+  }
+
+  onMount(muat);
 </script>
-<h2>Absen</h2>{#if peran==='karyawan'}<section><h3>Ajukan cuti, izin, atau sakit</h3><form onsubmit={kirim}><label>Jenis<select bind:value={jenis}><option value="cuti">Cuti</option><option value="izin">Izin</option><option value="sakit">Sakit</option></select></label><label>Mulai<input type="date" bind:value={mulai} required /></label><label>Selesai<input type="date" bind:value={selesai} required /></label><label>Alasan<textarea bind:value={alasan} maxlength="500"></textarea></label><label>Bukti<input type="file" accept="image/jpeg,image/png,application/pdf" onchange={(e)=>bukti=e.currentTarget.files?.[0]??null} /></label><button>Kirim</button></form></section>{/if}{#if galat}<p class="galat">{galat}</p>{/if}{#if kabar}<p>{kabar}</p>{/if}<section><h3>Daftar pengajuan</h3>{#if daftar.length===0}<p>Belum ada pengajuan.</p>{:else}<ul>{#each daftar as d (d.id)}<li>{tampilTanggal(d.tanggal_mulai)}–{tampilTanggal(d.tanggal_selesai)} · {d.jenis} · {d.status}{#if (peran==='admin'||peran==='supervisor')&&d.status==='menunggu'} <button onclick={()=>proses(d.id,true)}>Setujui</button><button onclick={()=>proses(d.id,false)}>Tolak</button>{/if}</li>{/each}</ul>{/if}</section>
-<style>h2{padding:16px}section{padding:12px 16px}form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:grid;gap:3px;color:var(--muted)}input,select,textarea{font:inherit;font-size:16px;padding:8px}button{min-height:44px;padding:8px 12px;background:var(--accent);color:white;border:0;border-radius:3px}.galat{color:var(--danger)}ul{padding:0;list-style:none}li{padding:10px 0;border-bottom:1px solid var(--line)}</style>
+
+<svelte:head><title>Absen — Jadwal Shift</title></svelte:head>
+
+<div class="halaman">
+  <h2>Absen</h2>
+
+  {#if peran === 'karyawan'}
+    <section class="blok">
+      <h3>Ajukan cuti, izin, atau sakit</h3>
+      <form onsubmit={kirim} class="form-ajukan">
+        <label>
+          Jenis
+          <select bind:value={jenis}>
+            <option value="cuti">Cuti</option>
+            <option value="izin">Izin</option>
+            <option value="sakit">Sakit</option>
+          </select>
+        </label>
+        <label>
+          Mulai
+          <input type="date" bind:value={mulai} required />
+        </label>
+        <label>
+          Selesai
+          <input type="date" bind:value={selesai} required />
+        </label>
+        <label class="lebar">
+          Alasan
+          <textarea bind:value={alasan} maxlength="500" rows="2"></textarea>
+        </label>
+        <label>
+          Bukti {wajibBukti ? '(wajib)' : '(opsional)'}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,application/pdf"
+            required={wajibBukti}
+            onchange={(e) => (bukti = e.currentTarget.files?.[0] ?? null)}
+          />
+        </label>
+        <button type="submit" disabled={mengirim}>{mengirim ? 'Mengirim…' : 'Ajukan'}</button>
+      </form>
+    </section>
+  {/if}
+
+  {#if galat}
+    <p class="galat">{galat} <button class="sekunder" onclick={muat}>Coba lagi</button></p>
+  {/if}
+  {#if kabar}<p class="kabar">{kabar}</p>{/if}
+
+  <section class="blok">
+    <h3>Daftar pengajuan</h3>
+    {#if memuat}
+      <p class="pesan">Memuat…</p>
+    {:else if daftar.length === 0}
+      <p class="pesan">Belum ada pengajuan.</p>
+    {:else}
+      <ul class="daftar">
+        {#each daftar as d (d.id)}
+          <li class="item">
+            <div class="baris-atas">
+              <strong>{profilMap[d.profile_id] ?? 'Karyawan'}</strong>
+              <span>{tampilTanggal(d.tanggal_mulai)}–{tampilTanggal(d.tanggal_selesai)}</span>
+              <span class="tag">{d.jenis}</span>
+              <span class="status status-{d.status}">{d.status}</span>
+            </div>
+
+            {#if d.alasan}
+              <p class="ket">Alasan: {d.alasan}</p>
+            {/if}
+            {#if d.pengganti_id}
+              <p class="ket">Pengganti: {profilMap[d.pengganti_id] ?? d.pengganti_id}</p>
+            {/if}
+            {#if d.catatan_proses}
+              <p class="ket">Catatan: {d.catatan_proses}</p>
+            {/if}
+
+            <div class="aksi">
+              {#if d.bukti_path}
+                <button type="button" class="sekunder" onclick={() => bukaBukti(d.bukti_path!)}>
+                  Lihat bukti
+                </button>
+              {/if}
+
+              {#if pengelola && d.status === 'menunggu'}
+                <button type="button" class="sekunder" onclick={() => muatSaran(d)}>
+                  Saran pengganti
+                </button>
+
+                <label class="inline-label">
+                  Pengganti
+                  <select
+                    value={penggantiPilihan[d.id] ?? ''}
+                    onchange={(e) =>
+                      (penggantiPilihan = { ...penggantiPilihan, [d.id]: e.currentTarget.value })}
+                  >
+                    <option value="">Tanpa pengganti</option>
+                    {#if (saranPerBaris[d.id] ?? []).length > 0}
+                      <optgroup label="Saran (sedang off)">
+                        {#each saranPerBaris[d.id] as s (s.profile_id)}
+                          <option value={s.profile_id}>{s.nama}</option>
+                        {/each}
+                      </optgroup>
+                    {/if}
+                    {#if peran === 'admin'}
+                      <optgroup label="Semua karyawan aktif">
+                        {#each karyawanAktif.filter((k) => k.id !== d.profile_id) as k (k.id)}
+                          <option value={k.id}>{k.nama}</option>
+                        {/each}
+                      </optgroup>
+                    {/if}
+                  </select>
+                </label>
+
+                <input
+                  type="text"
+                  placeholder="Catatan (opsional)"
+                  maxlength="500"
+                  value={catatanPilihan[d.id] ?? ''}
+                  oninput={(e) =>
+                    (catatanPilihan = { ...catatanPilihan, [d.id]: e.currentTarget.value })}
+                />
+
+                <button
+                  type="button"
+                  disabled={memprosesId === d.id}
+                  onclick={() => proses(d.id, true)}
+                >
+                  Setujui
+                </button>
+                <button
+                  type="button"
+                  class="bahaya"
+                  disabled={memprosesId === d.id}
+                  onclick={() => proses(d.id, false)}
+                >
+                  Tolak
+                </button>
+              {/if}
+            </div>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </section>
+</div>
+
+<style>
+  .halaman {
+    max-width: 900px;
+    padding: 16px;
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+  }
+
+  h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .blok {
+    margin-bottom: 20px;
+  }
+
+  .form-ajukan {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: end;
+  }
+
+  label {
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .lebar {
+    min-width: 220px;
+    flex: 1 1 220px;
+  }
+
+  .inline-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-size: 16px;
+    padding: 8px;
+    border: 1px solid var(--control);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  button {
+    min-height: 44px;
+    padding: 8px 14px;
+    background: var(--accent);
+    color: #fff;
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  button.sekunder {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--control);
+  }
+
+  button.bahaya {
+    background: var(--danger);
+    border-color: var(--danger);
+  }
+
+  .galat {
+    color: var(--danger);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .kabar {
+    color: var(--accent);
+  }
+
+  .pesan {
+    color: var(--muted);
+  }
+
+  .daftar {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    gap: 6px;
+  }
+
+  .baris-atas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .tag,
+  .status {
+    font-size: 12px;
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+
+  .status-disetujui {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .status-ditolak {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .ket {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .aksi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 4px;
+  }
+</style>
