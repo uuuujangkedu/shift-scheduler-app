@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
+  import type { RealtimeChannel } from '@supabase/supabase-js';
   import { supabase } from '$lib/supabase';
   import {
     ajukanAbsen,
@@ -148,7 +149,36 @@
     }
   }
 
-  onMount(muat);
+  let saluran: RealtimeChannel | undefined;
+  let tundaSegar: ReturnType<typeof setTimeout> | undefined;
+
+  async function segarkan() {
+    try {
+      daftar = await muatAbsen();
+    } catch {
+      // Abaikan galat sementara saat sinkronisasi latar belakang.
+    }
+  }
+
+  onMount(async () => {
+    await muat();
+    saluran = supabase
+      .channel('absen-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'pengajuan_absen' },
+        () => {
+          clearTimeout(tundaSegar);
+          tundaSegar = setTimeout(() => void segarkan(), 250);
+        }
+      )
+      .subscribe();
+  });
+
+  onDestroy(() => {
+    clearTimeout(tundaSegar);
+    saluran?.unsubscribe();
+  });
 </script>
 
 <svelte:head><title>Absen — Jadwal Shift</title></svelte:head>

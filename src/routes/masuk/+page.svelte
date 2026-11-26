@@ -16,16 +16,29 @@
     memuat = true;
 
     const email = `${username.trim().toLowerCase()}@${PUBLIC_EMAIL_DOMAIN}`;
-    const { error } = await supabase.auth.signInWithPassword({ email, password: sandi });
+    const { data: masukData, error } = await supabase.auth.signInWithPassword({ email, password: sandi });
 
-    memuat = false;
-
-    if (error) {
+    if (error || !masukData.user) {
+      memuat = false;
       // Username salah dan sandi salah sengaja tidak dibedakan.
       galat = 'Username atau sandi salah.';
       return;
     }
 
+    const { data: profil } = await supabase
+      .from('profiles')
+      .select('aktif')
+      .eq('id', masukData.user.id)
+      .maybeSingle();
+
+    if (!profil || !profil.aktif) {
+      await supabase.auth.signOut();
+      memuat = false;
+      galat = 'Akun tidak aktif.';
+      return;
+    }
+
+    memuat = false;
     await goto('/jadwal');
   }
 </script>

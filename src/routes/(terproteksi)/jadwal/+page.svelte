@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
+  import type { RealtimeChannel } from '@supabase/supabase-js';
   import DialogUbah from '$lib/komponen/DialogUbah.svelte';
   import HarianJadwal from '$lib/komponen/HarianJadwal.svelte';
   import KalenderJadwal from '$lib/komponen/KalenderJadwal.svelte';
@@ -167,12 +168,30 @@
       saya
     );
     await muat();
+    await fokusHariIni();
   }
 
   async function kembalikanUbah(): Promise<void> {
     if (!ubah) return;
     await hapusOverride(ubah.tanggal, ubah.kolom.id);
     await muat();
+    await fokusHariIni();
+  }
+
+  let saluran: RealtimeChannel | undefined;
+  let tundaRealtime: ReturnType<typeof setTimeout> | undefined;
+
+  async function muatSenyap() {
+    try {
+      jadwal = await muatBulan(tahun, bulan);
+    } catch {
+      // Abaikan galat sementara saat sinkronisasi latar belakang.
+    }
+  }
+
+  function jadwalkanSegar() {
+    clearTimeout(tundaRealtime);
+    tundaRealtime = setTimeout(() => void muatSenyap(), 300);
   }
 
   onMount(() => {
@@ -195,6 +214,20 @@
     peran = profil?.peran ?? '';
     await muat();
     await fokusHariIni();
+
+    saluran = supabase
+      .channel('jadwal-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'shift_override' }, jadwalkanSegar)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'anggota_grup' }, jadwalkanSegar)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'periode_rotasi' }, jadwalkanSegar)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'tukar_shift' }, jadwalkanSegar)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'pengajuan_absen' }, jadwalkanSegar)
+      .subscribe();
+  });
+
+  onDestroy(() => {
+    clearTimeout(tundaRealtime);
+    saluran?.unsubscribe();
   });
 </script>
 

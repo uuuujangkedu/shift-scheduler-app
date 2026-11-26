@@ -1,15 +1,306 @@
 <script lang="ts">
-  import { onMount } from 'svelte'; import { supabase } from '$lib/supabase'; import { ajukanTukar, batalkanTukar, jawabTukar, muatTukar, prosesTukar, type Tukar } from '$lib/tukar'; import { tampilTanggal } from '$lib/tanggal';
-  let saya=$state(''); let orang=$state<{id:string;nama:string}[]>([]); let daftar=$state<Tukar[]>([]); let t1=$state(''); let t2=$state(''); let rekan=$state(''); let alasan=$state(''); let galat=$state(''); let kabar=$state(''); let peran=$state('');
-  async function muat(){const u=await supabase.auth.getUser();saya=u.data.user?.id??'';const profil=await supabase.from('profiles').select('peran').eq('id',saya).single();if(profil.error){galat='Gagal memuat peran pengguna.';return}peran=String(profil.data?.peran??'').toLowerCase();const p=await supabase.from('profiles').select('id,nama,peran').eq('aktif',true).eq('peran','karyawan').neq('id',saya).order('nama');orang=(p.data??[]) as {id:string;nama:string}[];daftar=await muatTukar()}
-  async function kirim(e:SubmitEvent){e.preventDefault();galat='';kabar='';try{await ajukanTukar(rekan,t1,t2||null,alasan);kabar='Permintaan tukar dikirim.';t1='';t2='';rekan='';alasan='';daftar=await muatTukar()}catch{galat='Gagal mengirim permintaan.'}}
-  async function jawab(id:number,ok:boolean){try{await jawabTukar(id,ok);daftar=await muatTukar()}catch{galat='Gagal menjawab permintaan.'}}
-  async function batalkan(id:number){if(!confirm('Batalkan pengajuan tukar ini?'))return;try{await batalkanTukar(id);daftar=await muatTukar()}catch{galat='Gagal membatalkan pengajuan.'}}
-  async function proses(id:number,ok:boolean){try{await prosesTukar(id,ok,'');daftar=await muatTukar()}catch{galat='Gagal memproses permintaan.'}}
-  onMount(muat);
+  import { onDestroy, onMount } from 'svelte';
+  import type { RealtimeChannel } from '@supabase/supabase-js';
+  import { supabase } from '$lib/supabase';
+  import {
+    ajukanTukar,
+    batalkanTukar,
+    jawabTukar,
+    muatTukar,
+    prosesTukar,
+    type Tukar
+  } from '$lib/tukar';
+  import { tampilTanggal } from '$lib/tanggal';
+
+  let saya = $state('');
+  let peran = $state('');
+  let orang = $state<{ id: string; nama: string }[]>([]);
+  let profilMap = $state<Record<string, string>>({});
+  let daftar = $state<Tukar[]>([]);
+
+  let t1 = $state('');
+  let t2 = $state('');
+  let rekan = $state('');
+  let alasan = $state('');
+  let galat = $state('');
+  let kabar = $state('');
+
+  let saluran: RealtimeChannel | undefined;
+  let tundaMuat: ReturnType<typeof setTimeout> | undefined;
+
+  async function segarkan() {
+    try {
+      daftar = await muatTukar();
+    } catch {
+      galat = 'Gagal memuat pengajuan tukar.';
+    }
+  }
+
+  async function muat() {
+    const u = await supabase.auth.getUser();
+    saya = u.data.user?.id ?? '';
+
+    const [profilSaya, semuaProfil] = await Promise.all([
+      supabase.from('profiles').select('peran').eq('id', saya).single(),
+      supabase.from('profiles').select('id, nama, peran, aktif').order('nama')
+    ]);
+
+    if (profilSaya.error) {
+      galat = 'Gagal memuat peran pengguna.';
+      return;
+    }
+
+    peran = String(profilSaya.data?.peran ?? '').toLowerCase();
+
+    const peta: Record<string, string> = {};
+    const daftarRekan: { id: string; nama: string }[] = [];
+    for (const p of semuaProfil.data ?? []) {
+      peta[p.id] = p.nama;
+      if (p.aktif && p.peran === 'karyawan' && p.id !== saya) {
+        daftarRekan.push({ id: p.id, nama: p.nama });
+      }
+    }
+    profilMap = peta;
+    orang = daftarRekan;
+    await segarkan();
+  }
+
+  async function kirim(e: SubmitEvent) {
+    e.preventDefault();
+    galat = '';
+    kabar = '';
+    try {
+      await ajukanTukar(rekan, t1, t2 || null, alasan);
+      kabar = 'Permintaan tukar dikirim.';
+      t1 = '';
+      t2 = '';
+      rekan = '';
+      alasan = '';
+      await segarkan();
+    } catch {
+      galat = 'Gagal mengirim permintaan.';
+    }
+  }
+
+  async function jawab(id: number, ok: boolean) {
+    galat = '';
+    try {
+      await jawabTukar(id, ok);
+      await segarkan();
+    } catch {
+      galat = 'Gagal menjawab permintaan.';
+    }
+  }
+
+  async function batalkan(id: number) {
+    if (!confirm('Batalkan pengajuan tukar ini?')) return;
+    galat = '';
+    try {
+      await batalkanTukar(id);
+      await segarkan();
+    } catch {
+      galat = 'Gagal membatalkan pengajuan.';
+    }
+  }
+
+  async function proses(id: number, ok: boolean) {
+    galat = '';
+    try {
+      await prosesTukar(id, ok, '');
+      await segarkan();
+    } catch {
+      galat = 'Gagal memproses permintaan.';
+    }
+  }
+
+  function namaOrang(id: string): string {
+    return profilMap[id] ?? id.slice(0, 8);
+  }
+
+  onMount(async () => {
+    await muat();
+    saluran = supabase
+      .channel('tukar-shift-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'tukar_shift' },
+        () => {
+          clearTimeout(tundaMuat);
+          tundaMuat = setTimeout(() => void segarkan(), 250);
+        }
+      )
+      .subscribe();
+  });
+
+  onDestroy(() => {
+    clearTimeout(tundaMuat);
+    saluran?.unsubscribe();
+  });
 </script>
+
 <h2 class="judul">{peran === 'karyawan' ? 'Ajukan tukar shift' : 'Persetujuan tukar shift'}</h2>
-{#if peran === 'karyawan'}<section><h3>Ajukan tukar</h3><form onsubmit={kirim}><label>Dengan siapa<select bind:value={rekan} required><option value="">Pilih orang…</option>{#each orang as o (o.id)}<option value={o.id}>{o.nama}</option>{/each}</select></label><label>Tanggal 1<input type="date" bind:value={t1} required /></label><label>Tanggal 2 (opsional)<input type="date" bind:value={t2} /></label><label>Alasan<input bind:value={alasan} maxlength="200" /></label><button>Kirim</button></form></section>{/if}
-{#if galat}<p class="galat">{galat}</p>{/if}{#if kabar}<p class="kabar">{kabar}</p>{/if}
-<section><h3>Pengajuan</h3>{#if daftar.length===0}<p class="pesan">Belum ada pengajuan.</p>{:else}<ul>{#each daftar as d (d.id)}<li><strong>{tampilTanggal(d.tanggal_1)}{d.tanggal_2?` dan ${tampilTanggal(d.tanggal_2)}`:''}</strong><span>Status: {d.status}{d.disetujui_rekan?' · diterima rekan':''}</span>{#if d.pemohon_id===saya && d.status==='menunggu'}<button onclick={()=>batalkan(d.id)}>Batalkan</button>{/if}{#if d.rekan_id===saya && d.status==='menunggu'}<button onclick={()=>jawab(d.id,true)}>Terima</button><button onclick={()=>jawab(d.id,false)}>Tolak</button>{/if}{#if (peran==='admin'||peran==='supervisor')&&d.disetujui_rekan&&d.status==='menunggu'}<button onclick={()=>proses(d.id,true)}>Setujui</button><button onclick={()=>proses(d.id,false)}>Tolak</button>{/if}</li>{/each}</ul>{/if}</section>
-<style>.judul{margin:0;padding:16px;font-size:18px}section{padding:12px 16px}h3{font-size:14px;color:var(--muted)}form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:grid;gap:2px;color:var(--muted);font-size:13px}input,select{padding:8px;border:1px solid var(--control);border-radius:3px;background:var(--surface);color:var(--ink)}button{min-height:44px;padding:8px 12px;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:3px}ul{list-style:none;padding:0;margin:0;max-width:700px}li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}li span{color:var(--muted)}.pesan,.galat,.kabar{margin:8px 16px}.galat{color:var(--danger)}</style>
+
+{#if peran === 'karyawan'}
+  <section>
+    <h3>Ajukan tukar</h3>
+    <form onsubmit={kirim}>
+      <label>
+        Dengan siapa
+        <select bind:value={rekan} required>
+          <option value="">Pilih orang…</option>
+          {#each orang as o (o.id)}
+            <option value={o.id}>{o.nama}</option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        Tanggal 1
+        <input type="date" bind:value={t1} required />
+      </label>
+      <label>
+        Tanggal 2 (opsional)
+        <input type="date" bind:value={t2} />
+      </label>
+      <label>
+        Alasan
+        <input bind:value={alasan} maxlength="200" />
+      </label>
+      <button>Kirim</button>
+    </form>
+  </section>
+{/if}
+
+{#if galat}<p class="galat">{galat}</p>{/if}
+{#if kabar}<p class="kabar">{kabar}</p>{/if}
+
+<section>
+  <h3>Pengajuan</h3>
+  {#if daftar.length === 0}
+    <p class="pesan">Belum ada pengajuan.</p>
+  {:else}
+    <ul>
+      {#each daftar as d (d.id)}
+        <li>
+          <div class="info">
+            <strong>{namaOrang(d.pemohon_id)} ↔ {namaOrang(d.rekan_id)}</strong>
+            <span>
+              {tampilTanggal(d.tanggal_1)}{d.tanggal_2 ? ` dan ${tampilTanggal(d.tanggal_2)}` : ''}
+            </span>
+            <span>
+              Status: {d.status}{d.disetujui_rekan ? ' · diterima rekan' : ''}
+            </span>
+            {#if d.alasan}
+              <span>Alasan: {d.alasan}</span>
+            {/if}
+          </div>
+
+          <div class="aksi">
+            {#if d.pemohon_id === saya && d.status === 'menunggu'}
+              <button onclick={() => batalkan(d.id)}>Batalkan</button>
+            {/if}
+            {#if d.rekan_id === saya && d.status === 'menunggu' && !d.disetujui_rekan}
+              <button onclick={() => jawab(d.id, true)}>Terima</button>
+              <button onclick={() => jawab(d.id, false)}>Tolak</button>
+            {/if}
+            {#if (peran === 'admin' || peran === 'supervisor') && d.disetujui_rekan && d.status === 'menunggu'}
+              <button onclick={() => proses(d.id, true)}>Setujui</button>
+              <button onclick={() => proses(d.id, false)}>Tolak</button>
+            {/if}
+          </div>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+</section>
+
+<style>
+  .judul {
+    margin: 0;
+    padding: 16px;
+    font-size: 18px;
+  }
+
+  section {
+    padding: 12px 16px;
+  }
+
+  h3 {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: end;
+  }
+
+  label {
+    display: grid;
+    gap: 2px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  input,
+  select {
+    padding: 8px;
+    border: 1px solid var(--control);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  button {
+    min-height: 44px;
+    padding: 8px 12px;
+    background: var(--accent);
+    color: #fff;
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: 700px;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .info {
+    display: grid;
+    gap: 2px;
+  }
+
+  .aksi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  li span {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .pesan,
+  .galat,
+  .kabar {
+    margin: 8px 16px;
+  }
+
+  .galat {
+    color: var(--danger);
+  }
+</style>

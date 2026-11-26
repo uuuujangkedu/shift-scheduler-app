@@ -75,7 +75,14 @@
 <dialog bind:this={el} aria-labelledby="judul-notif">
   <div class="kepala">
     <h2 id="judul-notif">Pemberitahuan</h2>
-    <button class="tautan" onclick={() => el?.close()}>Tutup</button>
+    <div class="aksi-kepala">
+      {#if daftar.length > 0}
+        <button class="tautan" onclick={semuaDibaca} disabled={belumDibaca === 0}>
+          Tandai semua dibaca
+        </button>
+      {/if}
+      <button class="tautan" onclick={() => el?.close()}>Tutup</button>
+    </div>
   </div>
 
   {#if memuat}
@@ -101,9 +108,6 @@
         </li>
       {/each}
     </ul>
-    <button class="semua" onclick={semuaDibaca} disabled={belumDibaca === 0}>
-      Tandai semua dibaca
-    </button>
   {/if}
 </dialog>
 
@@ -139,6 +143,18 @@
     position: sticky;
     top: 0;
     background: var(--surface);
+  }
+
+  .aksi-kepala {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .aksi-kepala .tautan:disabled {
+    color: var(--muted);
+    opacity: 0.6;
+    cursor: default;
   }
 
   h2 {
@@ -194,14 +210,5 @@
 
   .pesan button {
     margin-left: 8px;
-  }
-
-  .semua {
-    margin: 12px 16px;
-    border: 1px solid var(--control);
-    border-radius: 3px;
-    background: var(--surface);
-    color: var(--ink);
-    padding: 8px 12px;
   }
 </style>

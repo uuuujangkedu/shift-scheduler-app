@@ -27,14 +27,14 @@
       .from('profiles')
       .select('nama, peran, aktif, wajib_ganti_sandi')
       .eq('id', data.session.user.id)
-      .single();
+      .maybeSingle();
 
     if (error) {
       galat = 'Gagal memuat data pengguna.';
       return;
     }
 
-    if (!profil.aktif) {
+    if (!profil || !profil.aktif) {
       await supabase.auth.signOut();
       await goto('/masuk');
       return;
@@ -56,11 +56,21 @@
   }
 
   async function keluar() {
+    siap = false;
     await supabase.auth.signOut();
-    await goto('/jadwal');
+    await goto('/masuk');
   }
 
-  onMount(muat);
+  onMount(() => {
+    void muat();
+    const { data: langganan } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        siap = false;
+        void goto('/masuk');
+      }
+    });
+    return () => langganan.subscription.unsubscribe();
+  });
 </script>
 
 {#if galat}
