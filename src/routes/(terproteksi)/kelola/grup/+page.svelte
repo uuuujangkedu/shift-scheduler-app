@@ -11,8 +11,18 @@
     type DataKelola,
     type Periode
   } from '$lib/kelola-grup';
-  import { teksPola, uraiPola } from '$lib/pola';
+  import { uraiPola } from '$lib/pola';
   import { hariIni } from '$lib/tanggal';
+
+  const LABEL_ATURAN: Record<string, string> = {
+    min_per_shift: 'Minimum orang per shift',
+    malam_ke_pagi: 'Aturan malam ke pagi',
+    bukti_wajib_untuk: 'Bukti wajib untuk'
+  };
+
+  function labelAturan(kunci: string): string {
+    return LABEL_ATURAN[kunci] ?? kunci.replaceAll('_', ' ');
+  }
 
   const ini = hariIni();
   const aktif = (sampai: string | null) => sampai === null || sampai >= ini;
@@ -261,7 +271,14 @@
     <h3>Pola rotasi</h3>
     <ul class="daftar">
       {#each data.pola as p (p.id)}
-        <li><strong>{p.nama}</strong> <span class="mono">{teksPola(p.urutan)}</span></li>
+        <li class="baris-pola">
+          <strong>{p.nama.replaceAll('_', ' ')}</strong>
+          <span class="urutan-chip">
+            {#each p.urutan as s, i (i)}
+              <span class="chip chip-{s}">{s.toUpperCase()}</span>
+            {/each}
+          </span>
+        </li>
       {/each}
     </ul>
     <form class="baris" onsubmit={kirimPola}>
@@ -280,7 +297,7 @@
     <div class="aturan">
       {#each data.aturan as a (a.kunci)}
         <label>
-          <span class="mono">{a.kunci}</span>
+          <span class="judul-aturan">{labelAturan(a.kunci)}</span>
           <input bind:value={nilaiAturan[a.kunci]} placeholder="kosong" />
           <span class="ket">{a.keterangan ?? ''}</span>
         </label>
@@ -386,8 +403,50 @@
   }
 
   .daftar li {
-    padding: 4px 0;
+    padding: 8px 0;
     border-bottom: 1px solid var(--line);
+  }
+
+  .baris-pola {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .urutan-chip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .chip {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .chip-pagi {
+    background: var(--pagi-bg);
+    color: var(--pagi-ink);
+  }
+
+  .chip-malam {
+    background: var(--malam-bg);
+    color: var(--malam-ink);
+  }
+
+  .chip-off {
+    background: var(--off-bg);
+    color: var(--off-ink);
+  }
+
+  .judul-aturan {
+    font-weight: 600;
+    color: var(--ink);
   }
 
   .aturan {
@@ -400,10 +459,6 @@
   .ket {
     color: var(--muted);
     font-size: 12px;
-  }
-
-  .mono {
-    font-family: 'IBM Plex Mono', monospace;
   }
 
   .nada,

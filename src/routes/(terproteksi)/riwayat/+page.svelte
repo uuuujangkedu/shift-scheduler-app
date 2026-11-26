@@ -1,7 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { supabase } from '$lib/supabase';
-  import { muatRiwayat, ringkasanPerubahan, type BarisRiwayat } from '$lib/riwayat';
+  import {
+    labelAksi,
+    labelTabel,
+    muatRiwayat,
+    ringkasanPerubahan,
+    type BarisRiwayat
+  } from '$lib/riwayat';
   import { tampilWaktu } from '$lib/tanggal';
 
   let memuat = $state(true);
@@ -66,7 +72,7 @@
         <select bind:value={saringTabel}>
           <option value="semua">Semua</option>
           {#each tabelTersedia as t (t)}
-            <option value={t}>{t}</option>
+            <option value={t}>{labelTabel(t)}</option>
           {/each}
         </select>
       </label>
@@ -88,10 +94,10 @@
           <div class="baris-atas">
             <span class="waktu">{tampilWaktu(r.waktu)}</span>
             <strong>{r.oleh ? (profilMap[r.oleh] ?? r.oleh) : 'Sistem'}</strong>
-            <span class="tag">{r.tabel}</span>
-            <span class="aksi aksi-{r.aksi.toLowerCase()}">{r.aksi}</span>
+            <span class="tag">{labelTabel(r.tabel)}</span>
+            <span class="aksi aksi-{r.aksi.toLowerCase()}">{labelAksi(r.aksi)}</span>
           </div>
-          <p class="ringkas">{ringkasanPerubahan(r.aksi, r.sebelum, r.sesudah)}</p>
+          <p class="ringkas">{ringkasanPerubahan(r.aksi, r.sebelum, r.sesudah, profilMap)}</p>
         </li>
       {/each}
     </ul>

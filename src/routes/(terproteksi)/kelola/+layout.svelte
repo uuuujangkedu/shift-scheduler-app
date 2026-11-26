@@ -23,10 +23,15 @@
 <style>
   .sub {
     display: flex;
+    flex-shrink: 0;
     gap: 4px;
     padding: 0 16px;
     border-bottom: 1px solid var(--line);
     background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    overflow-x: auto;
   }
 
   .sub a {
