@@ -189,3 +189,7 @@ where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity;
 ## 8. Data sensitif
 
 Surat dokter adalah **data kesehatan**. Bucket privat, akses hanya pemilik dan pengelola. Kebijakan lama simpan belum ditentukan (`DECISIONS.md`); tetapkan sebelum dipakai sungguhan.
+
+## 9. Perubahan lanjutan
+
+- **Migrasi `0015_sub_peran.sql`:** Menambahkan kolom `profiles.sub_peran` (`text`, boleh `null`, check `in ('security', 'planner', 'admin')`). Hanya untuk label/pengelompokan sub peran yang dapat diedit admin lewat `admin-buat-user` dan `admin-ubah-user`, tanpa mengubah enum `peran` maupun aturan RLS.

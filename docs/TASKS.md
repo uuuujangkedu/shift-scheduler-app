@@ -99,6 +99,9 @@ npx supabase link --project-ref <PROJECT_REF>
 - [x] **2.7 Cadangan data.** Tombol admin mengekspor semua tabel ke satu berkas Excel.
   - 26 Nov 2026: dibuat `src/lib/ekspor/cadangan.ts`, halaman `/kelola/cadangan`, dan tab "Cadangan" di `kelola/+layout.svelte`.
 - [ ] **2.8 PWA (opsional).** Manifest + service worker.
+- [x] **Tambahan (27 Nov 2026):**
+  - Mode terang dan gelap (`src/lib/tema.ts`, `TombolTema.svelte`, `app.css`, `app.html`).
+  - Sub peran pengguna (`0015_sub_peran.sql`, Edge Functions `admin-buat-user` & `admin-ubah-user`, Kelola → Pengguna).
 
 ## Aturan umum tiap langkah
 

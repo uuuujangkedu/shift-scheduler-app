@@ -33,6 +33,8 @@ Catatan keputusan proyek. Bila ragu, berkas ini menjadi rujukan pertama.
 | Variabel lingkungan | Berawalan `PUBLIC_` untuk yang dibaca browser |
 | Tim lain di Sheets | Disiapkan sendiri oleh admin lewat dashboard; tidak diimpor |
 | Tampilan tanggal | `DD/MM/YYYY` (`tampilTanggal`); teks tersimpan tetap `YYYY-MM-DD` |
+| Tema tampilan | Mengikuti sistem secara bawaan + tombol ganti mode terang/gelap (`tema-jadwal` di `localStorage`, 27 Nov 2026) |
+| Sub peran | `profiles.sub_peran` (`security`, `planner`, `admin`, atau kosong), dapat diedit admin tanpa mengubah hak akses `peran` (27 Nov 2026) |
 
 ## Perubahan atas spesifikasi sebelumnya
 
