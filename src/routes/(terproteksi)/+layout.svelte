@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { onMount } from 'svelte';
@@ -21,7 +21,7 @@
   }
 
   const labelPeran = $derived(
-    peran === 'karyawan' && subPeran
+    subPeran
       ? `${kapital(peran)} · ${kapital(subPeran)}`
       : kapital(peran)
   );
