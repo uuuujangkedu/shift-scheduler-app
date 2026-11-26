@@ -8,7 +8,9 @@
     ubahAktif,
     ubahPengguna,
     PERAN,
+    SUB_PERAN,
     type Peran,
+    type SubPeran,
     type Pengguna
   } from '$lib/kelola';
 
@@ -21,10 +23,12 @@
   let nama = $state('');
   let sandi = $state('');
   let peran = $state<Peran>('karyawan');
+  let subPeran = $state<SubPeran | ''>('');
   let ikutRotasi = $state(true);
   let mengirim = $state(false);
   let cari = $state('');
   let filterPeran = $state<'semua' | Peran>('semua');
+  let filterSubPeran = $state<'semua' | SubPeran>('semua');
   let filterStatus = $state<'semua' | 'aktif' | 'nonaktif'>('semua');
   let edit = $state<Pengguna | null>(null);
   let sandiTarget = $state<Pengguna | null>(null);
@@ -33,8 +37,9 @@
   const saran = $derived(saranUsername(username, pengguna));
 
   const tampil = $derived(pengguna.filter((p) =>
-    `${p.nama} ${p.username}`.toLowerCase().includes(cari.toLowerCase()) &&
+    `${p.nama} ${p.username} ${p.sub_peran ?? ''}`.toLowerCase().includes(cari.toLowerCase()) &&
     (filterPeran === 'semua' || p.peran === filterPeran) &&
+    (filterSubPeran === 'semua' || p.sub_peran === filterSubPeran) &&
     (filterStatus === 'semua' || (filterStatus === 'aktif' ? p.aktif : !p.aktif))
   ));
 
@@ -83,12 +88,13 @@
 
     mengirim = true;
     try {
-      await buatPengguna({ username, nama: nama.trim(), sandi, peran, ikut_rotasi: ikutRotasi });
+      await buatPengguna({ username, nama: nama.trim(), sandi, peran, sub_peran: subPeran || null, ikut_rotasi: ikutRotasi });
       kabar = `Akun ${username} dibuat. Sampaikan sandi sementara; ia wajib menggantinya saat masuk.`;
       username = '';
       nama = '';
       sandi = '';
       peran = 'karyawan';
+      subPeran = '';
       ikutRotasi = true;
       await muat();
     } catch (err) {
@@ -138,6 +144,16 @@
       </select>
     </label>
 
+    <label>
+      Sub peran
+      <select bind:value={subPeran}>
+        <option value="">Tidak ada</option>
+        {#each SUB_PERAN as sp (sp.id)}
+          <option value={sp.id}>{sp.teks}</option>
+        {/each}
+      </select>
+    </label>
+
     <label class="centang">
       <input type="checkbox" bind:checked={ikutRotasi} />
       Ikut rotasi
@@ -152,7 +168,7 @@
 
 <section class="daftar">
   <h3>Daftar pengguna ({tampil.length})</h3>
-  <div class="filters"><input bind:value={cari} placeholder="Cari nama/username" /><select bind:value={filterPeran}><option value="semua">Semua peran</option>{#each PERAN as p}<option value={p.id}>{p.teks}</option>{/each}</select><select bind:value={filterStatus}><option value="semua">Semua status</option><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select></div>
+  <div class="filters"><input bind:value={cari} placeholder="Cari nama/username" /><select bind:value={filterPeran}><option value="semua">Semua peran</option>{#each PERAN as p}<option value={p.id}>{p.teks}</option>{/each}</select><select bind:value={filterSubPeran}><option value="semua">Semua sub peran</option>{#each SUB_PERAN as sp}<option value={sp.id}>{sp.teks}</option>{/each}</select><select bind:value={filterStatus}><option value="semua">Semua status</option><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select></div>
 
   {#if memuat}
     <p class="pesan">Memuat...</p>
@@ -163,14 +179,14 @@
       </thead>
       <tbody>
         {#each tampil as p (p.id)}
-          <tr class:mati={!p.aktif}><td>{p.nama}</td><td class="mono">{p.username}</td><td>{teksPeran[p.peran]}</td><td>{p.ikut_rotasi ? 'Ya' : 'Tidak'}</td><td>{p.aktif ? 'Aktif' : 'Nonaktif'}</td><td><button onclick={() => (edit = { ...p })}>Edit</button> <button onclick={() => ubahStatus(p)}>{p.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button> <button onclick={() => (sandiTarget = p)}>Reset sandi</button></td></tr>
+          <tr class:mati={!p.aktif}><td>{p.nama}</td><td class="mono">{p.username}</td><td>{teksPeran[p.peran]}{p.sub_peran ? ` | ${p.sub_peran}` : ''}</td><td>{p.ikut_rotasi ? 'Ya' : 'Tidak'}</td><td>{p.aktif ? 'Aktif' : 'Nonaktif'}</td><td><button onclick={() => (edit = { ...p })}>Edit</button> <button onclick={() => ubahStatus(p)}>{p.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button> <button onclick={() => (sandiTarget = p)}>Reset sandi</button></td></tr>
         {/each}
       </tbody>
     </table>
   {/if}
 </section>
 
-{#if edit}<dialog open><form onsubmit={(e) => { e.preventDefault(); simpanEdit(); }}><h3>Edit {edit.username}</h3><label>Nama<input bind:value={edit.nama} /></label><label>Peran<select bind:value={edit.peran}>{#each PERAN as p}<option value={p.id}>{p.teks}</option>{/each}</select></label><label class="centang"><input type="checkbox" bind:checked={edit.ikut_rotasi} /> Ikut rotasi</label><button>Simpan</button><button type="button" onclick={() => (edit = null)}>Batal</button></form></dialog>{/if}
+{#if edit}<dialog open><form onsubmit={(e) => { e.preventDefault(); simpanEdit(); }}><h3>Edit {edit.username}</h3><label>Nama<input bind:value={edit.nama} /></label><label>Peran<select bind:value={edit.peran}>{#each PERAN as p}<option value={p.id}>{p.teks}</option>{/each}</select></label><label>Sub peran<select value={edit.sub_peran ?? ''} onchange={(e) => { if (edit) edit.sub_peran = (e.currentTarget.value as SubPeran) || null; }}><option value="">Tidak ada</option>{#each SUB_PERAN as sp}<option value={sp.id}>{sp.teks}</option>{/each}</select></label><label class="centang"><input type="checkbox" bind:checked={edit.ikut_rotasi} /> Ikut rotasi</label><button>Simpan</button><button type="button" onclick={() => (edit = null)}>Batal</button></form></dialog>{/if}
 {#if sandiTarget}<dialog open><form onsubmit={(e) => { e.preventDefault(); kirimReset(); }}><h3>Reset sandi {sandiTarget.username}</h3><label>Sandi sementara<input type="password" bind:value={sandiBaru} minlength="8" /></label><button>Reset</button><button type="button" onclick={() => (sandiTarget = null)}>Batal</button></form></dialog>{/if}
 
 <style>

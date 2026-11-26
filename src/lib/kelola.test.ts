@@ -8,6 +8,7 @@ const pengguna = (username: string): Pengguna => ({
   username,
   nama: username,
   peran: 'karyawan',
+  sub_peran: null,
   ikut_rotasi: true,
   aktif: true
 });

@@ -1,9 +1,9 @@
 import { supabase } from './supabase';
-import type { Pengguna } from './kelola-types';
+import type { Pengguna, SubPeran } from './kelola-types';
 import { saranUsername } from './kelola-util';
 
 export type Peran = 'admin' | 'supervisor' | 'karyawan';
-export type { Pengguna } from './kelola-types';
+export type { Pengguna, SubPeran } from './kelola-types';
 export { saranUsername } from './kelola-util';
 
 export const PERAN: { id: Peran; teks: string }[] = [
@@ -12,7 +12,13 @@ export const PERAN: { id: Peran; teks: string }[] = [
   { id: 'admin', teks: 'Admin' }
 ];
 
-const KOLOM = 'id, username, nama, peran, ikut_rotasi, aktif';
+export const SUB_PERAN: { id: SubPeran; teks: string }[] = [
+  { id: 'security', teks: 'security' },
+  { id: 'planner', teks: 'planner' },
+  { id: 'admin', teks: 'admin' }
+];
+
+const KOLOM = 'id, username, nama, peran, sub_peran, ikut_rotasi, aktif';
 
 export async function daftarPengguna(): Promise<Pengguna[]> {
   const { data, error } = await supabase
@@ -30,11 +36,12 @@ export type PenggunaBaru = {
   nama: string;
   sandi: string;
   peran: Peran;
+  sub_peran: SubPeran | null;
   ikut_rotasi: boolean;
 };
 
 /** Membuat akun lewat Edge Function admin-buat-user (butuh service_role). */
-export async function ubahPengguna(p: Pick<Pengguna, 'id' | 'nama' | 'peran' | 'ikut_rotasi'>): Promise<void> {
+export async function ubahPengguna(p: Pick<Pengguna, 'id' | 'nama' | 'peran' | 'sub_peran' | 'ikut_rotasi'>): Promise<void> {
   const { data, error } = await supabase.functions.invoke('admin-ubah-user', { body: p });
   if (error) throw new Error(await pesanGalat(error));
   if ((data as { error?: string } | null)?.error) throw new Error((data as { error: string }).error);

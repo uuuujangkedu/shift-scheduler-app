@@ -3,6 +3,7 @@
   import { page } from '$app/state';
   import { onMount } from 'svelte';
   import Pemberitahuan from '$lib/komponen/Pemberitahuan.svelte';
+  import TombolTema from '$lib/komponen/TombolTema.svelte';
   import { supabase } from '$lib/supabase';
 
   let { children } = $props();
@@ -74,6 +75,7 @@
     <header class="bilah">
       <span class="judul">Jadwal Shift</span>
       <span class="aku">
+        <TombolTema />
         <Pemberitahuan {saya} />
         {nama}
         <button class="tautan" onclick={keluar}>Keluar</button>

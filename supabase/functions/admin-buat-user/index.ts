@@ -13,6 +13,7 @@ Deno.serve(async (req) => {
     nama,
     sandi,
     peran = 'karyawan',
+    sub_peran = null,
     ikut_rotasi = true
   } = await req.json();
 
@@ -27,6 +28,10 @@ Deno.serve(async (req) => {
   if (!['admin', 'supervisor', 'karyawan'].includes(peran)) {
     return balas(req, 400, { error: 'Peran tidak valid' });
   }
+  if (sub_peran !== null && sub_peran !== '' && !['security', 'planner', 'admin'].includes(sub_peran)) {
+    return balas(req, 400, { error: 'Sub peran tidak valid' });
+  }
+  const subPeran = sub_peran || null;
 
   const email = `${username}@${Deno.env.get('EMAIL_DOMAIN')}`;
   const { data: baru, error: e1 } = await admin.auth.admin.createUser({
@@ -41,6 +46,7 @@ Deno.serve(async (req) => {
     username,
     nama,
     peran,
+    sub_peran: subPeran,
     ikut_rotasi
   });
   if (e2) {
