@@ -11,7 +11,7 @@ const _originIzin = (() => {
   const raw = Deno.env.get('ALLOWED_ORIGINS') ?? '';
   return raw
     .split(',')
-    .map((s) => s.trim())
+    .map((s) => s.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 })();
 
