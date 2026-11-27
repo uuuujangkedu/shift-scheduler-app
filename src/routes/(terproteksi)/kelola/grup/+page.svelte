@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import DialogKonfirmasi from '$lib/komponen/DialogKonfirmasi.svelte';
   import {
     muatKelola,
     simpanAturan,
@@ -135,8 +136,18 @@
     return jalan(() => tempatkanAnggota(profileId, grupId, ini), 'Anggota ditambahkan.');
   };
 
-  const keluarkan = (profileId: string, nama: string) =>
-    jalan(() => tempatkanAnggota(profileId, null, ini), `${nama} dikeluarkan dari rotasi.`);
+  let targetKeluar: { profileId: string; nama: string; grupNama: string } | null = $state(null);
+
+  const keluarkan = (profileId: string, nama: string, grupNama: string) => {
+    targetKeluar = { profileId, nama, grupNama };
+  };
+
+  async function konfirmasiKeluarkan() {
+    if (!targetKeluar) return;
+    const t = targetKeluar;
+    await jalan(() => tempatkanAnggota(t.profileId, null, ini), `${t.nama} dikeluarkan dari rotasi.`);
+    targetKeluar = null;
+  }
 
   async function kirimPola(e: SubmitEvent) {
     e.preventDefault();
@@ -189,7 +200,10 @@
           <label>Nama
             <input bind:value={namaGrup[g.id]} />
           </label>
-          <button onclick={() => simpanNama(g.id)} disabled={sibuk}>Simpan nama</button>
+          <button
+            onclick={() => simpanNama(g.id)}
+            disabled={sibuk || !namaGrup[g.id]?.trim() || namaGrup[g.id].trim() === g.nama}
+          >Simpan nama</button>
         </div>
 
         {#if p}
@@ -220,7 +234,7 @@
               {a.nama}
               <button
                 class="x"
-                onclick={() => keluarkan(a.profile_id, a.nama)}
+                onclick={() => keluarkan(a.profile_id, a.nama, g.nama)}
                 aria-label={`Keluarkan ${a.nama}`}
                 disabled={sibuk}>×</button
               >
@@ -306,6 +320,17 @@
     <button onclick={simpanAturanSemua} disabled={sibuk}>Simpan aturan</button>
   </section>
 {/if}
+
+<DialogKonfirmasi
+  buka={targetKeluar !== null}
+  judul="Keluarkan anggota?"
+  pesan={targetKeluar ? `${targetKeluar.nama} akan dikeluarkan dari ${targetKeluar.grupNama} dan tidak lagi mengikuti rotasi grup ini.` : ''}
+  labelKonfirmasi="Keluarkan"
+  bahaya={true}
+  {sibuk}
+  onkonfirmasi={konfirmasiKeluarkan}
+  onbatal={() => (targetKeluar = null)}
+/>
 
 <style>
   .judul {

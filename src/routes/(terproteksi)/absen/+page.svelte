@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import type { RealtimeChannel } from '@supabase/supabase-js';
+  import DialogKonfirmasi from '$lib/komponen/DialogKonfirmasi.svelte';
   import { supabase } from '$lib/supabase';
   import {
     ajukanAbsen,
@@ -33,6 +34,7 @@
   let penggantiPilihan = $state<Record<number, string>>({});
   let catatanPilihan = $state<Record<number, string>>({});
   let memprosesId = $state<number | null>(null);
+  let targetKonfirmasi: { absen: Absen; setuju: boolean } | null = $state(null);
 
   let galat = $state('');
   let kabar = $state('');
@@ -152,6 +154,30 @@
     } finally {
       memprosesId = null;
     }
+  }
+
+  function mintaProses(absen: Absen, setuju: boolean) {
+    targetKonfirmasi = { absen, setuju };
+  }
+
+  async function konfirmasiProses() {
+    if (!targetKonfirmasi) return;
+    const { absen, setuju } = targetKonfirmasi;
+    await proses(absen.id, setuju);
+    targetKonfirmasi = null;
+  }
+
+  function pesanKonfirmasiAbsen(): string {
+    if (!targetKonfirmasi) return '';
+    const { absen, setuju } = targetKonfirmasi;
+    const nama = profilMap[absen.profile_id] ?? 'Karyawan';
+    const rentang = `${tampilTanggal(absen.tanggal_mulai)}–${tampilTanggal(absen.tanggal_selesai)}`;
+    if (!setuju) {
+      return `Pengajuan ${absen.jenis} oleh ${nama} (${rentang}) akan ditolak.`;
+    }
+    const penggantiId = penggantiPilihan[absen.id];
+    const penggantiTeks = penggantiId ? ` Pengganti: ${profilMap[penggantiId] ?? penggantiId}.` : ' Tanpa pengganti.';
+    return `Pengajuan ${absen.jenis} oleh ${nama} (${rentang}) akan disetujui dan jadwal langsung diperbarui.${penggantiTeks}`;
   }
 
   let saluran: RealtimeChannel | undefined;
@@ -332,7 +358,7 @@
                 <button
                   type="button"
                   disabled={memprosesId === d.id}
-                  onclick={() => proses(d.id, true)}
+                  onclick={() => mintaProses(d, true)}
                 >
                   Setujui
                 </button>
@@ -340,7 +366,7 @@
                   type="button"
                   class="bahaya"
                   disabled={memprosesId === d.id}
-                  onclick={() => proses(d.id, false)}
+                  onclick={() => mintaProses(d, false)}
                 >
                   Tolak
                 </button>
@@ -352,6 +378,17 @@
     {/if}
   </section>
 </div>
+
+<DialogKonfirmasi
+  buka={targetKonfirmasi !== null}
+  judul={targetKonfirmasi?.setuju ? 'Setujui pengajuan absen?' : 'Tolak pengajuan absen?'}
+  pesan={pesanKonfirmasiAbsen()}
+  labelKonfirmasi={targetKonfirmasi?.setuju ? 'Setujui' : 'Tolak'}
+  bahaya={targetKonfirmasi ? !targetKonfirmasi.setuju : false}
+  sibuk={targetKonfirmasi !== null && memprosesId === targetKonfirmasi.absen.id}
+  onkonfirmasi={konfirmasiProses}
+  onbatal={() => (targetKonfirmasi = null)}
+/>
 
 <style>
   .halaman {

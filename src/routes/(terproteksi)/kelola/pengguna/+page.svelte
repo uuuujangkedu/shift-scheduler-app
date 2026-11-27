@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import DialogKonfirmasi from '$lib/komponen/DialogKonfirmasi.svelte';
   import { supabase } from '$lib/supabase';
   import {
     buatPengguna,
@@ -56,6 +57,18 @@
   // ---- Dialog reset sandi ----
   let sandiTarget: Pengguna | null = $state(null);
   let sandiBaru = $state('');
+  let mereset = $state(false);
+  let galatReset = $state('');
+
+  // ---- Dialog konfirmasi status / hapus peran ----
+  let konfirmasi: {
+    judul: string;
+    pesan: string;
+    label: string;
+    bahaya: boolean;
+    aksi: () => Promise<void>;
+  } | null = $state(null);
+  let memprosesKonfirmasi = $state(false);
 
   // ---- Dialog kelola peran ----
   let dialogPeran = $state(false);
@@ -187,16 +200,50 @@
     menghapus = false;
   }
 
-  async function ubahStatus(p: Pengguna) {
-    try { await ubahAktif(p.id, !p.aktif); await muat(); kabar = p.aktif ? 'Akun dinonaktifkan.' : 'Akun diaktifkan.'; }
-    catch (err) { galat = err instanceof Error ? err.message : 'Gagal mengubah status.'; }
+  function mintaUbahStatus(p: Pengguna) {
+    const akanAktif = !p.aktif;
+    konfirmasi = {
+      judul: akanAktif ? 'Aktifkan akun?' : 'Nonaktifkan akun?',
+      pesan: akanAktif
+        ? `Akun ${p.nama} (${p.username}) akan diaktifkan kembali dan dapat masuk ke aplikasi.`
+        : `Akun ${p.nama} (${p.username}) akan dinonaktifkan dan langsung kehilangan akses login.`,
+      label: akanAktif ? 'Aktifkan' : 'Nonaktifkan',
+      bahaya: !akanAktif,
+      aksi: async () => {
+        try {
+          await ubahAktif(p.id, akanAktif);
+          await muat();
+          kabar = akanAktif ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.';
+        } catch (err) {
+          galat = err instanceof Error ? err.message : 'Gagal mengubah status.';
+        }
+      }
+    };
+  }
+
+  function bukaResetSandi(p: Pengguna) {
+    galatReset = '';
+    sandiBaru = '';
+    sandiTarget = p;
   }
 
   async function kirimReset() {
     if (!sandiTarget) return;
-    if (sandiBaru.length < 8) { galat = 'Sandi minimal 8 karakter.'; return; }
-    try { await resetSandi(sandiTarget.id, sandiBaru); sandiTarget = null; sandiBaru = ''; kabar = 'Sandi direset.'; }
-    catch (err) { galat = err instanceof Error ? err.message : 'Gagal mereset sandi.'; }
+    galatReset = '';
+    if (sandiBaru.length < 8) {
+      galatReset = 'Sandi minimal 8 karakter.';
+      return;
+    }
+    mereset = true;
+    try {
+      await resetSandi(sandiTarget.id, sandiBaru);
+      sandiTarget = null;
+      sandiBaru = '';
+      kabar = 'Sandi direset.';
+    } catch (err) {
+      galatReset = err instanceof Error ? err.message : 'Gagal mereset sandi.';
+    }
+    mereset = false;
   }
 
   // ---- Kelola Peran ----
@@ -214,15 +261,24 @@
     memuatPeran = false;
   }
 
-  async function kirimHapusPeran(nama: string) {
-    memuatPeran = true; galatPeran = '';
-    try {
-      await hapusPeran(nama);
-      daftarP = await daftarPeran();
-    } catch (err) {
-      galatPeran = err instanceof Error ? err.message : 'Gagal menghapus peran.';
-    }
-    memuatPeran = false;
+  function mintaHapusPeran(namaPeran: string) {
+    konfirmasi = {
+      judul: 'Hapus peran?',
+      pesan: `Peran "${namaPeran}" akan dihapus dari daftar pilihan.`,
+      label: 'Hapus',
+      bahaya: true,
+      aksi: async () => {
+        memuatPeran = true;
+        galatPeran = '';
+        try {
+          await hapusPeran(namaPeran);
+          daftarP = await daftarPeran();
+        } catch (err) {
+          galatPeran = err instanceof Error ? err.message : 'Gagal menghapus peran.';
+        }
+        memuatPeran = false;
+      }
+    };
   }
 
   // ---- Kelola Sub Peran ----
@@ -240,15 +296,32 @@
     memuatSP = false;
   }
 
-  async function kirimHapusSP(nama: string) {
-    memuatSP = true; galatSP = '';
-    try {
-      await hapusSubPeran(nama);
-      daftarSP = await daftarSubPeran();
-    } catch (err) {
-      galatSP = err instanceof Error ? err.message : 'Gagal menghapus sub peran.';
-    }
-    memuatSP = false;
+  function mintaHapusSP(namaSP: string) {
+    konfirmasi = {
+      judul: 'Hapus sub peran?',
+      pesan: `Sub peran "${namaSP}" akan dihapus dari daftar pilihan.`,
+      label: 'Hapus',
+      bahaya: true,
+      aksi: async () => {
+        memuatSP = true;
+        galatSP = '';
+        try {
+          await hapusSubPeran(namaSP);
+          daftarSP = await daftarSubPeran();
+        } catch (err) {
+          galatSP = err instanceof Error ? err.message : 'Gagal menghapus sub peran.';
+        }
+        memuatSP = false;
+      }
+    };
+  }
+
+  async function jalankanKonfirmasi() {
+    if (!konfirmasi) return;
+    memprosesKonfirmasi = true;
+    await konfirmasi.aksi();
+    memprosesKonfirmasi = false;
+    konfirmasi = null;
   }
 
   onMount(muat);
@@ -356,9 +429,9 @@
               <td class="td-aksi" data-label="Aksi">
                 <button onclick={() => bukaEdit(p)}>Edit</button>
                 {#if p.id !== saya}
-                  <button class="sekunder" onclick={() => ubahStatus(p)}>{p.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                  <button class="sekunder" onclick={() => mintaUbahStatus(p)}>{p.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>
                 {/if}
-                <button class="sekunder" onclick={() => (sandiTarget = p)}>Reset sandi</button>
+                <button class="sekunder" onclick={() => bukaResetSandi(p)}>Reset sandi</button>
                 {#if p.id !== saya}
                   <button class="hapus" onclick={() => bukaHapus(p)}>Hapus</button>
                 {/if}
@@ -461,17 +534,21 @@
 <!-- Dialog: Reset sandi                                          -->
 <!-- ============================================================ -->
 {#if sandiTarget}
-  <div class="overlay" role="presentation" onclick={() => (sandiTarget = null)}>
+  <div class="overlay" role="presentation" onclick={() => { if (!mereset) sandiTarget = null; }}>
     <dialog open onclick={(e) => e.stopPropagation()}>
       <form onsubmit={(e) => { e.preventDefault(); kirimReset(); }}>
         <h3>Reset sandi {sandiTarget.username}</h3>
+        {#if galatReset}<p class="galat">{galatReset}</p>{/if}
         <label>
           Sandi sementara
-          <input type="password" bind:value={sandiBaru} minlength="8" />
+          <input type="password" bind:value={sandiBaru} minlength="8" disabled={mereset} required />
+          <small>Minimal 8 karakter. Pengguna wajib mengganti sandi saat login berikutnya.</small>
         </label>
         <div class="tombol-baris">
-          <button type="submit">Reset</button>
-          <button type="button" class="sekunder" onclick={() => (sandiTarget = null)}>Batal</button>
+          <button type="submit" disabled={mereset || sandiBaru.length < 8}>
+            {mereset ? 'Mereset...' : 'Reset'}
+          </button>
+          <button type="button" class="sekunder" onclick={() => (sandiTarget = null)} disabled={mereset}>Batal</button>
         </div>
       </form>
     </dialog>
@@ -491,7 +568,7 @@
           <li>
             <span>{kapital(p)}</span>
             {#if !PERAN_SISTEM.includes(p)}
-              <button type="button" class="hapus" onclick={() => kirimHapusPeran(p)} disabled={memuatPeran}>Hapus</button>
+              <button type="button" class="hapus" onclick={() => mintaHapusPeran(p)} disabled={memuatPeran}>Hapus</button>
             {:else}
               <span class="label-sistem">Sistem</span>
             {/if}
@@ -521,7 +598,7 @@
         {#each daftarSP as sp (sp)}
           <li>
             <span>{kapital(sp)}</span>
-            <button type="button" class="hapus" onclick={() => kirimHapusSP(sp)} disabled={memuatSP}>Hapus</button>
+            <button type="button" class="hapus" onclick={() => mintaHapusSP(sp)} disabled={memuatSP}>Hapus</button>
           </li>
         {/each}
       </ul>
@@ -535,6 +612,17 @@
     </dialog>
   </div>
 {/if}
+
+<DialogKonfirmasi
+  buka={konfirmasi !== null}
+  judul={konfirmasi?.judul ?? ''}
+  pesan={konfirmasi?.pesan ?? ''}
+  labelKonfirmasi={konfirmasi?.label ?? 'Ya'}
+  bahaya={konfirmasi?.bahaya ?? false}
+  sibuk={memprosesKonfirmasi}
+  onkonfirmasi={jalankanKonfirmasi}
+  onbatal={() => (konfirmasi = null)}
+/>
 
 <style>
   .judul {

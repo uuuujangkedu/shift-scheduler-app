@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import type { RealtimeChannel } from '@supabase/supabase-js';
+  import DialogKonfirmasi from '$lib/komponen/DialogKonfirmasi.svelte';
   import { supabase } from '$lib/supabase';
   import {
     ajukanTukar,
@@ -30,8 +31,19 @@
   let memuatRekan = $state(false);
   let tidakAdaRekan = $state(false);
   let alasan = $state('');
+  let mengirim = $state(false);
+  let memprosesId = $state<number | null>(null);
   let galat = $state('');
   let kabar = $state('');
+
+  let konfirmasi: {
+    judul: string;
+    pesan: string;
+    label: string;
+    bahaya: boolean;
+    aksi: () => Promise<void>;
+  } | null = $state(null);
+  let memprosesKonfirmasi = $state(false);
 
   const minTanggal = hariIni();
 
@@ -103,7 +115,8 @@
     e.preventDefault();
     galat = '';
     kabar = '';
-    if (!rekanPilihan) return;
+    if (!rekanPilihan || mengirim) return;
+    mengirim = true;
     try {
       await ajukanTukar(rekanPilihan.id, t1, t2 || null, alasan);
       kabar = 'Permintaan tukar dikirim.';
@@ -116,39 +129,85 @@
       await segarkan();
     } catch {
       galat = 'Gagal mengirim permintaan.';
+    } finally {
+      mengirim = false;
     }
   }
 
-  async function jawab(id: number, ok: boolean) {
-    galat = '';
-    try {
-      await jawabTukar(id, ok);
-      await segarkan();
-    } catch {
-      galat = 'Gagal menjawab permintaan.';
-    }
+  function mintaJawab(d: Tukar, ok: boolean) {
+    konfirmasi = {
+      judul: ok ? 'Terima permintaan tukar?' : 'Tolak permintaan tukar?',
+      pesan: ok
+        ? `Anda akan menyetujui tukar shift dengan ${namaOrang(d.pemohon_id)} pada ${tampilTanggal(d.tanggal_1)}${d.tanggal_2 ? ` dan ${tampilTanggal(d.tanggal_2)}` : ''}. Pengajuan akan diteruskan ke supervisor/admin.`
+        : `Permintaan tukar shift dari ${namaOrang(d.pemohon_id)} akan ditolak.`,
+      label: ok ? 'Terima' : 'Tolak',
+      bahaya: !ok,
+      aksi: async () => {
+        galat = '';
+        memprosesId = d.id;
+        try {
+          await jawabTukar(d.id, ok);
+          await segarkan();
+        } catch {
+          galat = 'Gagal menjawab permintaan.';
+        } finally {
+          memprosesId = null;
+        }
+      }
+    };
   }
 
-  async function batalkan(id: number) {
-    if (!confirm('Batalkan pengajuan tukar ini?')) return;
-    galat = '';
-    try {
-      await batalkanTukar(id);
-      await segarkan();
-    } catch {
-      galat = 'Gagal membatalkan pengajuan.';
-    }
+  function mintaBatalkan(d: Tukar) {
+    konfirmasi = {
+      judul: 'Batalkan pengajuan tukar?',
+      pesan: `Pengajuan tukar dengan ${namaOrang(d.rekan_id)} pada ${tampilTanggal(d.tanggal_1)} akan dibatalkan.`,
+      label: 'Batalkan',
+      bahaya: true,
+      aksi: async () => {
+        galat = '';
+        memprosesId = d.id;
+        try {
+          await batalkanTukar(d.id);
+          await segarkan();
+        } catch {
+          galat = 'Gagal membatalkan pengajuan.';
+        } finally {
+          memprosesId = null;
+        }
+      }
+    };
   }
 
-  async function proses(id: number, ok: boolean) {
-    galat = '';
-    try {
-      await prosesTukar(id, ok, catatanPilihan[id] ?? '');
-      catatanPilihan = { ...catatanPilihan, [id]: '' };
-      await segarkan();
-    } catch {
-      galat = 'Gagal memproses permintaan.';
-    }
+  function mintaProses(d: Tukar, ok: boolean) {
+    konfirmasi = {
+      judul: ok ? 'Setujui tukar shift?' : 'Tolak tukar shift?',
+      pesan: ok
+        ? `Jadwal ${namaOrang(d.pemohon_id)} dan ${namaOrang(d.rekan_id)} pada ${tampilTanggal(d.tanggal_1)}${d.tanggal_2 ? ` dan ${tampilTanggal(d.tanggal_2)}` : ''} akan langsung ditukar.`
+        : `Pengajuan tukar antara ${namaOrang(d.pemohon_id)} dan ${namaOrang(d.rekan_id)} akan ditolak.`,
+      label: ok ? 'Setujui' : 'Tolak',
+      bahaya: !ok,
+      aksi: async () => {
+        galat = '';
+        memprosesId = d.id;
+        try {
+          await prosesTukar(d.id, ok, catatanPilihan[d.id] ?? '');
+          catatanPilihan = { ...catatanPilihan, [d.id]: '' };
+          await segarkan();
+        } catch {
+          galat = 'Gagal memproses permintaan.';
+        } finally {
+          memprosesId = null;
+        }
+      }
+    };
+  }
+
+  async function jalankanKonfirmasi() {
+    if (!konfirmasi) return;
+    memprosesKonfirmasi = true;
+    await konfirmasi.aksi();
+    memprosesKonfirmasi = false;
+    konfirmasi = null;
   }
 
   function namaOrang(id: string): string {
@@ -255,7 +314,9 @@
           <input bind:value={alasan} maxlength="200" placeholder="Misal: keperluan keluarga" />
         </label>
 
-        <button type="submit" class="tombol-kirim">Kirim permintaan</button>
+        <button type="submit" class="tombol-kirim" disabled={mengirim}>
+          {mengirim ? 'Mengirim...' : 'Kirim permintaan'}
+        </button>
       </form>
     {/if}
   </section>
@@ -320,11 +381,11 @@
 
           <div class="aksi">
             {#if d.pemohon_id === saya && d.status === 'menunggu'}
-              <button onclick={() => batalkan(d.id)}>Batalkan</button>
+              <button disabled={memprosesId === d.id} onclick={() => mintaBatalkan(d)}>Batalkan</button>
             {/if}
             {#if d.rekan_id === saya && d.status === 'menunggu' && !d.disetujui_rekan}
-              <button onclick={() => jawab(d.id, true)}>Terima</button>
-              <button onclick={() => jawab(d.id, false)}>Tolak</button>
+              <button disabled={memprosesId === d.id} onclick={() => mintaJawab(d, true)}>Terima</button>
+              <button disabled={memprosesId === d.id} onclick={() => mintaJawab(d, false)}>Tolak</button>
             {/if}
             {#if (peran === 'admin' || peran === 'supervisor') && d.disetujui_rekan && d.status === 'menunggu'}
               <input
@@ -335,8 +396,8 @@
                 oninput={(e) =>
                   (catatanPilihan = { ...catatanPilihan, [d.id]: e.currentTarget.value })}
               />
-              <button onclick={() => proses(d.id, true)}>Setujui</button>
-              <button onclick={() => proses(d.id, false)}>Tolak</button>
+              <button disabled={memprosesId === d.id} onclick={() => mintaProses(d, true)}>Setujui</button>
+              <button disabled={memprosesId === d.id} onclick={() => mintaProses(d, false)}>Tolak</button>
             {/if}
           </div>
         </li>
@@ -344,6 +405,17 @@
     </ul>
   {/if}
 </section>
+
+<DialogKonfirmasi
+  buka={konfirmasi !== null}
+  judul={konfirmasi?.judul ?? ''}
+  pesan={konfirmasi?.pesan ?? ''}
+  labelKonfirmasi={konfirmasi?.label ?? 'Ya'}
+  bahaya={konfirmasi?.bahaya ?? false}
+  sibuk={memprosesKonfirmasi}
+  onkonfirmasi={jalankanKonfirmasi}
+  onbatal={() => (konfirmasi = null)}
+/>
 
 <style>
   .judul {
