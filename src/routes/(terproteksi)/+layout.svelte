@@ -15,6 +15,7 @@
   let peran = $state('');
   let subPeran = $state<string | null>(null);
   let saya = $state('');
+  let sapaan = $state('Selamat datang');
 
   function kapital(teks: string): string {
     return teks ? teks[0].toUpperCase() + teks.slice(1) : '';
@@ -73,6 +74,17 @@
     peran = profil.peran;
     subPeran = profil.sub_peran ?? null;
     saya = data.session.user.id;
+    try {
+      const kunci = `pernah-masuk-${saya}`;
+      if (localStorage.getItem(kunci)) {
+        sapaan = 'Selamat datang kembali';
+      } else {
+        sapaan = 'Selamat datang';
+        localStorage.setItem(kunci, '1');
+      }
+    } catch {
+      sapaan = 'Selamat datang';
+    }
     catatAktivitas();
     siap = true;
   }
@@ -147,6 +159,7 @@
         <TombolTema />
         <Pemberitahuan {saya} />
         <span class="identitas">
+          <span class="sapaan">{sapaan},</span>
           <span class="nama-user">{nama}</span>
           {#if labelPeran}
             <span class="peran-badge">{labelPeran}</span>
@@ -221,8 +234,15 @@
 
   .identitas {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 4px 6px;
+  }
+
+  .sapaan {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
   }
 
   .nama-user {

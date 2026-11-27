@@ -110,6 +110,20 @@
 
   const namaGrupDari = (grupId: number) => data?.grup.find((g) => g.id === grupId)?.nama ?? '';
 
+  function periodeBerubah(p: Periode): boolean {
+    const u = periodeUbah[p.id];
+    if (!u) return false;
+    return (
+      Number(u.pola_id) !== p.pola_id ||
+      Number(u.offset_hari) !== p.offset_hari ||
+      u.tanggal_acuan !== p.tanggal_acuan
+    );
+  }
+
+  const aturanBerubah = $derived(
+    (data?.aturan ?? []).some((a) => (nilaiAturan[a.kunci] ?? '') !== (a.nilai ?? ''))
+  );
+
   const simpanAturanSemua = () =>
     jalan(
       () => simpanAturan(Object.entries(nilaiAturan).map(([kunci, nilai]) => ({ kunci, nilai }))),
@@ -221,7 +235,9 @@
             <label>Tanggal acuan
               <input type="date" bind:value={periodeUbah[p.id].tanggal_acuan} />
             </label>
-            <button onclick={() => simpanPeriodeGrup(p)} disabled={sibuk}>Simpan periode</button>
+            <button onclick={() => simpanPeriodeGrup(p)} disabled={sibuk || !periodeBerubah(p)}>
+              Simpan periode
+            </button>
           </div>
         {:else}
           <p class="nada">Belum ada periode. Anggota grup ini tidak punya jadwal.</p>
@@ -253,7 +269,9 @@
               {/each}
             </select>
           </label>
-          <button onclick={() => tambahAnggota(g.id)} disabled={sibuk}>Tambahkan</button>
+          <button onclick={() => tambahAnggota(g.id)} disabled={sibuk || !anggotaPilih[g.id]}>
+            Tambahkan
+          </button>
         </div>
       </div>
     {/each}
@@ -317,7 +335,7 @@
         </label>
       {/each}
     </div>
-    <button onclick={simpanAturanSemua} disabled={sibuk}>Simpan aturan</button>
+    <button onclick={simpanAturanSemua} disabled={sibuk || !aturanBerubah}>Simpan aturan</button>
   </section>
 {/if}
 
