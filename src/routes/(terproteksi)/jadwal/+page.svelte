@@ -295,40 +295,42 @@
       </div>
       <div class="kanan-kepala">
         <PilihanTampilan nilai={tampilan} onubah={ubahTampilan} />
-        <button
-          type="button"
-          class="ekspor-btn"
-          disabled={mengekspor}
-          onclick={async () => {
-            if (!jadwal) return;
-            mengekspor = true;
-            try {
-              const rekap = await muatRekap(tahun, bulan);
-              await eksporJadwalExcel(tahun, bulan, jadwal, rekap);
-            } finally {
-              mengekspor = false;
-            }
-          }}
-        >
-          Excel
-        </button>
-        <button
-          type="button"
-          class="ekspor-btn"
-          disabled={mengekspor}
-          onclick={async () => {
-            if (!jadwal) return;
-            mengekspor = true;
-            try {
-              const rekap = await muatRekap(tahun, bulan);
-              eksporJadwalPdf(tahun, bulan, jadwal, rekap);
-            } finally {
-              mengekspor = false;
-            }
-          }}
-        >
-          PDF
-        </button>
+        {#if bolehUbah}
+          <button
+            type="button"
+            class="ekspor-btn"
+            disabled={mengekspor}
+            onclick={async () => {
+              if (!jadwal) return;
+              mengekspor = true;
+              try {
+                const rekap = await muatRekap(tahun, bulan);
+                await eksporJadwalExcel(tahun, bulan, jadwal, rekap);
+              } finally {
+                mengekspor = false;
+              }
+            }}
+          >
+            Excel
+          </button>
+          <button
+            type="button"
+            class="ekspor-btn"
+            disabled={mengekspor}
+            onclick={async () => {
+              if (!jadwal) return;
+              mengekspor = true;
+              try {
+                const rekap = await muatRekap(tahun, bulan);
+                eksporJadwalPdf(tahun, bulan, jadwal, rekap);
+              } finally {
+                mengekspor = false;
+              }
+            }}
+          >
+            PDF
+          </button>
+        {/if}
       </div>
     </section>
 
