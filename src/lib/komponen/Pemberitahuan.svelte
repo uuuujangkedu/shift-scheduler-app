@@ -76,6 +76,20 @@
     return null;
   }
 
+  function warnaJenis(jenis: string): string {
+    if (jenis === 'jadwal') return 'var(--accent)';
+    if (jenis === 'absen') return 'var(--absen-ink)';
+    if (jenis === 'tukar') return '#059669';
+    return 'var(--muted)';
+  }
+
+  function labelJenis(jenis: string): string {
+    if (jenis === 'jadwal') return 'Jadwal';
+    if (jenis === 'absen') return 'Absen';
+    if (jenis === 'tukar') return 'Tukar';
+    return jenis;
+  }
+
   function labelTujuan(tujuan: string): string {
     if (tujuan.startsWith('/jadwal')) return 'Lihat Jadwal';
     if (tujuan.startsWith('/absen')) return 'Lihat Absen';
@@ -120,9 +134,18 @@
     <ul>
       {#each daftar as n (n.id)}
         {@const tujuan = tujuanNotif(n)}
-        <li class:baru={!n.dibaca_pada} class="item">
+        <li
+          class:baru={!n.dibaca_pada}
+          class="item"
+          style="border-left-color: {warnaJenis(n.jenis)};"
+        >
           <div class="info">
-            <span class="judul">{n.judul}</span>
+            <div class="baris-atas">
+              <span class="chip-jenis" style="--jenis-warna: {warnaJenis(n.jenis)};"
+                >{labelJenis(n.jenis)}</span
+              >
+              <span class="judul">{n.judul}</span>
+            </div>
             {#if n.isi}<span class="isi">{n.isi}</span>{/if}
             <span class="waktu">
               {tampilWaktu(n.dibuat_pada)}{#if !n.dibaca_pada} · Belum dibaca{/if}
@@ -211,12 +234,34 @@
     display: grid;
     gap: 8px;
     padding: 10px 16px;
+    padding-left: 13px;
+    border-left: 3px solid var(--line);
     color: var(--ink);
   }
 
   .info {
     display: grid;
-    gap: 2px;
+    gap: 4px;
+  }
+
+  .baris-atas {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .chip-jenis {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--jenis-warna);
+    color: var(--jenis-warna);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .aksi-item {
@@ -244,7 +289,7 @@
   }
 
   li.baru.item {
-    border-left: 3px solid var(--accent);
+    background: color-mix(in srgb, var(--surface) 90%, var(--accent) 10%);
   }
 
   .judul {
