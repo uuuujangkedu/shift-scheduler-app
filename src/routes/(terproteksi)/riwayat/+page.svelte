@@ -73,7 +73,7 @@
     <h2>Riwayat perubahan</h2>
     {#if pengelola && !memuat}
       <label class="saring">
-        Tabel
+        Filter
         <select bind:value={saringTabel}>
           <option value="semua">Semua</option>
           {#each tabelTersedia as t (t)}
