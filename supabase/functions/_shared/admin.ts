@@ -2,14 +2,29 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 /**
- * Origin pemanggil dipantulkan apa adanya. CORS bukan pengaman di sini: fungsi tetap
- * menolak pemanggil non-admin lewat token Bearer, dan tidak ada kredensial cookie.
- * Preview Vercel berganti alamat tiap deploy, jadi daftar putih justru rapuh.
+ * Origin yang diizinkan dibaca dari env var ALLOWED_ORIGINS (koma-pisah).
+ * Jika tidak diset, fallback ke '*' agar tidak langsung break saat deploy baru.
+ * Tambahkan di Supabase Edge Function secrets:
+ *   ALLOWED_ORIGINS=https://your-app.vercel.app,https://preview-xxx.vercel.app
  */
+const _originIzin = (() => {
+  const raw = Deno.env.get('ALLOWED_ORIGINS') ?? '';
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+})();
+
 export const corsUntuk = (req: Request) => {
-  const asal = req.headers.get('Origin');
+  const asal = req.headers.get('Origin') ?? '';
+  const izin =
+    _originIzin.length === 0
+      ? asal || '*'
+      : _originIzin.includes(asal)
+        ? asal
+        : _originIzin[0];
   return {
-    'Access-Control-Allow-Origin': asal && asal !== 'null' ? asal : '*',
+    'Access-Control-Allow-Origin': izin,
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     Vary: 'Origin'
   };
