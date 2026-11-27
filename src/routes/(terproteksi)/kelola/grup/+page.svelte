@@ -18,6 +18,7 @@
   const LABEL_ATURAN: Record<string, string> = {
     min_per_shift: 'Minimum orang per shift',
     malam_ke_pagi: 'Aturan malam ke pagi',
+    maks_shift_berturut: 'Maks. shift berturut-turut',
     bukti_wajib_untuk: 'Bukti wajib untuk'
   };
 
@@ -231,7 +232,7 @@
                 {/each}
               </select>
             </label>
-            <label>Offset
+            <label>Geser pola (hari)
               <input type="number" bind:value={periodeUbah[p.id].offset_hari} />
             </label>
             <label>Tanggal acuan
@@ -299,7 +300,7 @@
             {/each}
           </select>
         </label>
-        <label>Offset
+        <label>Geser pola (hari)
           <input type="number" bind:value={grupOffset} />
         </label>
         <label>Tanggal acuan
