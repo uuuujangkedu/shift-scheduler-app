@@ -209,6 +209,8 @@
     {#each data.grup as g (g.id)}
       {@const p = periodeDi(g.id)}
       {@const anggota = anggotaDi(g.id)}
+      {@const tanpaGrup = data.orang.filter((o) => !grupPer.has(o.id))}
+      {@const grupLain = data.orang.filter((o) => grupPer.has(o.id) && grupPer.get(o.id) !== g.id)}
       <div class="kartu">
         <div class="baris">
           <label>Nama
@@ -262,11 +264,20 @@
           <label>Tambahkan
             <select bind:value={anggotaPilih[g.id]}>
               <option value="">Pilih orang…</option>
-              {#each data.orang as o (o.id)}
-                <option value={o.id}>
-                  {o.nama}{grupPer.has(o.id) ? ` · ${namaGrupDari(grupPer.get(o.id)!)}` : ' · tanpa grup'}
-                </option>
-              {/each}
+              {#if tanpaGrup.length > 0}
+                <optgroup label="Tersedia (belum punya grup)">
+                  {#each tanpaGrup as o (o.id)}
+                    <option value={o.id}>{o.nama}</option>
+                  {/each}
+                </optgroup>
+              {/if}
+              {#if grupLain.length > 0}
+                <optgroup label="Pindahkan dari grup lain">
+                  {#each grupLain as o (o.id)}
+                    <option value={o.id}>{o.nama} · {namaGrupDari(grupPer.get(o.id)!)}</option>
+                  {/each}
+                </optgroup>
+              {/if}
             </select>
           </label>
           <button onclick={() => tambahAnggota(g.id)} disabled={sibuk || !anggotaPilih[g.id]}>
