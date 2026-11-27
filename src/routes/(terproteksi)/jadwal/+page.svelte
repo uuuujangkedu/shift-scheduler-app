@@ -4,8 +4,10 @@
   import DialogUbah from '$lib/komponen/DialogUbah.svelte';
   import HarianJadwal from '$lib/komponen/HarianJadwal.svelte';
   import KalenderJadwal from '$lib/komponen/KalenderJadwal.svelte';
+  import KartuRingkasan from '$lib/komponen/KartuRingkasan.svelte';
   import PilihanTampilan from '$lib/komponen/PilihanTampilan.svelte';
   import TabelJadwal from '$lib/komponen/TabelJadwal.svelte';
+  import { muatRingkasanDashboard, type RingkasanDashboard } from '$lib/ringkasan';
   import {
     hapusOverride,
     muatBulan,
@@ -43,6 +45,7 @@
   let saya = $state('');
   let peran = $state('');
   let jadwal = $state<JadwalBulan | null>(null);
+  let ringkasan = $state<RingkasanDashboard | null>(null);
   let galat = $state('');
   let memuat = $state(true);
   let mengekspor = $state(false);
@@ -54,6 +57,7 @@
   let ubah = $state<{ tanggal: string; kolom: Kolom; sel: Sel | undefined } | null>(null);
 
   const bolehUbah = $derived(peran === 'admin' || peran === 'supervisor');
+  const bulanIni = $derived(tahun === Number(ini.slice(0, 4)) && bulan === Number(ini.slice(5, 7)));
 
   const kunciBulan = (t: number, b: number) => `${t}-${String(b).padStart(2, '0')}`;
 
@@ -193,7 +197,12 @@
 
   async function muatSenyap() {
     try {
-      jadwal = await muatBulan(tahun, bulan);
+      const [j, r] = await Promise.all([
+        muatBulan(tahun, bulan),
+        peran ? muatRingkasanDashboard(peran, saya) : Promise.resolve(null)
+      ]);
+      jadwal = j;
+      if (r) ringkasan = r;
     } catch {
       // Abaikan galat sementara saat sinkronisasi latar belakang.
     }
@@ -219,6 +228,7 @@
       .eq('id', saya)
       .maybeSingle();
     peran = profil?.peran ?? '';
+    if (peran === 'karyawan') hanyaSaya = true;
     tampilan = tampilanAwal(peran);
 
     // Baca query param dari notifikasi: ?t=YYYY-MM&d=YYYY-MM-DD
@@ -234,7 +244,12 @@
     }
 
     rapikanTanggal();
-    await muat();
+    await Promise.all([
+      muat(),
+      muatRingkasanDashboard(peran, saya)
+        .then((r) => (ringkasan = r))
+        .catch(() => {})
+    ]);
     await fokusHariIni();
 
     saluran = supabase
@@ -266,6 +281,10 @@
   {:else}
     {#if banner}
       <p class="banner">{teksBanner(banner)}</p>
+    {/if}
+
+    {#if bulanIni}
+      <KartuRingkasan {peran} {saya} {jadwal} hariIni={ini} {sekarang} {banner} {ringkasan} />
     {/if}
 
     <section class="kepala">
@@ -477,6 +496,12 @@
 
   .cari {
     flex: 1 1 10rem;
+    max-width: 320px;
+  }
+
+  .cari input {
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .cari input,

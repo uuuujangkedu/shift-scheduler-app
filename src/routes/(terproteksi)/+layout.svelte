@@ -16,6 +16,20 @@
   let subPeran = $state<string | null>(null);
   let saya = $state('');
   let sapaan = $state('Selamat datang');
+  let jumlahTukarPending = $state(0);
+
+  async function muatTukarPending() {
+    if (peran !== 'admin' && peran !== 'supervisor') {
+      jumlahTukarPending = 0;
+      return;
+    }
+    const { count } = await supabase
+      .from('tukar_shift')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'menunggu')
+      .eq('disetujui_rekan', true);
+    jumlahTukarPending = count ?? 0;
+  }
 
   function kapital(teks: string): string {
     return teks ? teks[0].toUpperCase() + teks.slice(1) : '';
@@ -87,6 +101,7 @@
     }
     catatAktivitas();
     siap = true;
+    void muatTukarPending();
   }
 
   async function keluar() {
@@ -134,12 +149,20 @@
       }
     });
 
+    const saluranTukar = supabase
+      .channel('nav-tukar-pending')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'tukar_shift' }, () => {
+        void muatTukarPending();
+      })
+      .subscribe();
+
     return () => {
       window.removeEventListener('pointerdown', segarkanAktivitas);
       window.removeEventListener('keydown', segarkanAktivitas);
       document.removeEventListener('visibilitychange', segarkanAktivitas);
       window.removeEventListener('profil-diubah', perbaruiNama);
       langganan.subscription.unsubscribe();
+      void saluranTukar.unsubscribe();
     };
   });
 </script>
@@ -171,7 +194,12 @@
 
     <nav class="nav" aria-label="Navigasi utama">
       <a href="/jadwal" class:aktif={page.url.pathname.startsWith('/jadwal')} aria-current={page.url.pathname.startsWith('/jadwal') ? 'page' : undefined}>Jadwal</a>
-      <a href="/tukar" class:aktif={page.url.pathname.startsWith('/tukar')} aria-current={page.url.pathname.startsWith('/tukar') ? 'page' : undefined}>{peran === 'karyawan' ? 'Ajukan Tukar' : 'Persetujuan Tukar'}</a>
+      <a href="/tukar" class:aktif={page.url.pathname.startsWith('/tukar')} aria-current={page.url.pathname.startsWith('/tukar') ? 'page' : undefined}>
+        {peran === 'karyawan' ? 'Ajukan Tukar' : 'Persetujuan Tukar'}
+        {#if (peran === 'admin' || peran === 'supervisor') && jumlahTukarPending > 0}
+          <span class="badge-nav" aria-label={`${jumlahTukarPending} menunggu persetujuan`}>{jumlahTukarPending}</span>
+        {/if}
+      </a>
       <a href="/absen" class:aktif={page.url.pathname.startsWith('/absen')} aria-current={page.url.pathname.startsWith('/absen') ? 'page' : undefined}>Absen</a>
       <a href="/rekap" class:aktif={page.url.pathname.startsWith('/rekap')} aria-current={page.url.pathname.startsWith('/rekap') ? 'page' : undefined}>Rekap</a>
       {#if peran === 'admin' || peran === 'supervisor'}
@@ -299,6 +327,22 @@
     color: var(--ink);
     border-bottom-color: var(--accent);
     font-weight: 600;
+  }
+
+  .badge-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    margin-left: 6px;
+    border-radius: 999px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
   }
 
   @media (max-width: 640px) {
