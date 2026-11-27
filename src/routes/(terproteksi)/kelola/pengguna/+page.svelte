@@ -1,10 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { supabase } from '$lib/supabase';
   import {
     buatPengguna,
     daftarPengguna,
     daftarPeran,
     daftarSubPeran,
+    hapusPengguna,
     tambahPeran,
     hapusPeran,
     tambahSubPeran,
@@ -17,6 +19,7 @@
     type Pengguna
   } from '$lib/kelola';
 
+  let saya     = $state('');
   let pengguna = $state<Pengguna[]>([]);
   let daftarP  = $state<string[]>([]);
   let daftarSP = $state<string[]>([]);
@@ -41,6 +44,14 @@
 
   // ---- Dialog edit pengguna ----
   let edit: Pengguna | null = $state(null);
+  let menyimpanEdit = $state(false);
+  let galatEdit = $state('');
+
+  // ---- Dialog hapus pengguna ----
+  let hapusTarget: Pengguna | null = $state(null);
+  let konfirmasiUsername = $state('');
+  let menghapus = $state(false);
+  let galatHapus = $state('');
 
   // ---- Dialog reset sandi ----
   let sandiTarget: Pengguna | null = $state(null);
@@ -75,11 +86,16 @@
     memuat = true;
     galat  = '';
     try {
-      [pengguna, daftarP, daftarSP] = await Promise.all([
+      const [uRes, pList, prList, spList] = await Promise.all([
+        supabase.auth.getUser(),
         daftarPengguna(),
         daftarPeran(),
         daftarSubPeran()
       ]);
+      saya = uRes.data.user?.id ?? '';
+      pengguna = pList;
+      daftarP = prList;
+      daftarSP = spList;
     } catch {
       galat = 'Gagal memuat data. Coba lagi.';
     }
@@ -110,10 +126,65 @@
     mengirim = false;
   }
 
+  function bukaEdit(p: Pengguna) {
+    galatEdit = '';
+    edit = { ...p };
+  }
+
   async function simpanEdit() {
     if (!edit) return;
-    try { await ubahPengguna(edit); edit = null; await muat(); kabar = 'Pengguna diperbarui.'; }
-    catch (err) { galat = err instanceof Error ? err.message : 'Gagal menyimpan.'; }
+    galatEdit = '';
+    const usernameBaru = edit.username.trim().toLowerCase();
+    const namaBaru = edit.nama.trim();
+    if (!/^[a-z0-9._-]{2,32}$/.test(usernameBaru)) {
+      galatEdit = 'Username: huruf kecil, angka, titik, strip (2–32 karakter).';
+      return;
+    }
+    if (!namaBaru) {
+      galatEdit = 'Nama lengkap wajib diisi.';
+      return;
+    }
+    if (pengguna.some((p) => p.id !== edit!.id && p.username === usernameBaru)) {
+      galatEdit = 'Username sudah dipakai pengguna lain.';
+      return;
+    }
+    menyimpanEdit = true;
+    try {
+      await ubahPengguna({ ...edit, username: usernameBaru, nama: namaBaru });
+      edit = null;
+      await muat();
+      kabar = 'Pengguna diperbarui.';
+    } catch (err) {
+      galatEdit = err instanceof Error ? err.message : 'Gagal menyimpan.';
+    }
+    menyimpanEdit = false;
+  }
+
+  function bukaHapus(p: Pengguna) {
+    galatHapus = '';
+    konfirmasiUsername = '';
+    hapusTarget = p;
+  }
+
+  async function konfirmasiHapus() {
+    if (!hapusTarget) return;
+    if (konfirmasiUsername.trim().toLowerCase() !== hapusTarget.username) {
+      galatHapus = 'Username konfirmasi tidak sesuai.';
+      return;
+    }
+    menghapus = true;
+    galatHapus = '';
+    try {
+      const targetNama = hapusTarget.nama;
+      await hapusPengguna(hapusTarget.id);
+      hapusTarget = null;
+      konfirmasiUsername = '';
+      await muat();
+      kabar = `Akun ${targetNama} telah dihapus permanen.`;
+    } catch (err) {
+      galatHapus = err instanceof Error ? err.message : 'Gagal menghapus akun.';
+    }
+    menghapus = false;
   }
 
   async function ubahStatus(p: Pengguna) {
@@ -266,27 +337,37 @@
   {#if memuat}
     <p class="pesan">Memuat...</p>
   {:else}
-    <table>
-      <thead>
-        <tr><th>Nama</th><th>Username</th><th>Peran</th><th>Rotasi</th><th>Status</th><th>Aksi</th></tr>
-      </thead>
-      <tbody>
-        {#each tampil as p (p.id)}
-          <tr class:mati={!p.aktif}>
-            <td>{p.nama}</td>
-            <td class="mono">{p.username}</td>
-            <td>{kapital(p.peran)}{p.sub_peran ? ` | ${kapital(p.sub_peran)}` : ''}</td>
-            <td>{p.ikut_rotasi ? 'Ya' : 'Tidak'}</td>
-            <td>{p.aktif ? 'Aktif' : 'Nonaktif'}</td>
-            <td class="td-aksi">
-              <button onclick={() => (edit = { ...p })}>Edit</button>
-              <button onclick={() => ubahStatus(p)}>{p.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>
-              <button onclick={() => (sandiTarget = p)}>Reset sandi</button>
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
+    <div class="tabel-bungkus">
+      <table>
+        <thead>
+          <tr><th>Nama</th><th>Username</th><th>Peran</th><th>Rotasi</th><th>Status</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+          {#each tampil as p (p.id)}
+            <tr class:mati={!p.aktif}>
+              <td class="td-nama" data-label="Nama">
+                <span>{p.nama}</span>
+                {#if p.id === saya}<span class="tag-anda">Anda</span>{/if}
+              </td>
+              <td class="mono" data-label="Username">{p.username}</td>
+              <td data-label="Peran">{kapital(p.peran)}{p.sub_peran ? ` | ${kapital(p.sub_peran)}` : ''}</td>
+              <td data-label="Rotasi">{p.ikut_rotasi ? 'Ya' : 'Tidak'}</td>
+              <td data-label="Status">{p.aktif ? 'Aktif' : 'Nonaktif'}</td>
+              <td class="td-aksi" data-label="Aksi">
+                <button onclick={() => bukaEdit(p)}>Edit</button>
+                {#if p.id !== saya}
+                  <button class="sekunder" onclick={() => ubahStatus(p)}>{p.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                {/if}
+                <button class="sekunder" onclick={() => (sandiTarget = p)}>Reset sandi</button>
+                {#if p.id !== saya}
+                  <button class="hapus" onclick={() => bukaHapus(p)}>Hapus</button>
+                {/if}
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
   {/if}
 </section>
 
@@ -297,10 +378,16 @@
   <div class="overlay" role="presentation" onclick={() => (edit = null)}>
     <dialog open onclick={(e) => e.stopPropagation()}>
       <form onsubmit={(e) => { e.preventDefault(); simpanEdit(); }}>
-        <h3>Edit {edit.username}</h3>
+        <h3>Edit pengguna</h3>
+        {#if galatEdit}<p class="galat">{galatEdit}</p>{/if}
         <label>
-          Nama
-          <input bind:value={edit.nama} />
+          Username (untuk login)
+          <input bind:value={edit.username} autocomplete="off" required />
+          <small>Huruf kecil, angka, titik, atau strip (2–32 karakter). Mengubah ini akan mengubah username login pengguna.</small>
+        </label>
+        <label>
+          Nama lengkap
+          <input bind:value={edit.nama} required />
         </label>
         <label>
           Peran
@@ -322,8 +409,48 @@
           <input type="checkbox" bind:checked={edit.ikut_rotasi} /> Ikut rotasi
         </label>
         <div class="tombol-baris">
-          <button type="submit">Simpan</button>
-          <button type="button" class="sekunder" onclick={() => (edit = null)}>Batal</button>
+          <button type="submit" disabled={menyimpanEdit}>{menyimpanEdit ? 'Menyimpan...' : 'Simpan'}</button>
+          <button type="button" class="sekunder" onclick={() => (edit = null)} disabled={menyimpanEdit}>Batal</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+{/if}
+
+<!-- ============================================================ -->
+<!-- Dialog: Hapus akun permanen                                  -->
+<!-- ============================================================ -->
+{#if hapusTarget}
+  <div class="overlay" role="presentation" onclick={() => { if (!menghapus) hapusTarget = null; }}>
+    <dialog open onclick={(e) => e.stopPropagation()}>
+      <form onsubmit={(e) => { e.preventDefault(); konfirmasiHapus(); }}>
+        <h3>Hapus akun permanen</h3>
+        <p class="peringatan-hapus">
+          Akun <strong>{hapusTarget.nama}</strong> (<span class="mono">{hapusTarget.username}</span>) beserta data jadwal, grup, pengajuan absen, dan tukar shift terkait akan <strong>dihapus permanen</strong> dan tidak bisa dipulihkan.
+        </p>
+        <p class="bantu-hapus">
+          Jika hanya ingin mencabut akses login sementara tanpa menghapus data, gunakan tombol <strong>Nonaktifkan</strong>.
+        </p>
+        {#if galatHapus}<p class="galat">{galatHapus}</p>{/if}
+        <label>
+          Ketik <strong class="mono">{hapusTarget.username}</strong> untuk konfirmasi
+          <input
+            bind:value={konfirmasiUsername}
+            placeholder={hapusTarget.username}
+            autocomplete="off"
+            disabled={menghapus}
+            required
+          />
+        </label>
+        <div class="tombol-baris">
+          <button
+            type="submit"
+            class="hapus-konfirmasi"
+            disabled={menghapus || konfirmasiUsername.trim().toLowerCase() !== hapusTarget.username}
+          >
+            {menghapus ? 'Menghapus...' : 'Hapus permanen'}
+          </button>
+          <button type="button" class="sekunder" onclick={() => (hapusTarget = null)} disabled={menghapus}>Batal</button>
         </div>
       </form>
     </dialog>
@@ -498,7 +625,38 @@
     font-weight: 400;
   }
 
-  .galat { color: var(--danger, #e53e3e); }
+  button.hapus-konfirmasi {
+    background: var(--danger, #e53e3e);
+    border-color: var(--danger, #e53e3e);
+    color: #fff;
+  }
+
+  .peringatan-hapus {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .bantu-hapus {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .tag-anda {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .galat { color: var(--danger, #e53e3e); margin: 4px 0; }
   small  { color: var(--muted); }
   .kabar { color: var(--ink); }
   .pesan { color: var(--muted); }
@@ -515,8 +673,10 @@
   /* ---- Header daftar + tombol kelola ---- */
   .daftar-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     margin-bottom: 8px;
   }
 
@@ -526,6 +686,7 @@
 
   .aksi-kelola {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
   }
 
@@ -545,9 +706,14 @@
   .filters input,
   .filters select {
     min-width: 140px;
+    box-sizing: border-box;
   }
 
   /* ---- Table ---- */
+  .tabel-bungkus {
+    overflow-x: auto;
+  }
+
   table {
     width: 100%;
     border-collapse: collapse;
@@ -556,7 +722,7 @@
 
   th, td {
     text-align: left;
-    padding: 6px 10px;
+    padding: 8px 10px;
     border-bottom: 1px solid var(--line);
   }
 
@@ -573,13 +739,13 @@
   .td-aksi {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 6px;
     align-items: center;
   }
 
   .td-aksi button {
     font-size: 13px;
-    padding: 5px 8px;
+    padding: 5px 10px;
     font-weight: 400;
     justify-self: auto;
   }
@@ -601,13 +767,16 @@
   dialog {
     position: static;
     margin: 0;
-    padding: 24px;
+    padding: 20px;
     border: 1px solid var(--line);
     border-radius: 3px;
     background: var(--surface);
     color: var(--ink);
     width: 100%;
     max-width: 420px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    box-sizing: border-box;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     display: grid;
     gap: 12px;
@@ -629,6 +798,7 @@
 
   .tombol-baris {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
 
@@ -668,6 +838,7 @@
 
   .tambah-baris input {
     flex: 1;
+    min-width: 0;
   }
 
   .tambah-baris button {
@@ -676,5 +847,111 @@
 
   button.tutup {
     justify-self: end;
+  }
+
+  /* ============================================================ */
+  /* Responsive Mobile (<= 720px)                                 */
+  /* ============================================================ */
+  @media (max-width: 720px) {
+    .buat,
+    .daftar {
+      padding: 12px;
+    }
+
+    .buat form {
+      max-width: none;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .filters input {
+      grid-column: 1 / -1;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .filters select {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .tabel-bungkus {
+      overflow-x: visible;
+    }
+
+    table,
+    thead,
+    tbody,
+    tr,
+    td {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tbody tr {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      text-align: right;
+    }
+
+    td::before {
+      content: attr(data-label);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      flex-shrink: 0;
+    }
+
+    td.td-nama {
+      font-weight: 600;
+      font-size: 15px;
+      justify-content: flex-start;
+      text-align: left;
+    }
+
+    td.td-nama::before {
+      display: none;
+    }
+
+    td.td-aksi {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 10px 0 2px;
+      border-bottom: 0;
+    }
+
+    td.td-aksi::before {
+      display: none;
+    }
+
+    td.td-aksi button {
+      min-height: 36px;
+      padding: 6px 10px;
+    }
   }
 </style>

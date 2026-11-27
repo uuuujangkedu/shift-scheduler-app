@@ -75,9 +75,16 @@ export type PenggunaBaru = {
   ikut_rotasi: boolean;
 };
 
-/** Membuat akun lewat Edge Function admin-buat-user (butuh service_role). */
-export async function ubahPengguna(p: Pick<Pengguna, 'id' | 'nama' | 'peran' | 'sub_peran' | 'ikut_rotasi'>): Promise<void> {
+/** Memperbarui profil dan username login lewat Edge Function admin-ubah-user. */
+export async function ubahPengguna(p: Pick<Pengguna, 'id' | 'username' | 'nama' | 'peran' | 'sub_peran' | 'ikut_rotasi'>): Promise<void> {
   const { data, error } = await supabase.functions.invoke('admin-ubah-user', { body: p });
+  if (error) throw new Error(await pesanGalat(error));
+  if ((data as { error?: string } | null)?.error) throw new Error((data as { error: string }).error);
+}
+
+/** Menghapus akun secara permanen lewat Edge Function admin-hapus-user. */
+export async function hapusPengguna(id: string): Promise<void> {
+  const { data, error } = await supabase.functions.invoke('admin-hapus-user', { body: { id } });
   if (error) throw new Error(await pesanGalat(error));
   if ((data as { error?: string } | null)?.error) throw new Error((data as { error: string }).error);
 }
@@ -121,5 +128,5 @@ async function pesanGalat(error: unknown): Promise<string> {
   if (/fetch|network|load failed/i.test(pesan)) {
     return 'Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.';
   }
-  return 'Gagal membuat akun. Coba lagi.';
+  return 'Operasi gagal. Coba lagi.';
 }

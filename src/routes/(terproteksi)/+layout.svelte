@@ -187,9 +187,10 @@
 
   .bilah {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px 12px;
     border-bottom: 1px solid var(--line);
     padding: 8px 16px;
     background: var(--surface);
@@ -197,6 +198,7 @@
 
   .judul {
     font-weight: 600;
+    white-space: nowrap;
   }
 
   .aku {
@@ -204,8 +206,9 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 10px;
+    gap: 8px 10px;
     color: var(--muted);
+    margin-left: auto;
   }
 
   .identitas {
@@ -238,26 +241,51 @@
 
   .nav {
     display: flex;
+    flex-shrink: 0;
     gap: 4px;
     padding: 0 16px;
     border-bottom: 1px solid var(--line);
     background: var(--surface);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
   }
 
   .nav a {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     min-height: 44px;
     padding: 0 12px;
     color: var(--muted);
     text-decoration: none;
     border-bottom: 2px solid transparent;
+    white-space: nowrap;
   }
 
   .nav a.aktif {
     color: var(--ink);
     border-bottom-color: var(--accent);
     font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    .bilah {
+      padding: 8px 12px;
+    }
+
+    .nav {
+      padding: 0 8px;
+    }
+
+    .nav a {
+      padding: 0 10px;
+      font-size: 14px;
+    }
   }
 
   .pesan {

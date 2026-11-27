@@ -32,16 +32,35 @@
     top: 0;
     z-index: 10;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .sub::-webkit-scrollbar {
+    display: none;
   }
 
   .sub a {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     min-height: 40px;
     padding: 0 12px;
     color: var(--muted);
     text-decoration: none;
     border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .sub {
+      padding: 0 8px;
+    }
+
+    .sub a {
+      padding: 0 10px;
+      font-size: 14px;
+    }
   }
 
   .sub a.aktif {
