@@ -10,6 +10,7 @@ export type Absen = {
   bukti_path: string | null;
   pengganti_id: string | null;
   status: string;
+  diproses_oleh: string | null;
   catatan_proses: string | null;
 };
 
@@ -22,7 +23,7 @@ export async function muatAbsen(): Promise<Absen[]> {
   const { data, error } = await supabase
     .from('pengajuan_absen')
     .select(
-      'id,profile_id,jenis,tanggal_mulai,tanggal_selesai,alasan,bukti_path,pengganti_id,status,catatan_proses'
+      'id,profile_id,jenis,tanggal_mulai,tanggal_selesai,alasan,bukti_path,pengganti_id,status,diproses_oleh,catatan_proses'
     )
     .order('id', { ascending: false });
   if (error) throw new Error(error.message);

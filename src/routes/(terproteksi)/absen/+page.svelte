@@ -18,6 +18,7 @@
   let saya = $state('');
   let daftar = $state<Absen[]>([]);
   let profilMap = $state<Record<string, string>>({});
+  let profilPeranMap = $state<Record<string, string>>({});
   let karyawanAktif = $state<{ id: string; nama: string }[]>([]);
 
   let jenis = $state('cuti');
@@ -55,14 +56,17 @@
       peran = profilSaya.data?.peran ?? '';
 
       const peta: Record<string, string> = {};
+      const petaPeran: Record<string, string> = {};
       const daftarKaryawan: { id: string; nama: string }[] = [];
       for (const p of semuaProfil.data ?? []) {
         peta[p.id] = p.nama;
+        petaPeran[p.id] = p.peran;
         if (p.aktif && p.peran === 'karyawan') {
           daftarKaryawan.push({ id: p.id, nama: p.nama });
         }
       }
       profilMap = peta;
+      profilPeranMap = petaPeran;
       karyawanAktif = daftarKaryawan;
       daftar = dataAbsen;
     } catch (e) {
@@ -251,6 +255,17 @@
             {/if}
             {#if d.pengganti_id}
               <p class="ket">Pengganti: {profilMap[d.pengganti_id] ?? d.pengganti_id}</p>
+            {/if}
+            {#if d.diproses_oleh}
+              <p class="ket">
+                {d.status === 'ditolak'
+                  ? 'Ditolak'
+                  : d.status === 'dibatalkan'
+                    ? 'Dibatalkan'
+                    : 'Disetujui'} oleh: {profilMap[d.diproses_oleh] ?? d.diproses_oleh}{profilPeranMap[d.diproses_oleh]
+                  ? ` (${profilPeranMap[d.diproses_oleh][0].toUpperCase() + profilPeranMap[d.diproses_oleh].slice(1)})`
+                  : ''}
+              </p>
             {/if}
             {#if d.catatan_proses}
               <p class="ket">Catatan: {d.catatan_proses}</p>

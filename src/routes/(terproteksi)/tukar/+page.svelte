@@ -16,6 +16,8 @@
   let peran = $state('');
   let orang = $state<{ id: string; nama: string }[]>([]);
   let profilMap = $state<Record<string, string>>({});
+  let profilPeranMap = $state<Record<string, string>>({});
+  let catatanPilihan = $state<Record<number, string>>({});
   let daftar = $state<Tukar[]>([]);
 
   let t1 = $state('');
@@ -53,14 +55,17 @@
     peran = String(profilSaya.data?.peran ?? '').toLowerCase();
 
     const peta: Record<string, string> = {};
+    const petaPeran: Record<string, string> = {};
     const daftarRekan: { id: string; nama: string }[] = [];
     for (const p of semuaProfil.data ?? []) {
       peta[p.id] = p.nama;
+      petaPeran[p.id] = p.peran;
       if (p.aktif && p.peran === 'karyawan' && p.id !== saya) {
         daftarRekan.push({ id: p.id, nama: p.nama });
       }
     }
     profilMap = peta;
+    profilPeranMap = petaPeran;
     orang = daftarRekan;
     await segarkan();
   }
@@ -106,7 +111,8 @@
   async function proses(id: number, ok: boolean) {
     galat = '';
     try {
-      await prosesTukar(id, ok, '');
+      await prosesTukar(id, ok, catatanPilihan[id] ?? '');
+      catatanPilihan = { ...catatanPilihan, [id]: '' };
       await segarkan();
     } catch {
       galat = 'Gagal memproses permintaan.';
@@ -115,6 +121,12 @@
 
   function namaOrang(id: string): string {
     return profilMap[id] ?? id.slice(0, 8);
+  }
+
+  function formatAktor(id: string): string {
+    const n = namaOrang(id);
+    const pr = profilPeranMap[id];
+    return pr ? `${n} (${pr[0].toUpperCase() + pr.slice(1)})` : n;
   }
 
   onMount(async () => {
@@ -192,6 +204,20 @@
             {#if d.alasan}
               <span>Alasan: {d.alasan}</span>
             {/if}
+            {#if d.status === 'ditolak' && !d.disetujui_rekan && !d.diproses_oleh}
+              <span>Ditolak oleh: {namaOrang(d.rekan_id)} (Rekan)</span>
+            {:else if d.diproses_oleh}
+              <span>
+                {d.status === 'ditolak'
+                  ? 'Ditolak'
+                  : d.status === 'dibatalkan'
+                    ? 'Dibatalkan'
+                    : 'Disetujui'} oleh: {formatAktor(d.diproses_oleh)}
+              </span>
+            {/if}
+            {#if d.catatan_proses}
+              <span>Catatan: {d.catatan_proses}</span>
+            {/if}
           </div>
 
           <div class="aksi">
@@ -203,6 +229,14 @@
               <button onclick={() => jawab(d.id, false)}>Tolak</button>
             {/if}
             {#if (peran === 'admin' || peran === 'supervisor') && d.disetujui_rekan && d.status === 'menunggu'}
+              <input
+                type="text"
+                placeholder="Catatan / alasan (opsional)"
+                maxlength="300"
+                value={catatanPilihan[d.id] ?? ''}
+                oninput={(e) =>
+                  (catatanPilihan = { ...catatanPilihan, [d.id]: e.currentTarget.value })}
+              />
               <button onclick={() => proses(d.id, true)}>Setujui</button>
               <button onclick={() => proses(d.id, false)}>Tolak</button>
             {/if}
