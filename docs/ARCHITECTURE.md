@@ -6,20 +6,21 @@
 Browser / HP
    │ HTTPS
    ▼
-Shared hosting ── file statis (SvelteKit, mode SPA)
+Vercel (hosting statis SvelteKit SPA)
    │ supabase-js (kunci publik + token login)
    ▼
 Supabase (region Singapore)
  ├─ Auth             login username → email sintetis; peran di tabel profiles
  ├─ Postgres + RLS   data dan aturan akses
- ├─ Fungsi + trigger jadwal, validasi, rekap, riwayat, notifikasi
+ ├─ Fungsi + trigger jadwal, validasi, rekap, riwayat, notifikasi, profil
  ├─ Storage          bucket privat "bukti"
- ├─ Realtime         notifikasi masuk tanpa refresh
- └─ Edge Function    admin-buat-user, admin-reset-sandi, admin-nonaktifkan
-                     (satu-satunya yang memakai service_role)
+ ├─ Realtime         notifikasi, jadwal, tukar, absen masuk tanpa refresh
+ └─ Edge Function    admin-buat-user, admin-ubah-user, admin-hapus-user,
+                     admin-aktifkan, admin-nonaktifkan, admin-reset-sandi,
+                     ubah-profil (satu-satunya yang memakai service_role)
 ```
 
-Tidak ada server aplikasi sendiri. Shared hosting hanya menyajikan berkas statis dan aturan `.htaccess`.
+Tidak ada server aplikasi sendiri (backend seluruhnya ditangani oleh Supabase PostgREST, RPC PL/pgSQL, RLS, dan Edge Functions).
 
 ## Prinsip
 
@@ -34,37 +35,59 @@ Tidak ada server aplikasi sendiri. Shared hosting hanya menyajikan berkas statis
 ```
 jadwal-shift/
   supabase/
-    migrations/         0001 skema, 0002 fungsi, 0003 keamanan, 0004 seed aturan,
-                        0005 wewenang supervisor (Fase 2)
+    migrations/         0001 skema s/d 0023 (keamanan, wewenang, tukar, absen,
+                        sub-peran, sinkronisasi override, tautan notif, profil)
     functions/
+      _shared/admin.ts  helper auth admin & CORS allowlist
       admin-buat-user/index.ts
-      admin-reset-sandi/index.ts
+      admin-ubah-user/index.ts
+      admin-hapus-user/index.ts
+      admin-aktifkan/index.ts
       admin-nonaktifkan/index.ts
+      admin-reset-sandi/index.ts
+      ubah-profil/index.ts
     seed-tim.sql        grup & anggota (dijalankan manual)
     uji-akurasi.sql     pencocokan dengan Sheets
   src/
     app.html            lang="id"
-    app.css             token warna, tipografi, gaya dasar
+    app.css             token warna, tipografi, gaya dasar, cursor tombol global
     lib/
       supabase.ts
       tanggal.ts        semua hitung tanggal (Asia/Jakarta)
+      sesi.ts           batas idle sesi 7 hari
+      tema.ts           tema terang/gelap
+      warna-user.ts     warna identitas per pengguna
       jadwal.ts         ambil dan susun data jadwal
       jadwal-hari.ts    kelompok/saring/banner per hari
-      kelola.ts         akun pengguna (Edge Function)
+      jadwal-publik.ts  jadwal minggu berjalan untuk halaman publik
+      tukar.ts          alur tukar shift & cari rekan tersedia
+      absen.ts          alur cuti/izin/sakit & saran pengganti
+      rekap.ts          rekap bulanan
+      riwayat.ts        audit log & ringkasan diff perubahan
+      profil.ts         edit profil mandiri & ubah sandi
+      wewenang.ts       wewenang supervisor per grup
+      kelola.ts         akun pengguna (Edge Function), peran & sub-peran
       kelola-grup.ts    grup, periode, anggota, pola, aturan
       notifikasi.ts     daftar, tanda dibaca, langganan Realtime
       pola.ts           baca/tulis teks pola rotasi
       komponen/         Chip, TabelJadwal, KalenderJadwal, HarianJadwal,
-                        DialogUbah, Pemberitahuan, PilihanTampilan
-      ekspor/           excel.ts, pdf.ts
+                        DialogUbah, DialogKonfirmasi, Pemberitahuan,
+                        PilihanTampilan, TombolTema
+      ekspor/           excel.ts, pdf.ts, cadangan.ts
     routes/
       +layout.ts        ssr = false
+      +page.svelte      Jadwal publik minggu berjalan
       masuk/+page.svelte
-      (app)/+layout.svelte     penjaga login, bilah atas, navigasi
-      (app)/+page.svelte       Jadwal
-      (app)/kelola/+layout.svelte   sub-navigasi Kelola
-      (app)/kelola/pengguna/   (app)/kelola/grup/
-      (app)/tukar/  absen/  rekap/  riwayat/
+      (terproteksi)/+layout.svelte     penjaga login, bilah atas, sapaan, navigasi
+      (terproteksi)/jadwal/            Jadwal utama
+      (terproteksi)/tukar/             Ajukan & persetujuan tukar shift
+      (terproteksi)/absen/             Ajukan & persetujuan absen
+      (terproteksi)/rekap/             Rekap bulanan & ekspor
+      (terproteksi)/riwayat/           Riwayat perubahan (admin/supervisor)
+      (terproteksi)/profil/            Edit profil & sandi mandiri
+      (terproteksi)/ganti-sandi/       Wajib ganti sandi pertama
+      (terproteksi)/kelola/+layout.svelte   sub-navigasi Kelola
+      (terproteksi)/kelola/pengguna/   kelola/grup/  kelola/wewenang/  kelola/cadangan/
   static/.htaccess
   docs/                AGENTS, TASKS, DESIGN, DATABASE, ARCHITECTURE, PRD,
                        TESTING, DEPLOYMENT, DECISIONS, panduan-pembuatan-jadwal-shift
@@ -112,13 +135,14 @@ Frontend (`.env`, hanya yang berawalan `PUBLIC_` terbaca di browser):
 | `PUBLIC_SUPABASE_ANON_KEY` | Kunci publik (anon/publishable) |
 | `PUBLIC_EMAIL_DOMAIN` | Domain sintetis, mis. `jadwal.domainmu.com` |
 
-Edge Function (`npx supabase secrets set`):
+Edge Function (`npx supabase secrets set` / Supabase Dashboard Secrets):
 
 | Nama | Isi |
 |---|---|
 | `EMAIL_DOMAIN` | Sama dengan `PUBLIC_EMAIL_DOMAIN` |
+| `ALLOWED_ORIGINS` | Daftar domain frontend yang diizinkan (pisah koma, tanpa `/` di akhir), mis. `https://enakturu.vercel.app,https://berliansaeindonesia.vercel.app` |
 
-`ALLOWED_ORIGIN` tidak lagi dipakai: fungsi memantulkan `Origin` pemanggil (CORS bukan pengaman; penolakan non-admin lewat token Bearer).
+Jika `ALLOWED_ORIGINS` tidak diset, fungsi memakai fallback `*`; jika diset, hanya origin di daftar yang diterima (selain tetap wajib token Bearer yang valid).
 
 `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` disediakan otomatis di lingkungan Edge Function. Jangan menyalinnya ke tempat lain.
 

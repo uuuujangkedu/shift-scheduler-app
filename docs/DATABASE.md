@@ -192,4 +192,11 @@ Surat dokter adalah **data kesehatan**. Bucket privat, akses hanya pemilik dan p
 
 ## 9. Perubahan lanjutan
 
-- **Migrasi `0015_sub_peran.sql`:** Menambahkan kolom `profiles.sub_peran` (`text`, boleh `null`, check `in ('security', 'planner', 'admin')`). Hanya untuk label/pengelompokan sub peran yang dapat diedit admin lewat `admin-buat-user` dan `admin-ubah-user`, tanpa mengubah enum `peran` maupun aturan RLS.
+- **Migrasi `0015_sub_peran.sql`:** Menambahkan kolom `profiles.sub_peran` (`text`, boleh `null`).
+- **Migrasi `0016_perbaiki_proses_absen_dan_realtime.sql`:** Perbaikan cast enum di `proses_absen` serta mengaktifkan Realtime untuk `shift_override`, `anggota_grup`, `grup_periode`, `tukar_shift`, `pengajuan_absen`.
+- **Migrasi `0017_lengkapi_notifikasi.sql`:** Melengkapi notifikasi alur tukar shift dan pengajuan absen.
+- **Migrasi `0018_peran_sub_peran_dinamis.sql`:** Menambahkan tabel `peran_pilihan` dan `sub_peran_pilihan` beserta RPC `tambah_peran`, `hapus_peran`, `tambah_sub_peran`, `hapus_sub_peran` (khusus admin).
+- **Migrasi `0019_sinkron_absen_dan_override.sql` & `0020_detail_aktor_absen_dan_tukar.sql`:** Sinkronisasi otomatis `pengajuan_absen` dan tugas pengganti apabila `shift_override` diubah manual atau dikembalikan ke rotasi, serta pencatatan aktor pemroses.
+- **Migrasi `0021_notif_tautan_jadwal.sql`:** Mengisi kolom `notifikasi.tautan` dengan `/jadwal?t=YYYY-MM&d=YYYY-MM-DD` saat `shift_override` berubah.
+- **Migrasi `0022_perbaiki_ganti_sandi.sql`:** Memperketat `selesai_ganti_sandi()` agar hanya mengubah baris yang memang memiliki `wajib_ganti_sandi = true`.
+- **Migrasi `0023_profil_pengguna.sql`:** Menambahkan RPC `perbarui_profil(p_nama, p_username)` dan `catat_ubah_sandi()` untuk edit profil mandiri semua peran dengan pencatatan ke `riwayat_perubahan` dan notifikasi detail perubahan ke semua admin aktif (`/riwayat?tabel=profiles`).

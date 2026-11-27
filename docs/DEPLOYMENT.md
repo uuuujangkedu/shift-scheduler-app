@@ -21,9 +21,14 @@ from auth.users where email = 'admin@jadwal.domainmu.com';
 
 ```powershell
 npx supabase secrets set EMAIL_DOMAIN=jadwal.domainmu.com
-npx supabase functions deploy admin-buat-user
-npx supabase functions deploy admin-reset-sandi
-npx supabase functions deploy admin-nonaktifkan
+npx supabase secrets set ALLOWED_ORIGINS=https://enakturu.vercel.app,https://berliansaeindonesia.vercel.app
+npx supabase functions deploy admin-buat-user --remote
+npx supabase functions deploy admin-ubah-user --remote
+npx supabase functions deploy admin-hapus-user --remote
+npx supabase functions deploy admin-aktifkan --remote
+npx supabase functions deploy admin-nonaktifkan --remote
+npx supabase functions deploy admin-reset-sandi --remote
+npx supabase functions deploy ubah-profil --remote
 ```
 
 6. Bila kebijakan `storage.objects` ditolak karena kepemilikan tabel, buat dua kebijakan (`bukti_baca`, `bukti_unggah`) lewat dashboard Storage → Policies dengan isi yang sama seperti migrasi 3.
@@ -111,5 +116,5 @@ RewriteRule . /index.html [L]
 | Supabase menolak format email | Ganti domain sintetis |
 | Jadwal bergeser satu hari | Ada hitung tanggal di luar `tanggal.ts` (konversi zona waktu) |
 | Fungsi rpc mengembalikan "permission denied" | Lupa `grant execute ... to authenticated` |
-| Browser memblokir panggilan ke Edge Function | Cek header `Access-Control-Allow-Origin`; fungsi memantulkan `Origin` pemanggil |
+| Browser memblokir panggilan ke Edge Function | Cek secret `ALLOWED_ORIGINS` di Supabase Dashboard agar sesuai domain frontend (tanpa `/` di akhir), lalu deploy ulang fungsi terkait |
 | Versi lama masih tampil | `index.html` ter-cache; cek aturan `Cache-Control` |

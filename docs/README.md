@@ -5,18 +5,21 @@ Aplikasi web jadwal shift untuk tim kerja bergilir. Dibuka lewat browser HP atau
 ## Fitur
 
 **Fase 1 (MVP)**
-- Login username dan sandi, ganti sandi saat masuk pertama
-- Jadwal dalam tiga tampilan: Tabel, Kalender, Harian
+- Jadwal minggu berjalan publik di halaman utama (`/`) tanpa login
+- Login username dan sandi, ganti sandi saat masuk pertama, batas idle 7 hari
+- Jadwal dalam tiga tampilan: Tabel, Kalender, Harian (responsif mobile & desktop)
 - Pencarian nama, filter status, "Hanya saya", banner "Shift berikutnya"
-- Admin dan supervisor dapat mengubah satu sel jadwal dan mengembalikannya ke rotasi
-- Kelola pengguna, grup, anggota, dan aturan (admin)
-- Pemberitahuan di dalam aplikasi
+- Admin dan supervisor dapat mengubah satu sel jadwal (ditandai highlight override) dan mengembalikannya ke rotasi
+- Kelola pengguna (buat, edit profil & username, aktif/nonaktif, reset sandi, hapus permanen), grup, anggota, dan aturan (admin)
+- Pemberitahuan di dalam aplikasi (Realtime, badge warna per jenis, tautan langsung ke tanggal/halaman terkait)
 
-**Fase 2**
-- Tukar shift dengan persetujuan rekan dan supervisor terkait
-- Cuti, izin, sakit dengan unggah bukti dan saran pengganti
-- Pengaturan wewenang supervisor per grup
+**Fase 2 & Penyempurnaan**
+- Tukar shift (pilih tanggal dulu → tampil rekan dengan shift berlawanan) dengan persetujuan rekan dan supervisor terkait
+- Cuti, izin, sakit dengan unggah bukti dan saran pengganti, serta sinkronisasi otomatis bila jadwal diubah manual
+- Pengaturan wewenang supervisor per grup, serta peran & sub-peran dinamis
+- Halaman **Profil** mandiri untuk semua peran (ubah nama, username login, dan sandi) dengan audit perubahan ke admin
 - Rekap bulanan, ekspor Excel dan PDF, riwayat perubahan, cadangan data
+- Tombol tema terang/gelap, sapaan di navbar, dialog konfirmasi pada aksi penting
 
 ## Tumpukan
 
