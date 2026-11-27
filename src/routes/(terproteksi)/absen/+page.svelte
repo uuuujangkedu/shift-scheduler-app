@@ -12,6 +12,7 @@
     type Pengganti
   } from '$lib/absen';
   import { tampilTanggal } from '$lib/tanggal';
+  import { warnaUser } from '$lib/warna-user';
 
   let memuat = $state(true);
   let peran = $state('');
@@ -242,9 +243,20 @@
     {:else}
       <ul class="daftar">
         {#each daftar as d (d.id)}
-          <li class="item">
+          {@const warna = warnaUser(d.profile_id)}
+          <li
+            class="item"
+            class:milik-saya={d.profile_id === saya}
+            style="border-left-color: {warna};"
+          >
             <div class="baris-atas">
-              <strong>{profilMap[d.profile_id] ?? 'Karyawan'}</strong>
+              <span class="user-chip" style="--user-warna: {warna};">
+                <span class="user-titik" aria-hidden="true"></span>
+                <strong>{profilMap[d.profile_id] ?? 'Karyawan'}</strong>
+              </span>
+              {#if d.profile_id === saya}
+                <span class="tag-saya">Anda</span>
+              {/if}
               <span>{tampilTanggal(d.tanggal_mulai)}–{tampilTanggal(d.tanggal_selesai)}</span>
               <span class="tag">{d.jenis}</span>
               <span class="status status-{d.status}">{d.status}</span>
@@ -447,10 +459,39 @@
   }
 
   .item {
-    padding: 12px 0;
+    padding: 12px 12px 12px 12px;
     border-bottom: 1px solid var(--line);
+    border-left: 4px solid var(--line);
+    border-radius: 3px;
     display: grid;
     gap: 6px;
+  }
+
+  .item.milik-saya {
+    background: var(--ini-bg);
+  }
+
+  .user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .user-titik {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--user-warna);
+    flex-shrink: 0;
+  }
+
+  .tag-saya {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
   }
 
   .baris-atas {

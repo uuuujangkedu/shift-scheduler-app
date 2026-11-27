@@ -11,6 +11,7 @@
     type Tukar
   } from '$lib/tukar';
   import { tampilTanggal } from '$lib/tanggal';
+  import { warnaUser } from '$lib/warna-user';
 
   let saya = $state('');
   let peran = $state('');
@@ -192,9 +193,28 @@
   {:else}
     <ul>
       {#each daftar as d (d.id)}
-        <li>
+        {@const warnaPemohon = warnaUser(d.pemohon_id)}
+        {@const warnaRekan = warnaUser(d.rekan_id)}
+        {@const terlibat = d.pemohon_id === saya || d.rekan_id === saya}
+        <li
+          class:milik-saya={terlibat}
+          style="border-left-color: {warnaPemohon};"
+        >
           <div class="info">
-            <strong>{namaOrang(d.pemohon_id)} ↔ {namaOrang(d.rekan_id)}</strong>
+            <div class="pasangan">
+              <span class="user-chip" style="--user-warna: {warnaPemohon};">
+                <span class="user-titik" aria-hidden="true"></span>
+                <strong>{namaOrang(d.pemohon_id)}</strong>
+              </span>
+              <span class="panah">↔</span>
+              <span class="user-chip" style="--user-warna: {warnaRekan};">
+                <span class="user-titik" aria-hidden="true"></span>
+                <strong>{namaOrang(d.rekan_id)}</strong>
+              </span>
+              {#if terlibat}
+                <span class="tag-saya">Terkait Anda</span>
+              {/if}
+            </div>
             <span>
               {tampilTanggal(d.tanggal_1)}{d.tanggal_2 ? ` dan ${tampilTanggal(d.tanggal_2)}` : ''}
             </span>
@@ -308,8 +328,44 @@
     justify-content: space-between;
     gap: 8px;
     align-items: center;
-    padding: 10px 0;
+    padding: 10px 12px;
     border-bottom: 1px solid var(--line);
+    border-left: 4px solid var(--line);
+    border-radius: 3px;
+  }
+
+  li.milik-saya {
+    background: var(--ini-bg);
+  }
+
+  .pasangan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .user-titik {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--user-warna);
+    flex-shrink: 0;
+  }
+
+  .tag-saya {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
   }
 
   .info {
