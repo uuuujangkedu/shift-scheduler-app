@@ -5,28 +5,61 @@
   import {
     ajukanTukar,
     batalkanTukar,
+    cariRekanTersedia,
     jawabTukar,
     muatTukar,
     prosesTukar,
+    type RekanTersedia,
     type Tukar
   } from '$lib/tukar';
-  import { tampilTanggal } from '$lib/tanggal';
+  import { hariIni, tampilTanggal } from '$lib/tanggal';
   import { warnaUser } from '$lib/warna-user';
 
   let saya = $state('');
   let peran = $state('');
-  let orang = $state<{ id: string; nama: string }[]>([]);
   let profilMap = $state<Record<string, string>>({});
   let profilPeranMap = $state<Record<string, string>>({});
   let catatanPilihan = $state<Record<number, string>>({});
   let daftar = $state<Tukar[]>([]);
 
+  // Flow: pilih tanggal → tampil rekan eligible → pilih rekan → kirim
   let t1 = $state('');
   let t2 = $state('');
-  let rekan = $state('');
+  let rekanPilihan = $state<RekanTersedia | null>(null);
+  let rekanTersedia = $state<RekanTersedia[]>([]);
+  let memuatRekan = $state(false);
+  let tidakAdaRekan = $state(false);
   let alasan = $state('');
   let galat = $state('');
   let kabar = $state('');
+
+  const minTanggal = hariIni();
+
+  async function ubahTanggal(tgl: string) {
+    t1 = tgl;
+    rekanPilihan = null;
+    rekanTersedia = [];
+    tidakAdaRekan = false;
+    if (!tgl) return;
+    memuatRekan = true;
+    galat = '';
+    try {
+      const hasil = await cariRekanTersedia(tgl);
+      rekanTersedia = hasil;
+      tidakAdaRekan = hasil.length === 0;
+    } catch {
+      galat = 'Gagal mencari rekan yang tersedia.';
+    }
+    memuatRekan = false;
+  }
+
+  function pilihRekan(r: RekanTersedia) {
+    rekanPilihan = r;
+  }
+
+  function batalPilihRekan() {
+    rekanPilihan = null;
+  }
 
   let saluran: RealtimeChannel | undefined;
   let tundaMuat: ReturnType<typeof setTimeout> | undefined;
@@ -57,17 +90,12 @@
 
     const peta: Record<string, string> = {};
     const petaPeran: Record<string, string> = {};
-    const daftarRekan: { id: string; nama: string }[] = [];
     for (const p of semuaProfil.data ?? []) {
       peta[p.id] = p.nama;
       petaPeran[p.id] = p.peran;
-      if (p.aktif && p.peran === 'karyawan' && p.id !== saya) {
-        daftarRekan.push({ id: p.id, nama: p.nama });
-      }
     }
     profilMap = peta;
     profilPeranMap = petaPeran;
-    orang = daftarRekan;
     await segarkan();
   }
 
@@ -75,12 +103,15 @@
     e.preventDefault();
     galat = '';
     kabar = '';
+    if (!rekanPilihan) return;
     try {
-      await ajukanTukar(rekan, t1, t2 || null, alasan);
+      await ajukanTukar(rekanPilihan.id, t1, t2 || null, alasan);
       kabar = 'Permintaan tukar dikirim.';
       t1 = '';
       t2 = '';
-      rekan = '';
+      rekanPilihan = null;
+      rekanTersedia = [];
+      tidakAdaRekan = false;
       alasan = '';
       await segarkan();
     } catch {
@@ -156,30 +187,77 @@
 {#if peran === 'karyawan'}
   <section>
     <h3>Ajukan tukar</h3>
-    <form onsubmit={kirim}>
-      <label>
-        Dengan siapa
-        <select bind:value={rekan} required>
-          <option value="">Pilih orang…</option>
-          {#each orang as o (o.id)}
-            <option value={o.id}>{o.nama}</option>
+
+    <!-- Langkah 1: Pilih tanggal -->
+    <label class="label-blok">
+      Tanggal shift saya
+      <input
+        type="date"
+        min={minTanggal}
+        value={t1}
+        oninput={(e) => ubahTanggal(e.currentTarget.value)}
+        required
+      />
+    </label>
+
+    <!-- Langkah 2: Daftar rekan yang bisa tukar -->
+    {#if t1 && memuatRekan}
+      <p class="pesan-kecil">Mencari rekan yang tersedia…</p>
+    {:else if t1 && tidakAdaRekan}
+      <p class="pesan-kecil galat-kecil">
+        Tidak ada rekan yang bisa tukar pada tanggal ini.<br />
+        (Rekan harus punya shift berlawanan: {rekanTersedia.length === 0 ? '—' : ''})
+      </p>
+    {:else if t1 && rekanTersedia.length > 0 && !rekanPilihan}
+      <div class="daftar-rekan">
+        <p class="label-rekan">Pilih rekan untuk diajak tukar:</p>
+        <ul class="list-rekan">
+          {#each rekanTersedia as r (r.id)}
+            {@const warna = warnaUser(r.id)}
+            <li>
+              <button
+                type="button"
+                class="tombol-rekan"
+                onclick={() => pilihRekan(r)}
+                style="--user-warna: {warna};"
+              >
+                <span class="user-titik" aria-hidden="true"></span>
+                <span class="nama-rekan">{r.nama}</span>
+                <span class="chip-shift chip-{r.shiftRekan}">{r.shiftRekan.toUpperCase()}</span>
+              </button>
+            </li>
           {/each}
-        </select>
-      </label>
-      <label>
-        Tanggal 1
-        <input type="date" bind:value={t1} required />
-      </label>
-      <label>
-        Tanggal 2 (opsional)
-        <input type="date" bind:value={t2} />
-      </label>
-      <label>
-        Alasan
-        <input bind:value={alasan} maxlength="200" />
-      </label>
-      <button>Kirim</button>
-    </form>
+        </ul>
+      </div>
+    {/if}
+
+    <!-- Langkah 3: Konfirmasi & kirim -->
+    {#if rekanPilihan}
+      <form onsubmit={kirim} class="form-konfirmasi">
+        <div class="ringkasan-tukar">
+          <span class="chip-shift chip-{rekanPilihan.shiftSaya}">Saya: {rekanPilihan.shiftSaya.toUpperCase()}</span>
+          <span class="panah">↔</span>
+          <span class="user-chip" style="--user-warna: {warnaUser(rekanPilihan.id)};">
+            <span class="user-titik" aria-hidden="true"></span>
+            <strong>{rekanPilihan.nama}</strong>
+          </span>
+          <span class="chip-shift chip-{rekanPilihan.shiftRekan}">{rekanPilihan.shiftRekan.toUpperCase()}</span>
+          <button type="button" class="tombol-ganti" onclick={batalPilihRekan}>Ganti</button>
+        </div>
+
+        <label class="label-blok">
+          Tanggal 2 (opsional — jika tukar 2 hari sekaligus)
+          <input type="date" min={minTanggal} bind:value={t2} />
+        </label>
+
+        <label class="label-blok">
+          Alasan (opsional)
+          <input bind:value={alasan} maxlength="200" placeholder="Misal: keperluan keluarga" />
+        </label>
+
+        <button type="submit" class="tombol-kirim">Kirim permintaan</button>
+      </form>
+    {/if}
   </section>
 {/if}
 
@@ -191,7 +269,7 @@
   {#if daftar.length === 0}
     <p class="pesan">Belum ada pengajuan.</p>
   {:else}
-    <ul>
+    <ul class="daftar-pengajuan">
       {#each daftar as d (d.id)}
         {@const warnaPemohon = warnaUser(d.pemohon_id)}
         {@const warnaRekan = warnaUser(d.rekan_id)}
@@ -276,46 +354,159 @@
 
   section {
     padding: 12px 16px;
+    display: grid;
+    gap: 12px;
+    max-width: 480px;
   }
 
   h3 {
     font-size: 14px;
     color: var(--muted);
+    margin: 0;
   }
 
-  form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: end;
-  }
-
-  label {
+  /* Langkah 1: input tanggal */
+  .label-blok {
     display: grid;
-    gap: 2px;
-    color: var(--muted);
+    gap: 4px;
     font-size: 13px;
+    color: var(--muted);
   }
 
-  input,
-  select {
+  input {
     padding: 8px;
     border: 1px solid var(--control);
     border-radius: 3px;
     background: var(--surface);
     color: var(--ink);
+    font-size: 15px;
   }
 
-  button {
+  /* Langkah 2: daftar rekan */
+  .pesan-kecil {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .galat-kecil {
+    color: var(--danger);
+  }
+
+  .daftar-rekan {
+    display: grid;
+    gap: 6px;
+  }
+
+  .label-rekan {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .list-rekan {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+  }
+
+  .tombol-rekan {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--user-warna);
+    border-radius: 3px;
+    color: var(--ink);
+    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
     min-height: 44px;
-    padding: 8px 12px;
+  }
+
+  .tombol-rekan:hover {
+    background: var(--bg);
+    border-color: var(--user-warna);
+  }
+
+  .nama-rekan {
+    flex: 1;
+    font-weight: 600;
+  }
+
+  /* Langkah 3: konfirmasi */
+  .form-konfirmasi {
+    display: grid;
+    gap: 10px;
+  }
+
+  .ringkasan-tukar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+  }
+
+  .tombol-ganti {
+    margin-left: auto;
+    min-height: 0;
+    padding: 4px 10px;
+    font-size: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--control);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .tombol-kirim {
+    min-height: 44px;
+    padding: 8px 16px;
     background: var(--accent);
     color: #fff;
     border: 1px solid var(--accent);
     border-radius: 3px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
   }
 
-  ul {
+  /* Chip shift: pagi/malam */
+  .chip-shift {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .chip-pagi {
+    background: var(--pagi-bg);
+    color: var(--pagi-ink);
+  }
+
+  .chip-malam {
+    background: var(--malam-bg);
+    color: var(--malam-ink);
+  }
+
+  .panah {
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  /* Daftar pengajuan */
+  ul.daftar-pengajuan {
     list-style: none;
     padding: 0;
     margin: 0;
@@ -377,6 +568,16 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .aksi button {
+    min-height: 44px;
+    padding: 8px 12px;
+    background: var(--accent);
+    color: #fff;
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    cursor: pointer;
   }
 
   li span {

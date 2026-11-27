@@ -1,5 +1,65 @@
 import { supabase } from './supabase';
 
+export type RekanTersedia = {
+  id: string;
+  nama: string;
+  shiftSaya: string;
+  shiftRekan: string;
+};
+
+/**
+ * Cari karyawan yang bisa diajak tukar pada tanggal tertentu.
+ * Aturan: shift pemohon dan rekan harus berlawanan (pagi ↔ malam).
+ */
+export async function cariRekanTersedia(tanggal: string): Promise<RekanTersedia[]> {
+  const { data: user } = await supabase.auth.getUser();
+  const saya = user.user?.id;
+  if (!saya || !tanggal) return [];
+
+  // Ambil jadwal semua karyawan aktif pada tanggal ini sekaligus
+  const { data: baris, error } = await supabase.rpc('jadwal_rentang', {
+    p_dari: tanggal,
+    p_sampai: tanggal
+  });
+  if (error) throw new Error(error.message);
+
+  type Baris = { profile_id: string; status: string };
+  const rows = (baris ?? []) as Baris[];
+
+  // Shift saya pada tanggal ini
+  const barisAku = rows.find((r) => r.profile_id === saya);
+  const shiftSaya = barisAku?.status ?? '';
+
+  // Shift yang dicari pada rekan: berlawanan
+  const shiftTarget =
+    shiftSaya === 'pagi' ? 'malam' : shiftSaya === 'malam' ? 'pagi' : '';
+
+  // Jika saya tidak punya jadwal pagi/malam, tidak bisa tukar
+  if (!shiftTarget) return [];
+
+  // ID karyawan yang eligible
+  const idRekan = rows
+    .filter((r) => r.profile_id !== saya && r.status === shiftTarget)
+    .map((r) => r.profile_id);
+
+  if (idRekan.length === 0) return [];
+
+  // Ambil nama karyawan tersebut
+  const { data: profil } = await supabase
+    .from('profiles')
+    .select('id, nama, peran, aktif')
+    .in('id', idRekan)
+    .eq('aktif', true)
+    .eq('peran', 'karyawan');
+
+  return (profil ?? []).map((p) => ({
+    id: p.id,
+    nama: p.nama,
+    shiftSaya,
+    shiftRekan: shiftTarget
+  }));
+}
+
 export type Tukar = {
   id: number;
   pemohon_id: string;
