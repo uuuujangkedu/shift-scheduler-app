@@ -479,4 +479,35 @@
   .kabar {
     padding: 0 16px;
   }
+
+  @media (max-width: 640px) {
+    .judul {
+      padding: 12px 12px 0;
+    }
+
+    section {
+      padding: 12px;
+    }
+
+    .pesan,
+    .galat,
+    .kabar {
+      padding: 0 12px;
+    }
+
+    .baris label {
+      flex: 1 1 100%;
+    }
+
+    input,
+    select {
+      max-width: none;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .baris button {
+      width: 100%;
+    }
+  }
 </style>

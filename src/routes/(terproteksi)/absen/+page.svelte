@@ -409,6 +409,8 @@
     border-radius: 3px;
     background: var(--surface);
     color: var(--ink);
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   button {
@@ -537,5 +539,44 @@
     gap: 8px;
     align-items: center;
     margin-top: 4px;
+  }
+
+  @media (max-width: 640px) {
+    .halaman {
+      padding: 12px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .form-ajukan {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .lebar {
+      min-width: 0;
+    }
+
+    .form-ajukan input,
+    .form-ajukan select,
+    .form-ajukan textarea,
+    .form-ajukan button {
+      width: 100%;
+    }
+
+    .inline-label {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .inline-label select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .aksi input[type='text'] {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
   }
 </style>

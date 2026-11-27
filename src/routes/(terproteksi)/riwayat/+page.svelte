@@ -213,4 +213,22 @@
     color: var(--muted);
     word-break: break-word;
   }
+
+  @media (max-width: 640px) {
+    .halaman {
+      padding: 12px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .saring {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .saring select {
+      flex: 1;
+      min-width: 0;
+    }
+  }
 </style>

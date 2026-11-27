@@ -594,4 +594,29 @@
   .galat {
     color: var(--danger);
   }
+
+  @media (max-width: 640px) {
+    .judul {
+      padding: 12px 12px 4px;
+    }
+
+    section {
+      padding: 12px;
+      max-width: none;
+    }
+
+    input {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .aksi {
+      width: 100%;
+    }
+
+    .aksi input[type='text'] {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+  }
 </style>

@@ -252,4 +252,30 @@
   .total {
     font-weight: 600;
   }
+
+  @media (max-width: 640px) {
+    .halaman {
+      padding: 12px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .nav-bulan {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    h2 {
+      min-width: 0;
+      font-size: 16px;
+    }
+
+    .ekspor {
+      width: 100%;
+    }
+
+    .ekspor button {
+      flex: 1;
+    }
+  }
 </style>

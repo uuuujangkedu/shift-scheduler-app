@@ -527,4 +527,34 @@
     color: var(--muted);
     font-size: 13px;
   }
+
+  @media (max-width: 640px) {
+    .banner {
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+
+    .kepala {
+      padding: 10px 12px;
+    }
+
+    .bulan {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .kanan-kepala {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .saring {
+      padding: 0 12px 8px;
+    }
+
+    .keterangan {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+  }
 </style>
