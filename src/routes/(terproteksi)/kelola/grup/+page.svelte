@@ -49,6 +49,16 @@
   let grupOffset = $state(0);
   let grupAcuan = $state(ini);
 
+  function urutanPola(polaId: number, sumber = data?.pola ?? []): string[] {
+    return sumber.find((po) => po.id === polaId)?.urutan ?? [];
+  }
+
+  function normOffset(offset: number, polaId: number, sumber = data?.pola ?? []): number {
+    const len = urutanPola(polaId, sumber).length;
+    if (len === 0) return 0;
+    return ((offset % len) + len) % len;
+  }
+
   function terapkan(d: DataKelola) {
     data = d;
     nilaiAturan = Object.fromEntries(d.aturan.map((a) => [a.kunci, a.nilai ?? '']));
@@ -56,11 +66,16 @@
     periodeUbah = Object.fromEntries(
       d.periode.map((p) => [
         p.id,
-        { pola_id: p.pola_id, offset_hari: p.offset_hari, tanggal_acuan: p.tanggal_acuan }
+        {
+          pola_id: p.pola_id,
+          offset_hari: normOffset(p.offset_hari, p.pola_id, d.pola),
+          tanggal_acuan: p.tanggal_acuan
+        }
       ])
     );
     anggotaPilih = Object.fromEntries(d.grup.map((g) => [g.id, '']));
     if (!grupPola && d.pola.length) grupPola = d.pola[0].id;
+    grupOffset = normOffset(grupOffset, grupPola, d.pola);
   }
 
   async function segarkan() {
@@ -116,7 +131,7 @@
     if (!u) return false;
     return (
       Number(u.pola_id) !== p.pola_id ||
-      Number(u.offset_hari) !== p.offset_hari ||
+      Number(u.offset_hari) !== normOffset(p.offset_hari, p.pola_id) ||
       u.tanggal_acuan !== p.tanggal_acuan
     );
   }
@@ -224,16 +239,29 @@
         </div>
 
         {#if p}
+          {@const opsiMulai = urutanPola(periodeUbah[p.id].pola_id)}
           <div class="baris">
             <label>Pola
-              <select bind:value={periodeUbah[p.id].pola_id}>
+              <select
+                bind:value={periodeUbah[p.id].pola_id}
+                onchange={() => {
+                  periodeUbah[p.id].offset_hari = normOffset(
+                    periodeUbah[p.id].offset_hari,
+                    periodeUbah[p.id].pola_id
+                  );
+                }}
+              >
                 {#each data.pola as po (po.id)}
                   <option value={po.id}>{po.nama}</option>
                 {/each}
               </select>
             </label>
-            <label>Geser pola (hari)
-              <input type="number" bind:value={periodeUbah[p.id].offset_hari} />
+            <label>Mulai dari
+              <select bind:value={periodeUbah[p.id].offset_hari}>
+                {#each opsiMulai as s, i (i)}
+                  <option value={i}>{i + 1} · {s.toUpperCase()}</option>
+                {/each}
+              </select>
             </label>
             <label>Tanggal acuan
               <input type="date" bind:value={periodeUbah[p.id].tanggal_acuan} />
@@ -294,14 +322,23 @@
           <input bind:value={grupNama} placeholder="Grup D" required />
         </label>
         <label>Pola
-          <select bind:value={grupPola}>
+          <select
+            bind:value={grupPola}
+            onchange={() => {
+              grupOffset = normOffset(grupOffset, grupPola);
+            }}
+          >
             {#each data.pola as po (po.id)}
               <option value={po.id}>{po.nama}</option>
             {/each}
           </select>
         </label>
-        <label>Geser pola (hari)
-          <input type="number" bind:value={grupOffset} />
+        <label>Mulai dari
+          <select bind:value={grupOffset}>
+            {#each urutanPola(grupPola) as s, i (i)}
+              <option value={i}>{i + 1} · {s.toUpperCase()}</option>
+            {/each}
+          </select>
         </label>
         <label>Tanggal acuan
           <input type="date" bind:value={grupAcuan} />
