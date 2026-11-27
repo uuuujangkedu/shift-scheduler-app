@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
 
   const gagalRelasi = langkah.find((r) => r.error);
   if (gagalRelasi?.error) {
-    return balas(req, 400, { error: `Gagal membersihkan data pengguna: ${gagalRelasi.error.message}` });
+    return balas(req, 400, { error: 'Gagal membersihkan data pengguna. Coba lagi.' });
   }
 
   const { error: eHapus } = await admin.auth.admin.deleteUser(id);

@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
 
   const { data: profil } = await admin
     .from('profiles')
-    .select('id, username, nama, peran')
+    .select('id, username, nama, peran, aktif')
     .eq('id', id)
     .maybeSingle();
 
@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
         email_confirm: true
       });
     }
-    return balas(req, 400, { error: error.message });
+    return balas(req, 400, { error: 'Gagal menyimpan perubahan. Coba lagi.' });
   }
 
   return balas(req, 200, {

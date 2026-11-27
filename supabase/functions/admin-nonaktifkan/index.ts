@@ -19,13 +19,13 @@ Deno.serve(async (req) => {
       .select('id', { count: 'exact', head: true })
       .eq('peran', 'admin')
       .eq('aktif', true);
-    if (hitungError) return balas(req, 400, { error: hitungError.message });
+    if (hitungError) return balas(req, 400, { error: 'Gagal memeriksa jumlah admin. Coba lagi.' });
     if ((count ?? 0) < 2) return balas(req, 400, { error: 'Minimal satu admin aktif harus tersisa' });
   }
 
   // Akun tidak dihapus agar riwayat tetap utuh.
   const { error } = await admin.from('profiles').update({ aktif: false }).eq('id', profil.id);
-  if (error) return balas(req, 400, { error: error.message });
+  if (error) return balas(req, 400, { error: 'Gagal menonaktifkan pengguna. Coba lagi.' });
 
   return balas(req, 200, { id: profil.id, username: profil.username, aktif: false });
 });

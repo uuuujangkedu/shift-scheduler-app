@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
     .from('profiles')
     .update({ wajib_ganti_sandi: true })
     .eq('id', profil.id);
-  if (e2) return balas(req, 400, { error: e2.message });
+  if (e2) return balas(req, 400, { error: 'Gagal menandai wajib ganti sandi. Coba lagi.' });
 
   return balas(req, 200, { id: profil.id, username: profil.username });
 });

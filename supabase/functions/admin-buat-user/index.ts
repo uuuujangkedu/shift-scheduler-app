@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
   });
   if (e2) {
     await admin.auth.admin.deleteUser(baru.user.id);
-    return balas(req, 400, { error: e2.message });
+    return balas(req, 400, { error: 'Gagal menyimpan profil. Coba lagi.' });
   }
 
   return balas(req, 201, { id: baru.user.id, username });
