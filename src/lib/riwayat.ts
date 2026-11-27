@@ -61,6 +61,7 @@ const LABEL_KOLOM: Record<string, string> = {
   bukti_path: 'Berkas bukti',
   nama: 'Nama',
   username: 'Username',
+  sandi: 'Sandi',
   peran: 'Peran',
   sub_peran: 'Sub peran',
   ikut_rotasi: 'Ikut rotasi',

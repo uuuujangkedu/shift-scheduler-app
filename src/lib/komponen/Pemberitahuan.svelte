@@ -73,6 +73,7 @@
     if (n.jenis === 'jadwal') return '/jadwal';
     if (n.jenis === 'absen') return '/absen';
     if (n.jenis === 'tukar') return '/tukar';
+    if (n.jenis === 'profil') return '/riwayat?tabel=profiles';
     return null;
   }
 
@@ -80,6 +81,7 @@
     if (jenis === 'jadwal') return 'var(--accent)';
     if (jenis === 'absen') return 'var(--absen-ink)';
     if (jenis === 'tukar') return '#059669';
+    if (jenis === 'profil') return '#7c3aed';
     return 'var(--muted)';
   }
 
@@ -87,6 +89,7 @@
     if (jenis === 'jadwal') return 'Jadwal';
     if (jenis === 'absen') return 'Absen';
     if (jenis === 'tukar') return 'Tukar';
+    if (jenis === 'profil') return 'Profil';
     return jenis;
   }
 
@@ -94,6 +97,7 @@
     if (tujuan.startsWith('/jadwal')) return 'Lihat Jadwal';
     if (tujuan.startsWith('/absen')) return 'Lihat Absen';
     if (tujuan.startsWith('/tukar')) return 'Lihat Tukar Shift';
+    if (tujuan.startsWith('/riwayat')) return 'Lihat Riwayat';
     return 'Buka Halaman';
   }
 

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { page } from '$app/state';
   import { supabase } from '$lib/supabase';
   import {
     labelAksi,
@@ -50,6 +51,10 @@
 
       if (peran === 'admin' || peran === 'supervisor') {
         daftar = await muatRiwayat(100);
+        const paramTabel = page.url.searchParams.get('tabel');
+        if (paramTabel && daftar.some((d) => d.tabel === paramTabel)) {
+          saringTabel = paramTabel;
+        }
       }
     } catch {
       galat = 'Gagal memuat riwayat perubahan.';

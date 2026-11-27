@@ -106,6 +106,12 @@
     window.addEventListener('keydown', segarkanAktivitas);
     document.addEventListener('visibilitychange', segarkanAktivitas);
 
+    const perbaruiNama = (e: Event) => {
+      const detail = (e as CustomEvent<{ nama?: string }>).detail;
+      if (detail?.nama) nama = detail.nama;
+    };
+    window.addEventListener('profil-diubah', perbaruiNama);
+
     const { data: langganan } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') {
         siap = false;
@@ -120,6 +126,7 @@
       window.removeEventListener('pointerdown', segarkanAktivitas);
       window.removeEventListener('keydown', segarkanAktivitas);
       document.removeEventListener('visibilitychange', segarkanAktivitas);
+      window.removeEventListener('profil-diubah', perbaruiNama);
       langganan.subscription.unsubscribe();
     };
   });
@@ -160,6 +167,7 @@
       {#if peran === 'admin'}
         <a href="/kelola/pengguna" class:aktif={page.url.pathname.startsWith('/kelola')} aria-current={page.url.pathname.startsWith('/kelola') ? 'page' : undefined}>Kelola</a>
       {/if}
+      <a href="/profil" class:aktif={page.url.pathname.startsWith('/profil')} aria-current={page.url.pathname.startsWith('/profil') ? 'page' : undefined}>Profil</a>
     </nav>
 
     <main class="isi">
