@@ -43,8 +43,8 @@
     try {
       await aksi();
       tutup();
-    } catch {
-      galat = 'Gagal menyimpan. Coba lagi.';
+    } catch (err) {
+      galat = err instanceof Error ? err.message : 'Gagal menyimpan. Coba lagi.';
       sibuk = false;
     }
   }

@@ -367,6 +367,7 @@
           <option value={sp}>{kapital(sp)}</option>
         {/each}
       </select>
+      <span class="ket-input">Sub peran hanya label tambahan; tidak mengubah hak akses peran utama.</span>
     </label>
 
     <label class="centang">
@@ -477,6 +478,7 @@
             <option value="">Tidak ada</option>
             {#each daftarSP as sp (sp)}<option value={sp}>{kapital(sp)}</option>{/each}
           </select>
+          <span class="ket-input">Sub peran hanya label tambahan; tidak mengubah hak akses peran utama.</span>
         </label>
         <label class="centang">
           <input type="checkbox" bind:checked={edit.ikut_rotasi} /> Ikut rotasi
@@ -655,6 +657,12 @@
     gap: 4px;
     color: var(--muted);
     font-size: 13px;
+  }
+
+  .ket-input {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
   }
 
   input,

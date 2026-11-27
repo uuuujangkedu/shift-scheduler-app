@@ -113,3 +113,39 @@ export function shiftBerikutnya(
 
   return sedang?.hasil ?? berikut?.hasil;
 }
+
+const KERJA: ReadonlySet<Status> = new Set(['pagi', 'malam']);
+
+/**
+ * Hitung berapa shift kerja berturut-turut yang akan terjadi jika `statusBaru`
+ * diterapkan pada `tanggal` untuk `profileId`. Status selain pagi/malam
+ * dianggap istirahat (memutus rangkaian).
+ */
+export function hitungBerturut(
+  jadwal: Pick<JadwalBulan, 'sel'>,
+  tanggal: string,
+  profileId: string,
+  statusBaru: Status
+): number {
+  if (!KERJA.has(statusBaru)) return 0;
+
+  let sebelum = 0;
+  let t = tanggal;
+  for (let i = 0; i < 30; i++) {
+    t = tambahHari(t, -1);
+    const s = jadwal.sel.get(`${t}|${profileId}`)?.status;
+    if (!s || !KERJA.has(s)) break;
+    sebelum++;
+  }
+
+  let sesudah = 0;
+  t = tanggal;
+  for (let i = 0; i < 30; i++) {
+    t = tambahHari(t, 1);
+    const s = jadwal.sel.get(`${t}|${profileId}`)?.status;
+    if (!s || !KERJA.has(s)) break;
+    sesudah++;
+  }
+
+  return sebelum + 1 + sesudah;
+}

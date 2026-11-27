@@ -7,7 +7,7 @@ export type Sel = { status: Status; sumber: string };
 
 export type Kolom = { id: string; nama: string; grup: string | null };
 
-export type JadwalBulan = { kolom: Kolom[]; sel: Map<string, Sel>; min: number };
+export type JadwalBulan = { kolom: Kolom[]; sel: Map<string, Sel>; min: number; maks: number | null };
 
 export type Tampilan = 'tabel' | 'kalender' | 'harian';
 
@@ -67,10 +67,10 @@ export async function muatBulan(tahun: number, bulan: number): Promise<JadwalBul
     supabase.rpc('jadwal_rentang', { p_dari: awal, p_sampai: akhir }),
     supabase.from('profiles').select('id, nama').eq('aktif', true),
     supabase.from('anggota_grup').select('profile_id, grup_rotasi ( nama )'),
-    supabase.from('aturan').select('nilai').eq('kunci', 'min_per_shift').maybeSingle()
+    supabase.from('aturan').select('kunci, nilai').in('kunci', ['min_per_shift', 'maks_shift_berturut'])
   ]);
 
-  const galat = jadwal.error ?? profil.error ?? anggota.error;
+  const galat = jadwal.error ?? profil.error ?? anggota.error ?? aturan.error;
   if (galat) throw new Error(galat.message);
 
   const sel = new Map<string, Sel>();
@@ -93,9 +93,16 @@ export async function muatBulan(tahun: number, bulan: number): Promise<JadwalBul
     .map((o) => ({ id: o.id, nama: o.nama, grup: grupPer.get(o.id) ?? null }))
     .sort(urutKolom);
 
-  const min = Number((aturan.data as { nilai: string } | null)?.nilai ?? 2) || 2;
+  type BarisAturan = { kunci: string; nilai: string | null };
+  const aturanMap = new Map<string, string | null>(
+    ((aturan.data ?? []) as BarisAturan[]).map((a) => [a.kunci, a.nilai])
+  );
+  const min = Number(aturanMap.get('min_per_shift') ?? 2) || 2;
+  const maks = aturanMap.has('maks_shift_berturut') && aturanMap.get('maks_shift_berturut')
+    ? Number(aturanMap.get('maks_shift_berturut'))
+    : null;
 
-  return { kolom, sel, min };
+  return { kolom, sel, min, maks };
 }
 
 export function selDari(jadwal: JadwalBulan, tanggal: string, profileId: string): Sel | undefined {

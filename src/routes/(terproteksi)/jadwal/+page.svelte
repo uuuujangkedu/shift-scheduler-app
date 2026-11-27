@@ -18,7 +18,7 @@
     type Status,
     type Tampilan
   } from '$lib/jadwal';
-  import { saringKolom, shiftBerikutnya, type ShiftTerdekat } from '$lib/jadwal-hari';
+  import { hitungBerturut, saringKolom, shiftBerikutnya, type ShiftTerdekat } from '$lib/jadwal-hari';
   import { eksporJadwalExcel } from '$lib/ekspor/excel';
   import { eksporJadwalPdf } from '$lib/ekspor/pdf';
   import { muatRekap } from '$lib/rekap';
@@ -164,7 +164,15 @@
   }
 
   async function simpanUbah(s: Status, catatan: string): Promise<void> {
-    if (!ubah) return;
+    if (!ubah || !jadwal) return;
+    if (jadwal.maks !== null) {
+      const berturut = hitungBerturut(jadwal, ubah.tanggal, ubah.kolom.id, s);
+      if (berturut > jadwal.maks) {
+        throw new Error(
+          `Maks. ${jadwal.maks} shift kerja berturut-turut. Jadwal ini akan menjadi ${berturut} hari berturut.`
+        );
+      }
+    }
     await simpanOverride(
       { tanggal: ubah.tanggal, profileId: ubah.kolom.id, status: s, catatan },
       saya

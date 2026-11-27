@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cakupanHari, kelompokHari, saringKolom, shiftBerikutnya } from './jadwal-hari.ts';
+import { cakupanHari, hitungBerturut, kelompokHari, saringKolom, shiftBerikutnya } from './jadwal-hari.ts';
 import type { Kolom, Sel, Status } from './jadwal';
 
 const kolom = (id: string): Kolom => ({ id, nama: id, grup: 'Grup A' });
@@ -14,7 +14,8 @@ const jadwal = {
     ['2026-11-12|d', { status: 'off', sumber: 'rotasi' }],
     ['2026-11-12|e', { status: 'sakit', sumber: 'absen' }]
   ]),
-  min: 2
+  min: 2,
+  maks: null
 };
 
 test('kelompokHari memisah status dan mengabaikan yang tanpa jadwal', () => {
@@ -114,4 +115,21 @@ test('shiftBerikutnya: pagi hari ini atau besok', () => {
   const jalan = shiftBerikutnya(peta, { tanggal: '2026-11-14', jam: 9, menit: 0 }, '2026-11-30');
   assert.equal(jalan?.sedang, true);
   assert.equal(jalan?.selesai, '20:00');
+});
+
+test('hitungBerturut menghitung rangkaian kerja sebelum dan sesudah tanggal', () => {
+  const j = {
+    kolom: [kolom('a')],
+    sel: new Map<string, Sel>([
+      ['2026-11-10|a', { status: 'pagi', sumber: 'rotasi' }],
+      ['2026-11-11|a', { status: 'malam', sumber: 'rotasi' }],
+      ['2026-11-12|a', { status: 'off', sumber: 'rotasi' }],
+      ['2026-11-13|a', { status: 'pagi', sumber: 'rotasi' }]
+    ]),
+    min: 2,
+    maks: 3
+  };
+  assert.equal(hitungBerturut(j, '2026-11-12', 'a', 'pagi'), 4);
+  assert.equal(hitungBerturut(j, '2026-11-12', 'a', 'off'), 0);
+  assert.equal(hitungBerturut(j, '2026-11-12', 'a', 'cuti'), 0);
 });
