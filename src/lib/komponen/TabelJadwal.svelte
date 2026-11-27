@@ -40,11 +40,12 @@
     </thead>
     <tbody>
       {#each tanggal as t (t)}
-        <tr class:ini={t === hariIni}>
+        <tr class:ini={t === hariIni} data-tgl={t}>
           <th class="kolom-tanggal" scope="row">{labelTanggal(t)}</th>
           {#each jadwal.kolom as k (k.id)}
             {@const sel = selDari(jadwal, t, k.id)}
-            <td class:sendiri={k.id === saya}>
+            {@const diubah = !!sel && sel.sumber !== 'rotasi'}
+            <td class:sendiri={k.id === saya} class:override={diubah} title={diubah ? 'Jadwal diubah manual' : undefined}>
               {#if bolehUbah}
                 <button
                   class="pilih"
@@ -52,9 +53,11 @@
                   aria-label={`Ubah jadwal ${k.nama}, ${tampilTanggal(t)}`}
                 >
                   {@render isi(sel?.status)}
+                  {#if diubah}<span class="titik-ubah" aria-hidden="true"></span>{/if}
                 </button>
               {:else}
                 {@render isi(sel?.status)}
+                {#if diubah}<span class="titik-ubah" aria-hidden="true"></span>{/if}
               {/if}
             </td>
           {/each}
@@ -168,5 +171,26 @@
 
   .pilih:hover {
     background: var(--bg);
+  }
+
+  /* Sel yang jadwalnya diubah manual (sumber != rotasi) */
+  td.override {
+    background: color-mix(in srgb, var(--surface) 88%, #d97706 12%);
+    position: relative;
+  }
+
+  tbody tr.ini > td.override {
+    background: color-mix(in srgb, var(--ini-bg) 80%, #d97706 20%);
+  }
+
+  .titik-ubah {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #d97706;
+    vertical-align: super;
+    margin-left: 2px;
+    flex-shrink: 0;
   }
 </style>

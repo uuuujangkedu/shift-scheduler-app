@@ -136,9 +136,11 @@
 
   async function fokusHariIni() {
     await tick();
-    document
-      .querySelector<HTMLElement>('.papan .ini')
-      ?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+    // Scroll ke tanggalAktif jika ditentukan dari luar (mis. notif); jika tidak, ke hari ini.
+    const target = tanggalAktif !== ini
+      ? document.querySelector<HTMLElement>(`.papan tr[data-tgl="${tanggalAktif}"]`)
+      : document.querySelector<HTMLElement>('.papan .ini');
+    target?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
   }
 
   function bukaHari(t: string) {
@@ -210,6 +212,19 @@
       .maybeSingle();
     peran = profil?.peran ?? '';
     tampilan = tampilanAwal(peran);
+
+    // Baca query param dari notifikasi: ?t=YYYY-MM&d=YYYY-MM-DD
+    const params = new URLSearchParams(window.location.search);
+    const paramT = params.get('t'); // mis. '2026-12'
+    const paramD = params.get('d'); // mis. '2026-12-01'
+    if (paramT && /^\d{4}-\d{2}$/.test(paramT)) {
+      tahun = Number(paramT.slice(0, 4));
+      bulan = Number(paramT.slice(5, 7));
+    }
+    if (paramD && /^\d{4}-\d{2}-\d{2}$/.test(paramD)) {
+      tanggalAktif = paramD;
+    }
+
     rapikanTanggal();
     await muat();
     await fokusHariIni();

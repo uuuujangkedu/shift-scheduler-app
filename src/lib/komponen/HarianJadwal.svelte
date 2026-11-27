@@ -50,15 +50,18 @@
       <ul>
         {#each b.orang as o (o.id)}
           {@const s = jadwal.sel.get(`${tanggal}|${o.id}`)}
-          <li class:aku={o.id === saya}>
+          {@const diubah = !!s && s.sumber !== 'rotasi'}
+          <li class:aku={o.id === saya} class:override={diubah}>
             {#if bolehUbah}
               <button class="pilih" onclick={() => onubah?.(tanggal, o)}>
                 <span class="nama">{o.nama}</span>
                 {#if b.absen && s}<Chip status={s.status} />{/if}
+                {#if diubah}<span class="titik-ubah" aria-hidden="true" title="Jadwal diubah manual"></span>{/if}
               </button>
             {:else}
               <span class="nama">{o.nama}</span>
               {#if b.absen && s}<Chip status={s.status} />{/if}
+              {#if diubah}<span class="titik-ubah" aria-hidden="true" title="Jadwal diubah manual"></span>{/if}
             {/if}
           </li>
         {/each}
@@ -139,6 +142,21 @@
   li.aku {
     border-left-color: var(--accent);
     font-weight: 600;
+  }
+
+  li.override {
+    background: color-mix(in srgb, transparent 85%, #d97706 15%);
+    border-radius: 3px;
+  }
+
+  .titik-ubah {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d97706;
+    flex-shrink: 0;
+    margin-left: auto;
   }
 
   .kosong {
