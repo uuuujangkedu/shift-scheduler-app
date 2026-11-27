@@ -32,7 +32,7 @@ function kunciTampilan(peran?: string): string {
   return peran ? `${KUNCI_TAMPILAN}-${peran}` : KUNCI_TAMPILAN;
 }
 
-/** Pilihan terakhir di perangkat; admin/supervisor bawaan Tabel, karyawan di HP bawaan Harian. */
+/** Pilihan terakhir di perangkat; bawaan selalu Tabel untuk semua peran. */
 export function tampilanAwal(peran?: string): Tampilan {
   try {
     const simpan = localStorage.getItem(kunciTampilan(peran));
@@ -40,8 +40,7 @@ export function tampilanAwal(peran?: string): Tampilan {
   } catch {
     // localStorage bisa diblokir; jatuh ke bawaan.
   }
-  if (peran === 'admin' || peran === 'supervisor') return 'tabel';
-  return window.matchMedia('(max-width: 639px)').matches ? 'harian' : 'tabel';
+  return 'tabel';
 }
 
 export function simpanTampilan(tampilan: Tampilan, peran?: string): void {

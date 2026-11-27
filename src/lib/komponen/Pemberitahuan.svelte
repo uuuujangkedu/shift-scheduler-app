@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { goto } from '$app/navigation';
   import { onDestroy, onMount } from 'svelte';
   import type { RealtimeChannel } from '@supabase/supabase-js';
   import {
@@ -66,6 +67,27 @@
       galat = 'Gagal menandai. Coba lagi.';
     }
   }
+
+  function tujuanNotif(n: Notifikasi): string | null {
+    if (n.tautan && n.tautan.startsWith('/')) return n.tautan;
+    if (n.jenis === 'jadwal') return '/jadwal';
+    if (n.jenis === 'absen') return '/absen';
+    if (n.jenis === 'tukar') return '/tukar';
+    return null;
+  }
+
+  function labelTujuan(tujuan: string): string {
+    if (tujuan.startsWith('/jadwal')) return 'Lihat Jadwal';
+    if (tujuan.startsWith('/absen')) return 'Lihat Absen';
+    if (tujuan.startsWith('/tukar')) return 'Lihat Tukar Shift';
+    return 'Buka Halaman';
+  }
+
+  async function bukaTujuan(n: Notifikasi, tujuan: string) {
+    void dibaca(n);
+    el?.close();
+    await goto(tujuan);
+  }
 </script>
 
 <button class="tautan" onclick={() => el?.showModal()}>
@@ -97,14 +119,27 @@
   {:else}
     <ul>
       {#each daftar as n (n.id)}
-        <li class:baru={!n.dibaca_pada}>
-          <button class="baris" onclick={() => dibaca(n)}>
+        {@const tujuan = tujuanNotif(n)}
+        <li class:baru={!n.dibaca_pada} class="item">
+          <div class="info">
             <span class="judul">{n.judul}</span>
             {#if n.isi}<span class="isi">{n.isi}</span>{/if}
             <span class="waktu">
               {tampilWaktu(n.dibuat_pada)}{#if !n.dibaca_pada} · Belum dibaca{/if}
             </span>
-          </button>
+          </div>
+          <div class="aksi-item">
+            {#if !n.dibaca_pada}
+              <button type="button" class="tombol-kecil sekunder" onclick={() => dibaca(n)}>
+                Tandai dibaca
+              </button>
+            {/if}
+            {#if tujuan}
+              <button type="button" class="tombol-kecil" onclick={() => bukaTujuan(n, tujuan)}>
+                {labelTujuan(tujuan)} →
+              </button>
+            {/if}
+          </div>
         </li>
       {/each}
     </ul>
@@ -168,24 +203,47 @@
     padding: 0;
   }
 
-  li + li .baris {
+  .item + .item {
     border-top: 1px solid var(--line);
   }
 
-  .baris {
+  .item {
+    display: grid;
+    gap: 8px;
+    padding: 10px 16px;
+    color: var(--ink);
+  }
+
+  .info {
     display: grid;
     gap: 2px;
-    width: 100%;
-    padding: 10px 16px;
-    background: none;
-    border: 0;
-    border-radius: 0;
-    text-align: left;
-    color: var(--ink);
+  }
+
+  .aksi-item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tombol-kecil {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
     cursor: pointer;
   }
 
-  li.baru .baris {
+  .tombol-kecil.sekunder {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line);
+    font-weight: 400;
+  }
+
+  li.baru.item {
     border-left: 3px solid var(--accent);
   }
 
