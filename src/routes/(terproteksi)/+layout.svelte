@@ -18,6 +18,7 @@
   let sapaan = $state('Selamat datang');
   let jumlahTukarPending = $state(0);
   let menuTerbuka = $state(false);
+  let akunTerbuka = $state(false);
 
   async function muatTukarPending() {
     if (peran !== 'admin' && peran !== 'supervisor') {
@@ -179,7 +180,17 @@
   <div class="shell">
     <header class="bilah">
       <span class="judul">Jadwal Shift</span>
-      <span class="aku">
+      <button
+        class="akun-toggle"
+        type="button"
+        aria-expanded={akunTerbuka}
+        aria-controls="akun-menu"
+        aria-label="Buka menu akun"
+        onclick={() => (akunTerbuka = !akunTerbuka)}
+      >
+        <span></span><span></span><span></span>
+      </button>
+      <span id="akun-menu" class:terbuka={akunTerbuka} class="aku">
         <TombolTema />
         <Pemberitahuan {saya} />
         <span class="identitas">
@@ -263,6 +274,10 @@
   .judul {
     font-weight: 600;
     white-space: nowrap;
+  }
+
+  .akun-toggle {
+    display: none;
   }
 
   .aku {
@@ -367,6 +382,32 @@
   @media (max-width: 640px) {
     .bilah {
       padding: 8px 12px;
+    }
+
+    .akun-toggle {
+      display: grid;
+      gap: 4px;
+      width: 44px;
+      min-height: 44px;
+      padding: 10px;
+      border: 1px solid var(--control);
+      border-radius: 3px;
+      background: var(--surface);
+    }
+
+    .akun-toggle span {
+      height: 2px;
+      background: var(--ink);
+    }
+
+    .aku {
+      display: none;
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .aku.terbuka {
+      display: flex;
     }
 
     .menu-toggle {
