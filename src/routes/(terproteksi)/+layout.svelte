@@ -179,7 +179,7 @@
 {:else}
   <div class="shell">
     <header class="bilah">
-      <a class="judul" href="/jadwal">Jadwal Shift</a>
+      <span class="judul">Jadwal Shift</span>
       <button
         class="akun-toggle"
         type="button"
@@ -209,10 +209,9 @@
       type="button"
       aria-expanded={menuTerbuka}
       aria-controls="navigasi-utama"
-      aria-label="Buka navigasi"
       onclick={() => (menuTerbuka = !menuTerbuka)}
     >
-      <span></span><span></span><span></span>
+      Menu
     </button>
 
     <nav id="navigasi-utama" class:terbuka={menuTerbuka} class="nav" aria-label="Navigasi utama">
@@ -273,9 +272,7 @@
   }
 
   .judul {
-    color: var(--ink);
     font-weight: 600;
-    text-decoration: none;
     white-space: nowrap;
   }
 
@@ -383,10 +380,6 @@
   }
 
   @media (max-width: 640px) {
-    .isi.jadwal {
-      overflow: auto;
-    }
-
     .bilah {
       padding: 8px 12px;
     }
@@ -418,29 +411,24 @@
     }
 
     .menu-toggle {
-      display: grid;
-      gap: 4px;
-      width: 44px;
-      min-height: 44px;
-      padding: 10px;
+      display: block;
+      width: calc(100% - 24px);
+      margin: 0 12px 8px;
       border: 1px solid var(--control);
       border-radius: 3px;
       background: var(--surface);
-    }
-
-    .menu-toggle span {
-      height: 2px;
-      background: var(--ink);
+      color: var(--ink);
+      text-align: left;
+      padding: 0 12px;
     }
 
     .nav {
       display: none;
-      padding: 0;
+      padding: 0 8px;
     }
 
     .nav.terbuka {
       display: flex;
-      width: 100%;
       flex-direction: column;
       align-items: stretch;
     }
