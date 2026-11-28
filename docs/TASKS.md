@@ -101,9 +101,13 @@ npx supabase link --project-ref <PROJECT_REF>
 - [x] **2.8 PWA (opsional).** Manifest + service worker.
   - 27 Nov 2026: ditambahkan `static/manifest.webmanifest`, ikon (`static/icons/icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`), `src/service-worker.ts` (cache aset build/static + fallback navigasi SPA saat offline, tanpa menyentuh API lintas origin), serta tag PWA di `src/app.html`.
 - [x] **Tambahan (27 Nov 2026):**
-  - Mode terang dan gelap (`src/lib/tema.ts`, `TombolTema.svelte`, `app.css`, `app.html`).
-  - Sub peran pengguna (`0015_sub_peran.sql`, Edge Functions `admin-buat-user` & `admin-ubah-user`, Kelola → Pengguna).
-  - Auto scroll ke hari ini saat buka halaman Jadwal (`onMount` → `fokusHariIni()` via `.papan .ini`).
+   - Mode terang dan gelap (`src/lib/tema.ts`, `TombolTema.svelte`, `app.css`, `app.html`).
+   - Sub peran pengguna (`0015_sub_peran.sql`, Edge Functions `admin-buat-user` & `admin-ubah-user`, Kelola → Pengguna).
+   - Auto scroll ke hari ini saat buka halaman Jadwal (`onMount` → `fokusHariIni()` via `.papan .ini`).
+- [x] **Tambahan (28 Nov 2026): Redesain UI/UX Jadwal.**
+  - Slate Dark untuk tema gelap, bilah atas sticky dengan Menu dan profil, ringkasan shift hari ini, kontrol bulan terpadu, filter satu baris, lencana Hari Ini, dan legenda bertitik.
+  - Jadwal bulan berjalan dimuat terpisah agar banner dan ringkasan tetap benar ketika melihat bulan lain. Cangkang gulir tetap dihapus, sehingga halaman menggulir penuh dan tabel hanya menggulir mendatar di HP.
+  - Terverifikasi: `npm run check`, `npm test`, dan `npm run build` lulus; pratinjau desktop dan mobile tidak memiliki gulir horizontal halaman.
 
 ## Aturan umum tiap langkah
 

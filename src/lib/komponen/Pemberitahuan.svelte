@@ -185,7 +185,7 @@
     width: min(26rem, calc(100vw - 32px));
     max-height: min(32rem, calc(100dvh - 32px));
     border: 1px solid var(--control);
-    border-radius: 4px;
+    border-radius: var(--r);
     padding: 0;
     background: var(--surface);
     color: var(--ink);
@@ -260,8 +260,8 @@
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    padding: 1px 5px;
-    border-radius: 3px;
+    padding: 1px 7px;
+    border-radius: var(--r-pil);
     border: 1px solid var(--jenis-warna);
     color: var(--jenis-warna);
     white-space: nowrap;
@@ -277,9 +277,9 @@
   .tombol-kecil {
     font-size: 12px;
     padding: 4px 10px;
-    border-radius: 3px;
-    border: 1px solid var(--accent);
-    background: var(--accent);
+    border-radius: var(--r-kecil);
+    border: 1px solid var(--accent-solid);
+    background: var(--accent-solid);
     color: #fff;
     font-weight: 600;
     cursor: pointer;

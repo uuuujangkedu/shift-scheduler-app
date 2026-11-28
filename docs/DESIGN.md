@@ -6,10 +6,23 @@ Tampilan seperti **papan jadwal cetak di ruang kontrol**: kertas hangat, tinta g
 
 Uji untuk setiap elemen: *apakah ini membantu orang membaca atau mengubah jadwal?* Kalau tidak, buang.
 
+## Pembaruan Jadwal, 28 November 2026
+
+Halaman Jadwal mengikuti rancangan Slate Dark ketika tema gelap aktif. Bagian ini menggantikan aturan yang bertentangan di dokumen ini, khususnya batas sudut 4 px, larangan ikon, dan larangan efek kaca.
+
+- **Warna:** latar `#0F172A`, permukaan `#1E293B`, garis `#334155`, aksen `#38BDF8` dan tombol utama `#0369A1`, teks `#F8FAFC`, teks pendukung `#94A3B8`.
+- **Sudut:** kartu, input, dan panel 10 px; kontrol kecil 8 px; pil hanya untuk status, pilihan tampilan, dan navigasi bulan.
+- **Bilah atas:** menempel saat halaman menggulir. Latar sedikit tembus dengan blur hanya pada bilah atas agar navigasi tetap terbaca di atas jadwal. Merek menuju `/jadwal`, dan saat sudah di sana mengembalikan bulan berjalan. Ikon profil menuju Profil; tombol **Menu** membuka seluruh navigasi dan akun.
+- **Halaman:** gulir vertikal milik halaman, bukan cangkang berukuran tetap. Tabel sendiri boleh menggulir mendatar di layar sempit; kolom tanggal tetap terlihat.
+- **Ringkasan:** kartu ringkasan tetap tampil saat pengguna melihat bulan lain. Status shift memakai teks, chip, dan progres waktu agar warna bukan satu-satunya penanda.
+- **Ikon:** hanya dipakai pada tindakan atau informasi yang lebih cepat dipindai, yaitu profil, jam, tukar shift, dan pengajuan absen.
+
+Alasan keputusan visual: Slate Dark membedakan jadwal kerja dari tema terang yang tetap tersedia; satu aksen biru menuntun tindakan dan status aktif; kartu ringkasan mengutamakan keputusan kerja hari ini, bukan metrik dekoratif; ikon menjelaskan tindakan tanpa menggantikan teks; tanpa animasi dekoratif.
+
 ## Yang sengaja dihindari
 
-- Gradien, efek kaca, bayangan lembut berlapis, sudut sangat membulat
-- Emoji, ilustrasi, ikon di setiap tombol (ikon hanya bila tanpa ikon justru membingungkan)
+- Gradien, bayangan lembut berlapis, sudut sangat membulat
+- Emoji, ilustrasi, ikon di setiap tombol (ikon hanya pada tindakan atau informasi yang perlu dipindai cepat)
 - Halaman sambutan, sapaan "Selamat datang kembali", kartu statistik besar tanpa data
 - Kartu di dalam kartu; pakai garis 1 px dan jarak
 - Animasi dekoratif, *skeleton shimmer*; cukup tulisan "Memuat…"
@@ -73,16 +86,16 @@ import '../app.css';
 ## Tata letak
 
 - Jarak: skala 4 / 8 / 12 / 16 / 24 / 32 px.
-- Sudut maksimal **4 px**. Pemisah: garis 1 px, tanpa bayangan.
-- **Bilah atas:** "Jadwal Shift" di kiri; nama pengguna dan "Keluar" di kanan.
-- **Navigasi (teks saja):** desktop berupa tab di bawah bilah atas; HP berupa bilah bawah (Jadwal, Tukar, Absen, Rekap, Lainnya). "Riwayat" dan "Kelola" hanya muncul untuk peran yang berhak.
+- Sudut mengikuti token `--r` (10 px), `--r-kecil` (8 px), dan `--r-pil` untuk status atau kontrol pilihan. Pemisah tetap garis 1 px, tanpa bayangan dekoratif.
+- **Bilah atas:** "Jadwal Shift" di kiri; profil dan Menu di kanan. Bilah menempel dan menjadi satu-satunya elemen yang memakai blur.
+- **Navigasi:** berada dalam panel Menu untuk desktop dan HP. "Riwayat" dan "Kelola" hanya muncul untuk peran yang berhak.
 - Area sentuh minimal 44 px tingginya di HP.
 - Fokus keyboard: garis 2 px `--accent`, tidak pernah dihilangkan.
 - `<html lang="id">`, `<meta name="theme-color">`, `@media print` untuk tampilan Tabel.
 
 ## Komponen
 
-**Chip** menerima `status`, menampilkan teks dan warna dari token (`--pagi-bg`, dst.), `border-radius: 3px`, `padding: 2px 6px`, huruf kapital 12 px tebal 600. Di layar < 480 px dipakai singkatan P / M / O / C / I / S.
+**Chip** menerima `status`, menampilkan teks dan warna dari token (`--pagi-bg`, dst.), memakai sudut pil, `padding: 2px 6px`, huruf kapital 12 px tebal 600. Di layar < 480 px dipakai singkatan P / M / O / C / I / S. Untuk ringkasan pribadi, chip dapat menampilkan kode dan label, misalnya `P PAGI`.
 
 ## Layar
 
@@ -125,7 +138,7 @@ Tiga tampilan; pilihan terakhir diingat di perangkat:
 
 **Kelola** (admin): pengguna, grup dan anggota, pola, aturan, wewenang supervisor.
 
-**Pemberitahuan:** tulisan "Pemberitahuan (3)" di bilah atas; membuka daftar. Tanpa ikon lonceng. Baris belum dibaca diberi batang kiri aksen dan teks "Belum dibaca"; ketuk baris menandai dibaca, ada juga "Tandai semua dibaca".
+**Pemberitahuan:** berada di panel Menu; membuka daftar. Baris belum dibaca diberi batang kiri aksen dan teks "Belum dibaca"; ketuk baris menandai dibaca, ada juga "Tandai semua dibaca".
 
 **Keadaan kosong dan galat:** satu kalimat biasa, misalnya "Belum ada pengajuan." atau "Gagal memuat jadwal. Coba lagi." dengan tombol "Coba lagi".
 

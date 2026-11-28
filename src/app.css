@@ -7,6 +7,9 @@
   --line: #D8D4CA;
   --control: #868B92;
   --accent: #0A5A8C;
+  --accent-solid: #0A5A8C;
+  --accent-soft: rgb(10 90 140 / 0.08);
+  --accent-line: rgb(10 90 140 / 0.28);
   --danger: #A32121;
 
   --pagi-bg: #F7DE94;
@@ -18,57 +21,78 @@
   --absen-bg: #F0D9D5;
   --absen-ink: #5C1A12;
 
+  /* Titik legenda di bawah jadwal. */
+  --pagi-dot: #C98A00;
+  --malam-dot: #1F2D4D;
+
+  /* Sudut membulat. */
+  --r: 10px;
+  --r-kecil: 8px;
+  --r-pil: 999px;
+
   /* Baris "hari ini" pada tabel. */
   --ini-bg: #DCE9F2;
 }
 
 :root[data-tema='gelap'] {
   color-scheme: dark;
-  --bg: #121518;
-  --surface: #1A1E22;
-  --ink: #E9E7E2;
-  --muted: #9AA3AD;
-  --line: #2B3137;
-  --control: #6B747E;
-  --accent: #6DB3E0;
-  --danger: #F08A84;
+  --bg: #0F172A;
+  --surface: #1E293B;
+  --ink: #F8FAFC;
+  --muted: #94A3B8;
+  --line: #334155;
+  --control: #64748B;
+  --accent: #38BDF8;
+  --accent-solid: #0369A1;
+  --accent-soft: rgb(56 189 248 / 0.12);
+  --accent-line: rgb(56 189 248 / 0.32);
+  --danger: #F87171;
 
-  --pagi-bg: #5C4710;
-  --pagi-ink: #F7DE94;
-  --malam-bg: #2E4170;
-  --malam-ink: #E8EEFF;
-  --off-bg: #242A30;
-  --off-ink: #9AA3AD;
-  --absen-bg: #5A2A24;
-  --absen-ink: #F5D5D0;
+  --pagi-bg: #422006;
+  --pagi-ink: #FBBF24;
+  --malam-bg: #1E1B4B;
+  --malam-ink: #A5B4FC;
+  --off-bg: #064E3B;
+  --off-ink: #34D399;
+  --absen-bg: #4C1D24;
+  --absen-ink: #FCA5A5;
+
+  --pagi-dot: #FBBF24;
+  --malam-dot: #818CF8;
 
   /* Baris "hari ini" pada tabel. */
-  --ini-bg: #1B2A34;
+  --ini-bg: #14324A;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='terang']) {
     color-scheme: dark;
-    --bg: #121518;
-    --surface: #1A1E22;
-    --ink: #E9E7E2;
-    --muted: #9AA3AD;
-    --line: #2B3137;
-    --control: #6B747E;
-    --accent: #6DB3E0;
-    --danger: #F08A84;
+    --bg: #0F172A;
+    --surface: #1E293B;
+    --ink: #F8FAFC;
+    --muted: #94A3B8;
+    --line: #334155;
+    --control: #64748B;
+    --accent: #38BDF8;
+    --accent-solid: #0369A1;
+    --accent-soft: rgb(56 189 248 / 0.12);
+    --accent-line: rgb(56 189 248 / 0.32);
+    --danger: #F87171;
 
-    --pagi-bg: #5C4710;
-    --pagi-ink: #F7DE94;
-    --malam-bg: #2E4170;
-    --malam-ink: #E8EEFF;
-    --off-bg: #242A30;
-    --off-ink: #9AA3AD;
-    --absen-bg: #5A2A24;
-    --absen-ink: #F5D5D0;
+    --pagi-bg: #422006;
+    --pagi-ink: #FBBF24;
+    --malam-bg: #1E1B4B;
+    --malam-ink: #A5B4FC;
+    --off-bg: #064E3B;
+    --off-ink: #34D399;
+    --absen-bg: #4C1D24;
+    --absen-ink: #FCA5A5;
+
+    --pagi-dot: #FBBF24;
+    --malam-dot: #818CF8;
 
     /* Baris "hari ini" pada tabel. */
-    --ini-bg: #1B2A34;
+    --ini-bg: #14324A;
   }
 }
 
@@ -119,13 +143,16 @@ a {
  */
 @media print {
   .bilah,
+  .menu-panel,
   .nav,
   .sub,
   .saring,
   .catatan,
   .banner,
-  .kepala .panah,
-  .kepala .pilih {
+  .grid-kartu,
+  .kontrol .panah,
+  .kontrol .pilih,
+  .kontrol .ekspor-btn {
     display: none !important;
   }
 

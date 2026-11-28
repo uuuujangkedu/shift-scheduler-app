@@ -76,7 +76,7 @@
     gap: 1px;
     background: var(--line);
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--r);
     overflow: hidden;
     max-width: 1000px;
     margin: 0 auto;
@@ -135,8 +135,8 @@
 
   .mini {
     display: inline-block;
-    border-radius: 3px;
-    padding: 1px 5px;
+    border-radius: var(--r-pil);
+    padding: 1px 6px;
     font-size: 12px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -153,8 +153,8 @@
   }
 
   .kurang {
-    border-radius: 3px;
-    padding: 1px 5px;
+    border-radius: var(--r-pil);
+    padding: 1px 6px;
     background: var(--absen-bg);
     color: var(--absen-ink);
     font-size: 11px;
@@ -163,7 +163,7 @@
 
   @media (max-width: 479px) {
     .bingkai {
-      padding: 0 8px 12px;
+      padding: 0 12px 12px;
     }
 
     .kisi {

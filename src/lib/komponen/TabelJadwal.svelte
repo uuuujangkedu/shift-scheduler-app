@@ -41,7 +41,12 @@
     <tbody>
       {#each tanggal as t (t)}
         <tr class:ini={t === hariIni} data-tgl={t}>
-          <th class="kolom-tanggal" scope="row">{labelTanggal(t)}</th>
+          <th class="kolom-tanggal" scope="row">
+            {labelTanggal(t)}
+            {#if t === hariIni}
+              <span class="badge-ini"><span aria-hidden="true">•</span> Hari Ini</span>
+            {/if}
+          </th>
           {#each jadwal.kolom as k (k.id)}
             {@const sel = selDari(jadwal, t, k.id)}
             {@const diubah = !!sel && sel.sumber !== 'rotasi'}
@@ -69,8 +74,11 @@
 
 <style>
   .bungkus {
-    /* Papan mengisi penuh lebar halaman web; di HP sudah menggulir mendatar. */
+    /* Papan mengisi penuh lebar halaman web; di HP menggulir mendatar. */
     min-width: 0;
+    border-radius: var(--r);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   table {
@@ -109,12 +117,24 @@
   }
 
   thead th {
-    position: sticky;
-    top: 0;
-    z-index: 2;
     background: var(--surface);
     color: var(--ink);
     font-weight: 600;
+  }
+
+  .badge-ini {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: var(--r-pil);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0;
   }
 
   .kolom-tanggal {

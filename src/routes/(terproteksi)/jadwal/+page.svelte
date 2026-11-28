@@ -45,6 +45,9 @@
   let saya = $state('');
   let peran = $state('');
   let jadwal = $state<JadwalBulan | null>(null);
+  // Jadwal bulan berjalan, terpisah dari bulan yang sedang dilihat: kartu ringkasan
+  // dan banner "hari ini" harus tetap benar saat pengguna pindah bulan.
+  let jadwalHari = $state<JadwalBulan | null>(null);
   let ringkasan = $state<RingkasanDashboard | null>(null);
   let galat = $state('');
   let memuat = $state(true);
@@ -57,9 +60,9 @@
   let ubah = $state<{ tanggal: string; kolom: Kolom; sel: Sel | undefined } | null>(null);
 
   const bolehUbah = $derived(peran === 'admin' || peran === 'supervisor');
-  const bulanIni = $derived(tahun === Number(ini.slice(0, 4)) && bulan === Number(ini.slice(5, 7)));
 
   const kunciBulan = (t: number, b: number) => `${t}-${String(b).padStart(2, '0')}`;
+  const kunciBulanIni = () => `${ini.slice(0, 4)}-${ini.slice(5, 7)}`;
 
   const kolomTampil = $derived(
     jadwal
@@ -70,14 +73,12 @@
   const jadwalTampil = $derived(jadwal ? { ...jadwal, kolom: kolomTampil } : null);
 
   const banner = $derived.by((): ShiftTerdekat | undefined => {
-    if (!jadwal || !saya) return undefined;
-    // Banner hanya benar bila bulan yang dimuat adalah bulan berjalan.
-    if (tahun !== Number(ini.slice(0, 4)) || bulan !== Number(ini.slice(5, 7))) return undefined;
-    // ponytail: batas = akhir bulan yang dimuat; bila shift berikutnya jatuh bulan depan, banner kosong.
+    if (!jadwalHari || !saya) return undefined;
+    // Banner memakai jadwal bulan berjalan, bukan bulan yang sedang dilihat.
     return shiftBerikutnya(
-      (t) => jadwal!.sel.get(`${t}|${saya}`)?.status,
+      (t) => jadwalHari!.sel.get(`${t}|${saya}`)?.status,
       sekarang,
-      akhirBulan(tahun, bulan)
+      akhirBulan(Number(ini.slice(0, 4)), Number(ini.slice(5, 7)))
     );
   });
 
@@ -109,11 +110,25 @@
     memuat = true;
     galat = '';
     try {
-      jadwal = await muatBulan(tahun, bulan);
+      const j = await muatBulan(tahun, bulan);
+      jadwal = j;
+      if (kunciBulan(tahun, bulan) === kunciBulanIni()) {
+        jadwalHari = j;
+      } else if (!jadwalHari) {
+        jadwalHari = await muatBulan(Number(ini.slice(0, 4)), Number(ini.slice(5, 7)));
+      }
     } catch {
       galat = 'Gagal memuat jadwal. Coba lagi.';
     }
     memuat = false;
+  }
+
+  /** Klik "Jadwal Shift" di bilah atas saat sudah di halaman ini: kembali ke bulan berjalan. */
+  function ulangJadwal() {
+    tahun = Number(ini.slice(0, 4));
+    bulan = Number(ini.slice(5, 7));
+    tanggalAktif = ini;
+    void muat();
   }
 
   function geser(arah: number) {
@@ -197,12 +212,14 @@
 
   async function muatSenyap() {
     try {
-      const [j, r] = await Promise.all([
-        muatBulan(tahun, bulan),
-        peran ? muatRingkasanDashboard(peran, saya) : Promise.resolve(null)
-      ]);
+      const j = await muatBulan(tahun, bulan);
       jadwal = j;
-      if (r) ringkasan = r;
+      if (kunciBulan(tahun, bulan) === kunciBulanIni()) {
+        jadwalHari = j;
+      } else {
+        jadwalHari = await muatBulan(Number(ini.slice(0, 4)), Number(ini.slice(5, 7)));
+      }
+      if (peran) ringkasan = await muatRingkasanDashboard(peran, saya);
     } catch {
       // Abaikan galat sementara saat sinkronisasi latar belakang.
     }
@@ -216,7 +233,11 @@
   onMount(() => {
     // Perbarui banner saat jam berganti (termasuk lewat tengah malam).
     const jam = setInterval(() => (sekarang = waktuJakarta()), 60_000);
-    return () => clearInterval(jam);
+    window.addEventListener('jadwal-ulang', ulangJadwal);
+    return () => {
+      clearInterval(jam);
+      window.removeEventListener('jadwal-ulang', ulangJadwal);
+    };
   });
 
   onMount(async () => {
@@ -276,83 +297,101 @@
 {:else if memuat}
   <p class="pesan">Memuat...</p>
 {:else if jadwal}
+  {#if banner}
+    <p class="banner">
+      <svg class="ikon-jam" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </svg>
+      <span>{teksBanner(banner)}</span>
+    </p>
+  {/if}
+
+  {#if jadwalHari}
+    <KartuRingkasan
+      {peran}
+      {saya}
+      jadwal={jadwalHari}
+      hariIni={ini}
+      {sekarang}
+      {banner}
+      {ringkasan}
+    />
+  {/if}
+
+  <section class="kontrol" aria-label="Bulan dan tampilan">
+    <div class="bulan">
+      <button class="panah" onclick={() => geser(-1)} aria-label="Bulan sebelumnya">‹</button>
+      <span class="judul-bulan">{labelBulan(tahun, bulan)}</span>
+      <button class="panah" onclick={() => geser(1)} aria-label="Bulan berikutnya">›</button>
+    </div>
+
+    <div class="kontrol-kanan">
+      <PilihanTampilan nilai={tampilan} onubah={ubahTampilan} />
+      {#if bolehUbah}
+        <button
+          type="button"
+          class="ekspor-btn"
+          disabled={mengekspor}
+          onclick={async () => {
+            if (!jadwal) return;
+            mengekspor = true;
+            try {
+              const rekap = await muatRekap(tahun, bulan);
+              await eksporJadwalExcel(tahun, bulan, jadwal, rekap);
+            } finally {
+              mengekspor = false;
+            }
+          }}
+        >
+          Excel
+        </button>
+        <button
+          type="button"
+          class="ekspor-btn"
+          disabled={mengekspor}
+          onclick={async () => {
+            if (!jadwal) return;
+            mengekspor = true;
+            try {
+              const rekap = await muatRekap(tahun, bulan);
+              eksporJadwalPdf(tahun, bulan, jadwal, rekap);
+            } finally {
+              mengekspor = false;
+            }
+          }}
+        >
+          PDF
+        </button>
+      {/if}
+    </div>
+  </section>
+
   {#if jadwal.kolom.length === 0}
-    <p class="pesan">Belum ada orang yang ikut rotasi.</p>
+    <p class="pesan kosong">
+      Belum ada jadwal untuk {labelBulan(tahun, bulan)}. Coba bulan lain atau hubungi admin.
+    </p>
   {:else}
-    {#if banner}
-      <p class="banner">{teksBanner(banner)}</p>
-    {/if}
-
-    {#if bulanIni}
-      <KartuRingkasan {peran} {saya} {jadwal} hariIni={ini} {sekarang} {banner} {ringkasan} />
-    {/if}
-
-    <section class="kepala">
-      <div class="bulan">
-        <button class="panah" onclick={() => geser(-1)} aria-label="Bulan sebelumnya">‹</button>
-        <span class="judul-bulan">{labelBulan(tahun, bulan)}</span>
-        <button class="panah" onclick={() => geser(1)} aria-label="Bulan berikutnya">›</button>
-      </div>
-      <div class="kanan-kepala">
-        <PilihanTampilan nilai={tampilan} onubah={ubahTampilan} />
-        {#if bolehUbah}
-          <button
-            type="button"
-            class="ekspor-btn"
-            disabled={mengekspor}
-            onclick={async () => {
-              if (!jadwal) return;
-              mengekspor = true;
-              try {
-                const rekap = await muatRekap(tahun, bulan);
-                await eksporJadwalExcel(tahun, bulan, jadwal, rekap);
-              } finally {
-                mengekspor = false;
-              }
-            }}
-          >
-            Excel
-          </button>
-          <button
-            type="button"
-            class="ekspor-btn"
-            disabled={mengekspor}
-            onclick={async () => {
-              if (!jadwal) return;
-              mengekspor = true;
-              try {
-                const rekap = await muatRekap(tahun, bulan);
-                eksporJadwalPdf(tahun, bulan, jadwal, rekap);
-              } finally {
-                mengekspor = false;
-              }
-            }}
-          >
-            PDF
-          </button>
-        {/if}
-      </div>
-    </section>
-
     <div class="saring">
       {#if tampilan !== 'kalender'}
-        <label class="cari">
-          <span>Cari nama</span>
-          <input type="search" bind:value={cari} autocomplete="off" placeholder="Nama" />
-        </label>
+        <input
+          class="cari"
+          type="search"
+          bind:value={cari}
+          autocomplete="off"
+          placeholder="Nama..."
+          aria-label="Cari nama"
+        />
 
-        <label class="status">
-          <span>Status</span>
-          <select bind:value={status}>
-            <option value="semua">Semua</option>
-            <option value="pagi">Pagi</option>
-            <option value="malam">Malam</option>
-            <option value="off">Off</option>
-            <option value="cuti">Cuti</option>
-            <option value="izin">Izin</option>
-            <option value="sakit">Sakit</option>
-          </select>
-        </label>
+        <select class="status" bind:value={status} aria-label="Status">
+          <option value="semua">Semua</option>
+          <option value="pagi">Pagi</option>
+          <option value="malam">Malam</option>
+          <option value="off">Off</option>
+          <option value="cuti">Cuti</option>
+          <option value="izin">Izin</option>
+          <option value="sakit">Sakit</option>
+        </select>
       {/if}
 
       <label class="saya">
@@ -362,7 +401,7 @@
     </div>
 
     {#if tampilan === 'kalender'}
-      <div class="papan">
+      <div class="papan kalender">
         <KalenderJadwal
           {jadwal}
           {tahun}
@@ -378,7 +417,7 @@
         <p class="catatan">Status dilihat pada {tampilTanggal(tanggalAktif)}.</p>
       {/if}
 
-      <div class="papan">
+      <div class="papan" class:tabel={tampilan === 'tabel'}>
         {#if jadwalTampil && kolomTampil.length === 0}
           <p class="pesan">Tidak ada yang cocok dengan saringan.</p>
         {:else if jadwalTampil && tampilan === 'tabel'}
@@ -401,9 +440,13 @@
           />
         {/if}
       </div>
-
-      <p class="keterangan">PAGI 08:00–20:00 · MALAM 20:00–08:00 · OFF</p>
     {/if}
+
+    <p class="keterangan">
+      <span class="legenda"><span class="titik pagi" aria-hidden="true"></span> PAGI 08:00–20:00</span>
+      <span class="legenda"><span class="titik malam" aria-hidden="true"></span> MALAM 20:00–08:00</span>
+      <span class="legenda"><span class="titik off" aria-hidden="true"></span> OFF</span>
+    </p>
   {/if}
 {/if}
 
@@ -421,46 +464,79 @@
 
 <style>
   .banner {
-    margin: 0;
-    padding: 8px 16px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--line);
-    border-left: 3px solid var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 16px 0;
+    padding: 10px 14px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    border-radius: var(--r);
+    color: var(--ink);
     font-weight: 600;
+    font-size: 14px;
   }
 
-  .kepala {
+  .ikon-jam {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .kontrol {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 12px 16px;
+    gap: 10px;
+    margin: 10px 16px 0;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
   }
 
   .bulan {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
+    padding: 2px;
+    background: var(--bg);
+    border-radius: var(--r-pil);
   }
 
   .judul-bulan {
     font-weight: 600;
-    min-width: 12ch;
+    min-width: 11ch;
     text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 
   .panah {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
     background: none;
-    border: 1px solid var(--control);
-    border-radius: 3px;
+    border: 0;
+    border-radius: var(--r-pil);
     color: var(--ink);
-    font-size: 18px;
+    font-size: 20px;
     line-height: 1;
-    min-width: 44px;
   }
 
-  .kanan-kepala {
+  .panah:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .kontrol-kanan {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -470,11 +546,10 @@
   .ekspor-btn {
     background: var(--surface);
     border: 1px solid var(--control);
-    border-radius: 3px;
+    border-radius: var(--r-kecil);
     color: var(--ink);
     padding: 6px 10px;
     font-size: 14px;
-    cursor: pointer;
   }
 
   .ekspor-btn:disabled {
@@ -483,44 +558,43 @@
 
   .saring {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 8px 12px;
-    padding: 0 16px 8px;
-  }
-
-  .saring label {
-    display: grid;
-    gap: 2px;
-    font-size: 13px;
-    color: var(--muted);
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 16px 0;
   }
 
   .cari {
-    flex: 1 1 10rem;
-    max-width: 320px;
-  }
-
-  .cari input {
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .cari input,
-  .status select {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
     border: 1px solid var(--control);
-    border-radius: 3px;
+    border-radius: var(--r-kecil);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 8px 12px;
+  }
+
+  .status {
+    flex-shrink: 0;
+    max-width: 9.5rem;
+    min-height: 44px;
+    border: 1px solid var(--control);
+    border-radius: var(--r-kecil);
     background: var(--surface);
     color: var(--ink);
     padding: 8px 10px;
   }
 
   .saya {
-    display: flex !important;
+    display: flex;
     align-items: center;
+    flex-shrink: 0;
     gap: 6px;
-    font-size: 15px !important;
-    color: var(--ink) !important;
+    min-height: 44px;
+    font-size: 15px;
+    color: var(--ink);
+    white-space: nowrap;
   }
 
   .saya input {
@@ -528,11 +602,11 @@
     width: 20px;
     height: 20px;
     margin: 0;
+    accent-color: var(--accent-solid);
   }
 
   .catatan {
-    margin: 0;
-    padding: 0 16px 8px;
+    margin: 8px 16px 0;
     color: var(--muted);
     font-size: 13px;
   }
@@ -546,31 +620,65 @@
     margin-left: 8px;
   }
 
-  /* Isi halaman yang menggulir sendiri; kepala dan saringan tetap diam. */
-  .papan {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
+  .kosong {
+    margin: 10px 16px;
   }
 
-  /* Selalu terlihat: di luar area gulir. */
+  .papan {
+    margin: 10px 0 0;
+  }
+
+  /* Tabel tidak punya bantalan sendiri; kalender dan harian sudah. */
+  .papan.tabel {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
   .keterangan {
-    margin: 0;
-    padding: 6px 16px;
-    background: var(--bg);
-    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 12px 16px 24px;
     color: var(--muted);
     font-size: 13px;
   }
 
+  .legenda {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .titik {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .titik.pagi {
+    background: var(--pagi-dot);
+  }
+
+  .titik.malam {
+    background: var(--malam-dot);
+  }
+
+  .titik.off {
+    background: var(--control);
+  }
+
   @media (max-width: 640px) {
     .banner {
+      margin: 8px 12px 0;
       padding: 8px 12px;
-      font-size: 14px;
+      font-size: 13px;
     }
 
-    .kepala {
-      padding: 10px 12px;
+    .kontrol {
+      margin: 8px 12px 0;
+      padding: 8px;
     }
 
     .bulan {
@@ -578,17 +686,34 @@
       justify-content: space-between;
     }
 
-    .kanan-kepala {
+    .kontrol-kanan {
       width: 100%;
       justify-content: space-between;
     }
 
     .saring {
-      padding: 0 12px 8px;
+      margin: 8px 12px 0;
+    }
+
+    .catatan {
+      margin: 8px 12px 0;
+    }
+
+    .kosong {
+      margin: 8px 12px;
+    }
+
+    .papan {
+      margin: 8px 0 0;
+    }
+
+    .papan.tabel {
+      margin-left: 12px;
+      margin-right: 12px;
     }
 
     .keterangan {
-      padding: 6px 12px;
+      margin: 10px 12px 20px;
       font-size: 12px;
     }
   }

@@ -45,7 +45,7 @@
     background: var(--surface);
     color: var(--ink);
     border: 1px solid var(--control);
-    border-radius: 3px;
+    border-radius: var(--r-kecil);
     font-size: 14px;
     cursor: pointer;
     transition: border-color 150ms ease;

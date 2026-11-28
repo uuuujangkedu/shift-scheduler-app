@@ -73,8 +73,8 @@
 <style>
   .pindah {
     position: sticky;
-    top: 0;
-    z-index: 1;
+    top: var(--tinggi-atas, 0px);
+    z-index: 5;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -82,6 +82,7 @@
     padding: 12px 16px;
     background: var(--surface);
     border-bottom: 1px solid var(--line);
+    border-radius: var(--r) var(--r) 0 0;
   }
 
   .tanggal {
@@ -92,7 +93,7 @@
   .panah {
     background: none;
     border: 1px solid var(--control);
-    border-radius: 3px;
+    border-radius: var(--r-kecil);
     color: var(--ink);
     font-size: 18px;
     line-height: 1;
@@ -179,5 +180,13 @@
     color: inherit;
     text-align: left;
     cursor: pointer;
+  }
+
+  @media (max-width: 640px) {
+    .pindah,
+    .bagian {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
   }
 </style>

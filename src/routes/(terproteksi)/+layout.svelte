@@ -18,7 +18,36 @@
   let sapaan = $state('Selamat datang');
   let jumlahTukarPending = $state(0);
   let menuTerbuka = $state(false);
-  let akunTerbuka = $state(false);
+  let atasEl = $state<HTMLElement>();
+
+  // Tinggi bilah atas untuk header tabel/hari yang menempel di bawahnya.
+  $effect(() => {
+    if (!atasEl) return;
+    const atur = () =>
+      document.documentElement.style.setProperty('--tinggi-atas', `${atasEl!.offsetHeight}px`);
+    atur();
+    const pengamat = new ResizeObserver(atur);
+    pengamat.observe(atasEl);
+    return () => pengamat.disconnect();
+  });
+
+  // Tutup menu setiap kali pindah halaman.
+  $effect(() => {
+    page.url.pathname;
+    menuTerbuka = false;
+  });
+
+  function keJadwal(e: MouseEvent) {
+    if (!page.url.pathname.startsWith('/jadwal')) return;
+    e.preventDefault();
+    window.dispatchEvent(new CustomEvent('jadwal-ulang'));
+    menuTerbuka = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function tekanTombol(e: KeyboardEvent) {
+    if (e.key === 'Escape') menuTerbuka = false;
+  }
 
   async function muatTukarPending() {
     if (peran !== 'admin' && peran !== 'supervisor') {
@@ -178,116 +207,236 @@
   <p class="pesan">Memuat...</p>
 {:else}
   <div class="shell">
-    <header class="bilah">
-      <span class="judul">Jadwal Shift</span>
-      <button
-        class="akun-toggle"
-        type="button"
-        aria-expanded={akunTerbuka}
-        aria-controls="akun-menu"
-        aria-label="Buka menu akun"
-        onclick={() => (akunTerbuka = !akunTerbuka)}
-      >
-        <span></span><span></span><span></span>
-      </button>
-      <span id="akun-menu" class:terbuka={akunTerbuka} class="aku">
-        <TombolTema />
-        <Pemberitahuan {saya} />
-        <span class="identitas">
-          <span class="sapaan">{sapaan},</span>
-          <span class="nama-user">{nama}</span>
-          {#if labelPeran}
-            <span class="peran-badge">{labelPeran}</span>
+    <div class="atas" bind:this={atasEl}>
+      <header class="bilah">
+        <a class="judul" href="/jadwal" onclick={keJadwal}>Jadwal Shift</a>
+
+        <div class="alat">
+          <a class="ikon-profil" href="/profil" aria-label="Profil saya" title="Profil">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6" />
+            </svg>
+            <span class="titik" aria-hidden="true"></span>
+          </a>
+
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-expanded={menuTerbuka}
+            aria-controls="navigasi-utama"
+            onclick={() => (menuTerbuka = !menuTerbuka)}
+          >
+            Menu
+            <svg class="chev" class:putar={menuTerbuka} viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="navigasi-utama" class:terbuka={menuTerbuka} class="menu-panel">
+        <nav class="nav" aria-label="Navigasi utama">
+          <a href="/jadwal" class:aktif={page.url.pathname.startsWith('/jadwal')} aria-current={page.url.pathname.startsWith('/jadwal') ? 'page' : undefined}>Jadwal</a>
+          <a href="/tukar" class:aktif={page.url.pathname.startsWith('/tukar')} aria-current={page.url.pathname.startsWith('/tukar') ? 'page' : undefined}>
+            {peran === 'karyawan' ? 'Ajukan Tukar' : 'Persetujuan Tukar'}
+            {#if (peran === 'admin' || peran === 'supervisor') && jumlahTukarPending > 0}
+              <span class="badge-nav" aria-label={`${jumlahTukarPending} menunggu persetujuan`}>{jumlahTukarPending}</span>
+            {/if}
+          </a>
+          <a href="/absen" class:aktif={page.url.pathname.startsWith('/absen')} aria-current={page.url.pathname.startsWith('/absen') ? 'page' : undefined}>Absen</a>
+          <a href="/rekap" class:aktif={page.url.pathname.startsWith('/rekap')} aria-current={page.url.pathname.startsWith('/rekap') ? 'page' : undefined}>Rekap</a>
+          {#if peran === 'admin' || peran === 'supervisor'}
+            <a href="/riwayat" class:aktif={page.url.pathname.startsWith('/riwayat')} aria-current={page.url.pathname.startsWith('/riwayat') ? 'page' : undefined}>Riwayat</a>
           {/if}
-        </span>
-        <button class="tautan" onclick={keluar}>Keluar</button>
-      </span>
-    </header>
+          {#if peran === 'admin'}
+            <a href="/kelola/pengguna" class:aktif={page.url.pathname.startsWith('/kelola')} aria-current={page.url.pathname.startsWith('/kelola') ? 'page' : undefined}>Kelola</a>
+          {/if}
+          <a href="/profil" class:aktif={page.url.pathname.startsWith('/profil')} aria-current={page.url.pathname.startsWith('/profil') ? 'page' : undefined}>Profil</a>
+        </nav>
 
-    <button
-      class="menu-toggle"
-      type="button"
-      aria-expanded={menuTerbuka}
-      aria-controls="navigasi-utama"
-      onclick={() => (menuTerbuka = !menuTerbuka)}
-    >
-      Menu
-    </button>
+        <div class="aku">
+          <TombolTema />
+          <Pemberitahuan {saya} />
+          <span class="identitas">
+            <span class="sapaan">{sapaan},</span>
+            <span class="nama-user">{nama}</span>
+            {#if labelPeran}
+              <span class="peran-badge">{labelPeran}</span>
+            {/if}
+          </span>
+          <button class="tautan" onclick={keluar}>Keluar</button>
+        </div>
+      </div>
+    </div>
 
-    <nav id="navigasi-utama" class:terbuka={menuTerbuka} class="nav" aria-label="Navigasi utama">
-      <a href="/jadwal" class:aktif={page.url.pathname.startsWith('/jadwal')} aria-current={page.url.pathname.startsWith('/jadwal') ? 'page' : undefined}>Jadwal</a>
-      <a href="/tukar" class:aktif={page.url.pathname.startsWith('/tukar')} aria-current={page.url.pathname.startsWith('/tukar') ? 'page' : undefined}>
-        {peran === 'karyawan' ? 'Ajukan Tukar' : 'Persetujuan Tukar'}
-        {#if (peran === 'admin' || peran === 'supervisor') && jumlahTukarPending > 0}
-          <span class="badge-nav" aria-label={`${jumlahTukarPending} menunggu persetujuan`}>{jumlahTukarPending}</span>
-        {/if}
-      </a>
-      <a href="/absen" class:aktif={page.url.pathname.startsWith('/absen')} aria-current={page.url.pathname.startsWith('/absen') ? 'page' : undefined}>Absen</a>
-      <a href="/rekap" class:aktif={page.url.pathname.startsWith('/rekap')} aria-current={page.url.pathname.startsWith('/rekap') ? 'page' : undefined}>Rekap</a>
-      {#if peran === 'admin' || peran === 'supervisor'}
-        <a href="/riwayat" class:aktif={page.url.pathname.startsWith('/riwayat')} aria-current={page.url.pathname.startsWith('/riwayat') ? 'page' : undefined}>Riwayat</a>
-      {/if}
-      {#if peran === 'admin'}
-        <a href="/kelola/pengguna" class:aktif={page.url.pathname.startsWith('/kelola')} aria-current={page.url.pathname.startsWith('/kelola') ? 'page' : undefined}>Kelola</a>
-      {/if}
-      <a href="/profil" class:aktif={page.url.pathname.startsWith('/profil')} aria-current={page.url.pathname.startsWith('/profil') ? 'page' : undefined}>Profil</a>
-    </nav>
-
-    <main class:jadwal={page.url.pathname.startsWith('/jadwal')} class="isi">
+    <main class="isi">
       {@render children()}
     </main>
   </div>
 {/if}
 
+<svelte:window onkeydown={tekanTombol} />
+
 <style>
   .shell {
-    height: 100vh;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    min-height: 100dvh;
   }
 
-  .isi {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: auto;
-  }
-
-  .isi.jadwal {
-    overflow: hidden;
+  /* Bilah atas + menu menempel; isi halaman menggulir penuh. */
+  .atas {
+    position: sticky;
+    top: 0;
+    z-index: 40;
   }
 
   .bilah {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px 12px;
+    gap: 8px;
     border-bottom: 1px solid var(--line);
-    padding: 8px 16px;
-    background: var(--surface);
+    padding: 6px 16px;
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 
   .judul {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
     font-weight: 600;
+    text-decoration: none;
     white-space: nowrap;
   }
 
-  .akun-toggle {
+  .judul:hover {
+    color: var(--accent);
+  }
+
+  .alat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .ikon-profil {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-kecil);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .ikon-profil:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .ikon-profil svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ikon-profil .titik {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--control);
+    border-radius: var(--r-kecil);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .chev {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .chev.putar {
+    transform: rotate(180deg);
+  }
+
+  .menu-panel {
     display: none;
+    max-height: calc(100dvh - 56px);
+    overflow-y: auto;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .menu-panel.terbuka {
+    display: block;
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 12px;
+  }
+
+  .nav a {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--r-kecil);
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav a:hover {
+    color: var(--ink);
+    background: var(--bg);
+  }
+
+  .nav a.aktif {
+    color: var(--ink);
+    background: var(--accent-soft);
+    font-weight: 600;
   }
 
   .aku {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
-    gap: 8px 10px;
+    gap: 8px 12px;
+    padding: 10px 16px 12px;
+    border-top: 1px solid var(--line);
     color: var(--muted);
-    margin-left: auto;
   }
 
   .identitas {
@@ -311,7 +460,7 @@
   .peran-badge {
     font-size: 12px;
     padding: 2px 8px;
-    border-radius: 3px;
+    border-radius: var(--r-pil);
     border: 1px solid var(--line);
     background: var(--bg);
     color: var(--muted);
@@ -325,44 +474,6 @@
     padding: 4px;
   }
 
-  .menu-toggle {
-    display: none;
-  }
-
-  .nav {
-    display: flex;
-    flex-shrink: 0;
-    gap: 4px;
-    padding: 0 16px;
-    border-bottom: 1px solid var(--line);
-    background: var(--surface);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .nav a {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    min-height: 44px;
-    padding: 0 12px;
-    color: var(--muted);
-    text-decoration: none;
-    border-bottom: 2px solid transparent;
-    white-space: nowrap;
-  }
-
-  .nav a.aktif {
-    color: var(--ink);
-    border-bottom-color: var(--accent);
-    font-weight: 600;
-  }
-
   .badge-nav {
     display: inline-flex;
     align-items: center;
@@ -371,71 +482,34 @@
     height: 18px;
     padding: 0 5px;
     margin-left: 6px;
-    border-radius: 999px;
+    border-radius: var(--r-pil);
     background: var(--danger);
-    color: #fff;
+    color: var(--bg);
     font-size: 11px;
     font-weight: 700;
     line-height: 1;
   }
 
+  .isi {
+    display: block;
+  }
+
   @media (max-width: 640px) {
     .bilah {
-      padding: 8px 12px;
-    }
-
-    .akun-toggle {
-      display: grid;
-      gap: 4px;
-      width: 44px;
-      min-height: 44px;
-      padding: 10px;
-      border: 1px solid var(--control);
-      border-radius: 3px;
-      background: var(--surface);
-    }
-
-    .akun-toggle span {
-      height: 2px;
-      background: var(--ink);
-    }
-
-    .aku {
-      display: none;
-      width: 100%;
-      margin-left: 0;
-    }
-
-    .aku.terbuka {
-      display: flex;
-    }
-
-    .menu-toggle {
-      display: block;
-      width: calc(100% - 24px);
-      margin: 0 12px 8px;
-      border: 1px solid var(--control);
-      border-radius: 3px;
-      background: var(--surface);
-      color: var(--ink);
-      text-align: left;
-      padding: 0 12px;
+      padding: 6px 12px;
     }
 
     .nav {
-      display: none;
-      padding: 0 8px;
-    }
-
-    .nav.terbuka {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
+      padding: 8px;
     }
 
     .nav a {
       padding: 0 10px;
       font-size: 14px;
+    }
+
+    .aku {
+      padding: 10px 12px 12px;
     }
   }
 

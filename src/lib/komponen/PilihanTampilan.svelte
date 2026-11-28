@@ -20,34 +20,30 @@
 <style>
   .pilih {
     display: inline-flex;
-    border: 1px solid var(--control);
-    border-radius: 3px;
-    overflow: hidden;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pil);
+    background: var(--bg);
   }
 
   button {
     background: transparent;
-    color: var(--ink);
+    color: var(--muted);
     border: 0;
-    border-radius: 0;
-    padding: 6px 12px;
+    border-radius: var(--r-pil);
+    padding: 6px 14px;
     font-size: 14px;
-    min-height: 40px;
-  }
-
-  button + button {
-    border-left: 1px solid var(--control);
+    min-height: 38px;
   }
 
   button.aktif {
-    background: var(--accent);
+    background: var(--accent-solid);
     color: #fff;
     font-weight: 600;
   }
 
-  @media (prefers-color-scheme: dark) {
-    button.aktif {
-      color: var(--bg);
-    }
+  button:not(.aktif):hover {
+    color: var(--ink);
   }
 </style>

@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Status } from '$lib/jadwal';
 
-  let { status }: { status: Status } = $props();
+  let { status, kode = false }: { status: Status; kode?: boolean } = $props();
 
   const teks: Record<Status, string> = {
     pagi: 'PAGI',
@@ -22,7 +22,8 @@
   };
 </script>
 
-<span class="chip {status}" title={teks[status]}>
+<span class="chip {status}" class:kode title={teks[status]}>
+  {#if kode}<span class="awalan" aria-hidden="true">{singkat[status]}</span>{/if}
   <span class="penuh">{teks[status]}</span>
   <span class="singkat" aria-hidden="true">{singkat[status]}</span>
 </span>
@@ -31,8 +32,8 @@
   .chip {
     display: inline-block;
     border: 1px solid transparent;
-    border-radius: 3px;
-    padding: 2px 6px;
+    border-radius: var(--r-pil);
+    padding: 2px 8px;
     min-width: 2.2em;
     text-align: center;
     font-size: 12px;
@@ -40,6 +41,11 @@
     letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  .awalan {
+    font-weight: 700;
+    margin-right: 3px;
   }
 
   .pagi {
@@ -66,6 +72,15 @@
   }
 
   .singkat {
+    display: none;
+  }
+
+  /* Lencana di kartu ringkasan: kode + nama penuh, mis. "P PAGI". */
+  .chip.kode .penuh {
+    display: inline;
+  }
+
+  .chip.kode .singkat {
     display: none;
   }
 

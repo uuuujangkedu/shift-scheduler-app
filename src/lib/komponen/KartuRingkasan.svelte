@@ -1,6 +1,6 @@
 <script lang="ts">
   import Chip from './Chip.svelte';
-  import type { JadwalBulan, Kolom } from '$lib/jadwal';
+  import type { JadwalBulan, Kolom, Status } from '$lib/jadwal';
   import { kelompokHari, type ShiftTerdekat } from '$lib/jadwal-hari';
   import type { RingkasanDashboard } from '$lib/ringkasan';
   import { tambahHari, tampilTanggal } from '$lib/tanggal';
@@ -25,6 +25,10 @@
 
   const hari = $derived(kelompokHari(jadwal, hariIni));
   const statusSaya = $derived(jadwal.sel.get(`${hariIni}|${saya}`)?.status);
+
+  function kapital(teks: string): string {
+    return teks ? teks[0].toUpperCase() + teks.slice(1) : '';
+  }
 
   function daftarNama(daftar: Kolom[]): string {
     return daftar.length > 0 ? daftar.map((k) => k.nama).join(', ') : 'Belum ada petugas';
@@ -75,6 +79,19 @@
     return 'Belum terjadwal';
   }
 
+  /** Persen shift hari ini yang sudah berjalan (0–100), atau null bila bukan shift kerja. */
+  function progresShift(s: Status | undefined): number | null {
+    if (s !== 'pagi' && s !== 'malam') return null;
+    const kini = sekarang.jam * 60 + sekarang.menit;
+    const mulai = s === 'pagi' ? 8 * 60 : 20 * 60;
+    const panjang = 12 * 60;
+    if (kini <= mulai) return 0;
+    if (kini >= mulai + panjang) return 100;
+    return Math.round(((kini - mulai) / panjang) * 100);
+  }
+
+  const progres = $derived(progresShift(statusSaya));
+
   function teksTukarTerakhir(t: { status: string; disetujui_rekan: boolean } | null): string {
     if (!t) return '';
     if (t.status === 'menunggu') {
@@ -98,6 +115,52 @@
       : `${kapan}: Shift ${b.status.toUpperCase()} (${b.mulai}–${b.selesai})`;
   }
 </script>
+
+{#snippet shiftSaya()}
+  <div class="baris-shift">
+    {#if statusSaya}
+      <Chip status={statusSaya} kode />
+      <span class="jam">{jamShiftSaya(statusSaya)}</span>
+      {#if statusSaya === 'pagi' || statusSaya === 'malam'}
+        <span class="durasi">Shift {kapital(statusSaya)} · 12 Jam</span>
+      {/if}
+    {:else}
+      <span class="sub">Belum terjadwal</span>
+    {/if}
+  </div>
+  {#if progres !== null}
+    <div
+      class="progres"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow={progres}
+      aria-label="Progres shift hari ini"
+    >
+      <span style={`width: ${progres}%`}></span>
+    </div>
+  {/if}
+{/snippet}
+
+{#snippet ikonTukar()}
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 8h13l-3-3M20 16H7l3 3" />
+  </svg>
+{/snippet}
+
+{#snippet ikonKalender()}
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="16" rx="2" />
+    <path d="M3 10h18M8 3v4M16 3v4" />
+  </svg>
+{/snippet}
+
+{#snippet ikonJam()}
+  <svg class="ikon-jam" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+{/snippet}
 
 {#if peran === 'admin'}
   <section class="grid-kartu empat" aria-label="Ringkasan operasional">
@@ -193,14 +256,7 @@
       <div class="atas">
         <span class="label">Jadwal Saya Hari Ini</span>
       </div>
-      <div class="angka baris-chip">
-        {#if statusSaya}
-          <Chip status={statusSaya} />
-          <span class="sub">{jamShiftSaya(statusSaya)}</span>
-        {:else}
-          <span class="sub">Tidak terjadwal</span>
-        {/if}
-      </div>
+      {@render shiftSaya()}
       <div class="aksi-kartu">
         <a href="/absen" class="btn-kecil sekunder">Ajukan Absen</a>
       </div>
@@ -213,14 +269,7 @@
         <span class="label">Jadwal Saya Hari Ini</span>
         <span class="sub">{tampilTanggal(hariIni)}</span>
       </div>
-      <div class="angka baris-chip">
-        {#if statusSaya}
-          <Chip status={statusSaya} />
-          <span class="sub">{jamShiftSaya(statusSaya)}</span>
-        {:else}
-          <span class="sub">Belum terjadwal</span>
-        {/if}
-      </div>
+      {@render shiftSaya()}
     </div>
 
     <div class="kartu">
@@ -228,8 +277,14 @@
         <span class="label">Aksi Cepat</span>
       </div>
       <div class="aksi-kartu">
-        <a href="/tukar" class="btn-kecil">Ajukan Tukar Shift</a>
-        <a href="/absen" class="btn-kecil sekunder">Ajukan Absen</a>
+        <a href="/tukar" class="btn-kecil">
+          {@render ikonTukar()}
+          Ajukan Tukar Shift
+        </a>
+        <a href="/absen" class="btn-kecil sekunder">
+          {@render ikonKalender()}
+          Ajukan Absen
+        </a>
       </div>
     </div>
 
@@ -237,7 +292,10 @@
       <div class="atas">
         <span class="label">Shift Berikutnya &amp; Pengajuan</span>
       </div>
-      <p class="detail">{banner ? teksBerikut(banner) : 'Tidak ada jadwal kerja dekat ini.'}</p>
+      <p class="detail">
+        {@render ikonJam()}
+        <span>{banner ? teksBerikut(banner) : 'Tidak ada jadwal kerja dekat ini.'}</span>
+      </p>
       {#if ringkasan?.tukarTerakhir}
         <p class="meta">{teksTukarTerakhir(ringkasan.tukarTerakhir)}</p>
       {/if}
@@ -263,11 +321,11 @@
   .kartu {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 10px 12px;
+    border-radius: var(--r);
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
     min-width: 0;
   }
 
@@ -298,13 +356,45 @@
     gap: 8px;
   }
 
-  .baris-chip {
-    font-size: 14px;
-    font-weight: 500;
+  .baris-shift {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
     margin-top: 2px;
   }
 
+  .jam {
+    font-size: 14px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .durasi {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .progres {
+    height: 6px;
+    border-radius: var(--r-pil);
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .progres > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+  }
+
   .detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
     margin: 0;
     font-size: 13px;
     color: var(--ink);
@@ -317,11 +407,24 @@
     color: var(--muted);
   }
 
+  .ikon-jam {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--muted);
+  }
+
   .peringatan {
     font-size: 11px;
     font-weight: 600;
     padding: 2px 6px;
-    border-radius: 3px;
+    border-radius: var(--r-pil);
     background: color-mix(in srgb, var(--danger) 15%, transparent);
     color: var(--danger);
   }
@@ -337,20 +440,33 @@
   .btn-kecil {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
-    border-radius: 3px;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: var(--r-kecil);
     font-size: 12px;
     font-weight: 600;
     text-decoration: none;
-    background: var(--accent);
+    background: var(--accent-solid);
     color: #fff;
-    border: 1px solid var(--accent);
+    border: 1px solid var(--accent-solid);
   }
 
   .btn-kecil.sekunder {
     background: var(--bg);
     color: var(--ink);
     border-color: var(--control);
+  }
+
+  .btn-kecil svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   @media (max-width: 960px) {
@@ -368,6 +484,11 @@
     .grid-kartu.empat,
     .grid-kartu.tiga {
       grid-template-columns: 1fr;
+    }
+
+    .btn-kecil {
+      min-height: 44px;
+      font-size: 13px;
     }
   }
 </style>

@@ -35,6 +35,7 @@ Catatan keputusan proyek. Bila ragu, berkas ini menjadi rujukan pertama.
 | Tampilan tanggal | `DD/MM/YYYY` (`tampilTanggal`); teks tersimpan tetap `YYYY-MM-DD` |
 | Tema tampilan | Mengikuti sistem secara bawaan + tombol ganti mode terang/gelap (`tema-jadwal` di `localStorage`, 27 Nov 2026) |
 | Sub peran | `profiles.sub_peran` (`security`, `planner`, `admin`, atau kosong), dapat diedit admin tanpa mengubah hak akses `peran` (27 Nov 2026) |
+| Redesain halaman Jadwal | Rancangan Slate Dark diterapkan pada 28 Nov 2026: bilah atas sticky dengan Menu, ringkasan tetap terlihat saat bulan lain dibuka, kontrol bulan dan pilihan tampilan menjadi satu panel, dan halaman memakai gulir penuh. Ketentuan lama di `DESIGN.md` yang bertentangan digantikan oleh bagian "Pembaruan Jadwal". |
 
 ## Perubahan atas spesifikasi sebelumnya
 
