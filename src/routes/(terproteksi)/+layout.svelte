@@ -388,15 +388,15 @@
   }
 
   .menu-panel {
-    display: none;
-    max-height: calc(100dvh - 56px);
-    overflow-y: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     background: var(--surface);
     border-bottom: 1px solid var(--line);
   }
 
-  .menu-panel.terbuka {
-    display: block;
+  .menu-toggle {
+    display: none;
   }
 
   .nav {
@@ -434,8 +434,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 12px;
-    padding: 10px 16px 12px;
-    border-top: 1px solid var(--line);
+    margin-left: auto;
+    padding: 8px 16px 8px 0;
     color: var(--muted);
   }
 
@@ -499,6 +499,20 @@
       padding: 6px 12px;
     }
 
+    .menu-toggle {
+      display: inline-flex;
+    }
+
+    .menu-panel {
+      display: none;
+      max-height: calc(100dvh - 56px);
+      overflow-y: auto;
+    }
+
+    .menu-panel.terbuka {
+      display: block;
+    }
+
     .nav {
       padding: 8px;
     }
@@ -509,7 +523,9 @@
     }
 
     .aku {
+      margin-left: 0;
       padding: 10px 12px 12px;
+      border-top: 1px solid var(--line);
     }
   }
 

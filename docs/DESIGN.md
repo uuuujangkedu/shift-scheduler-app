@@ -12,7 +12,7 @@ Halaman Jadwal mengikuti rancangan Slate Dark ketika tema gelap aktif. Bagian in
 
 - **Warna:** latar `#0F172A`, permukaan `#1E293B`, garis `#334155`, aksen `#38BDF8` dan tombol utama `#0369A1`, teks `#F8FAFC`, teks pendukung `#94A3B8`.
 - **Sudut:** kartu, input, dan panel 10 px; kontrol kecil 8 px; pil hanya untuk status, pilihan tampilan, dan navigasi bulan.
-- **Bilah atas:** menempel saat halaman menggulir. Latar sedikit tembus dengan blur hanya pada bilah atas agar navigasi tetap terbaca di atas jadwal. Merek menuju `/jadwal`, dan saat sudah di sana mengembalikan bulan berjalan. Ikon profil menuju Profil; tombol **Menu** membuka seluruh navigasi dan akun.
+- **Bilah atas:** menempel saat halaman menggulir. Latar sedikit tembus dengan blur hanya pada bilah atas agar navigasi tetap terbaca di atas jadwal. Merek menuju `/jadwal`, dan saat sudah di sana mengembalikan bulan berjalan. Navigasi tampil sebagai baris tetap di desktop; ikon profil menuju Profil dan tombol **Menu** membuka navigasi pada layar sempit.
 - **Halaman:** gulir vertikal milik halaman, bukan cangkang berukuran tetap. Tabel sendiri boleh menggulir mendatar di layar sempit; kolom tanggal tetap terlihat.
 - **Ringkasan:** kartu ringkasan tetap tampil saat pengguna melihat bulan lain. Status shift memakai teks, chip, dan progres waktu agar warna bukan satu-satunya penanda.
 - **Ikon:** hanya dipakai pada tindakan atau informasi yang lebih cepat dipindai, yaitu profil, jam, tukar shift, dan pengajuan absen.
@@ -88,7 +88,7 @@ import '../app.css';
 - Jarak: skala 4 / 8 / 12 / 16 / 24 / 32 px.
 - Sudut mengikuti token `--r` (10 px), `--r-kecil` (8 px), dan `--r-pil` untuk status atau kontrol pilihan. Pemisah tetap garis 1 px, tanpa bayangan dekoratif.
 - **Bilah atas:** "Jadwal Shift" di kiri; profil dan Menu di kanan. Bilah menempel dan menjadi satu-satunya elemen yang memakai blur.
-- **Navigasi:** berada dalam panel Menu untuk desktop dan HP. "Riwayat" dan "Kelola" hanya muncul untuk peran yang berhak.
+- **Navigasi:** tampil di bawah bilah atas pada desktop dan berada dalam panel Menu pada HP. "Riwayat" dan "Kelola" hanya muncul untuk peran yang berhak.
 - Area sentuh minimal 44 px tingginya di HP.
 - Fokus keyboard: garis 2 px `--accent`, tidak pernah dihilangkan.
 - `<html lang="id">`, `<meta name="theme-color">`, `@media print` untuk tampilan Tabel.
