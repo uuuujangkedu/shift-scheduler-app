@@ -71,9 +71,6 @@
 
   const banner = $derived.by((): ShiftTerdekat | undefined => {
     if (!jadwal || !saya) return undefined;
-    // Banner hanya benar bila bulan yang dimuat adalah bulan berjalan.
-    if (tahun !== Number(ini.slice(0, 4)) || bulan !== Number(ini.slice(5, 7))) return undefined;
-    // ponytail: batas = akhir bulan yang dimuat; bila shift berikutnya jatuh bulan depan, banner kosong.
     return shiftBerikutnya(
       (t) => jadwal!.sel.get(`${t}|${saya}`)?.status,
       sekarang,
@@ -283,9 +280,7 @@
       <p class="banner">{teksBanner(banner)}</p>
     {/if}
 
-    {#if bulanIni}
-      <KartuRingkasan {peran} {saya} {jadwal} hariIni={ini} {sekarang} {banner} {ringkasan} />
-    {/if}
+    <KartuRingkasan {peran} {saya} {jadwal} hariIni={ini} {sekarang} {banner} {ringkasan} />
 
     <section class="kepala">
       <div class="bulan">
@@ -421,6 +416,9 @@
 
 <style>
   .banner {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     margin: 0;
     padding: 8px 16px;
     background: var(--surface);
@@ -550,7 +548,7 @@
   .papan {
     flex: 1;
     min-height: 0;
-    overflow: auto;
+    overflow: visible;
   }
 
   /* Selalu terlihat: di luar area gulir. */
