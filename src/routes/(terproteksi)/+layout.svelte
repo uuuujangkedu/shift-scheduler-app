@@ -211,7 +211,7 @@
       <a href="/profil" class:aktif={page.url.pathname.startsWith('/profil')} aria-current={page.url.pathname.startsWith('/profil') ? 'page' : undefined}>Profil</a>
     </nav>
 
-    <main class="isi">
+    <main class:jadwal={page.url.pathname.startsWith('/jadwal')} class="isi">
       {@render children()}
     </main>
   </div>
@@ -232,6 +232,10 @@
     display: flex;
     flex-direction: column;
     overflow: auto;
+  }
+
+  .isi.jadwal {
+    overflow: hidden;
   }
 
   .bilah {
