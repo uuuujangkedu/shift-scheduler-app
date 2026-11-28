@@ -6,6 +6,7 @@
   import KalenderJadwal from '$lib/komponen/KalenderJadwal.svelte';
   import KartuRingkasan from '$lib/komponen/KartuRingkasan.svelte';
   import PilihanTampilan from '$lib/komponen/PilihanTampilan.svelte';
+  import RingkasanMenu from '$lib/komponen/RingkasanMenu.svelte';
   import TabelJadwal from '$lib/komponen/TabelJadwal.svelte';
   import { muatRingkasanDashboard, type RingkasanDashboard } from '$lib/ringkasan';
   import {
@@ -289,14 +290,7 @@
   });
 </script>
 
-{#if galat}
-  <p class="pesan">
-    {galat}
-    <button onclick={muat}>Coba lagi</button>
-  </p>
-{:else if memuat}
-  <p class="pesan">Memuat...</p>
-{:else if jadwal}
+{#snippet ringkasanTerkini()}
   {#if banner}
     <p class="banner">
       <svg class="ikon-jam" viewBox="0 0 24 24" aria-hidden="true">
@@ -318,6 +312,21 @@
       {ringkasan}
     />
   {/if}
+{/snippet}
+
+<RingkasanMenu isi={ringkasanTerkini} />
+
+{#if galat}
+  <p class="pesan">
+    {galat}
+    <button onclick={muat}>Coba lagi</button>
+  </p>
+{:else if memuat}
+  <p class="pesan">Memuat...</p>
+{:else if jadwal}
+  <div class="ringkasan-halaman">
+    {@render ringkasanTerkini()}
+  </div>
 
   <section class="kontrol" aria-label="Bulan dan tampilan">
     <div class="bulan">
@@ -475,6 +484,12 @@
     color: var(--ink);
     font-weight: 600;
     font-size: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .ringkasan-halaman {
+      display: none;
+    }
   }
 
   .ikon-jam {
