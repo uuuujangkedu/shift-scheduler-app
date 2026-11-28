@@ -17,6 +17,7 @@
   let saya = $state('');
   let sapaan = $state('Selamat datang');
   let jumlahTukarPending = $state(0);
+  let menuTerbuka = $state(false);
 
   async function muatTukarPending() {
     if (peran !== 'admin' && peran !== 'supervisor') {
@@ -192,7 +193,17 @@
       </span>
     </header>
 
-    <nav class="nav" aria-label="Navigasi utama">
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-expanded={menuTerbuka}
+      aria-controls="navigasi-utama"
+      onclick={() => (menuTerbuka = !menuTerbuka)}
+    >
+      Menu
+    </button>
+
+    <nav id="navigasi-utama" class:terbuka={menuTerbuka} class="nav" aria-label="Navigasi utama">
       <a href="/jadwal" class:aktif={page.url.pathname.startsWith('/jadwal')} aria-current={page.url.pathname.startsWith('/jadwal') ? 'page' : undefined}>Jadwal</a>
       <a href="/tukar" class:aktif={page.url.pathname.startsWith('/tukar')} aria-current={page.url.pathname.startsWith('/tukar') ? 'page' : undefined}>
         {peran === 'karyawan' ? 'Ajukan Tukar' : 'Persetujuan Tukar'}
@@ -299,6 +310,10 @@
     padding: 4px;
   }
 
+  .menu-toggle {
+    display: none;
+  }
+
   .nav {
     display: flex;
     flex-shrink: 0;
@@ -354,8 +369,27 @@
       padding: 8px 12px;
     }
 
+    .menu-toggle {
+      display: block;
+      width: calc(100% - 24px);
+      margin: 0 12px 8px;
+      border: 1px solid var(--control);
+      border-radius: 3px;
+      background: var(--surface);
+      color: var(--ink);
+      text-align: left;
+      padding: 0 12px;
+    }
+
     .nav {
+      display: none;
       padding: 0 8px;
+    }
+
+    .nav.terbuka {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
     }
 
     .nav a {
