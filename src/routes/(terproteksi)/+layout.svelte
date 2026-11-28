@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { onMount, setContext, type Snippet } from 'svelte';
+  import { onMount } from 'svelte';
   import Pemberitahuan from '$lib/komponen/Pemberitahuan.svelte';
   import TombolTema from '$lib/komponen/TombolTema.svelte';
   import { catatAktivitas, hapusAktivitas, sudahKedaluwarsa } from '$lib/sesi';
@@ -19,9 +19,6 @@
   let jumlahTukarPending = $state(0);
   let menuTerbuka = $state(false);
   let atasEl = $state<HTMLElement>();
-  let ringkasanMobile = $state<Snippet | null>(null);
-
-  setContext('ringkasan-mobile', (isi: Snippet | null) => (ringkasanMobile = isi));
 
   // Tinggi bilah atas untuk header tabel/hari yang menempel di bawahnya.
   $effect(() => {
@@ -258,12 +255,6 @@
           <a href="/profil" class:aktif={page.url.pathname.startsWith('/profil')} aria-current={page.url.pathname.startsWith('/profil') ? 'page' : undefined}>Profil</a>
         </nav>
 
-        {#if ringkasanMobile}
-          <div class="ringkasan-mobile">
-            {@render ringkasanMobile()}
-          </div>
-        {/if}
-
         <div class="aku">
           <TombolTema />
           <Pemberitahuan {saya} />
@@ -448,10 +439,6 @@
     color: var(--muted);
   }
 
-  .ringkasan-mobile {
-    display: none;
-  }
-
   .identitas {
     display: inline-flex;
     flex-wrap: wrap;
@@ -523,10 +510,6 @@
     }
 
     .menu-panel.terbuka {
-      display: block;
-    }
-
-    .ringkasan-mobile {
       display: block;
     }
 

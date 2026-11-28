@@ -6,7 +6,6 @@
   import KalenderJadwal from '$lib/komponen/KalenderJadwal.svelte';
   import KartuRingkasan from '$lib/komponen/KartuRingkasan.svelte';
   import PilihanTampilan from '$lib/komponen/PilihanTampilan.svelte';
-  import RingkasanMenu from '$lib/komponen/RingkasanMenu.svelte';
   import TabelJadwal from '$lib/komponen/TabelJadwal.svelte';
   import { muatRingkasanDashboard, type RingkasanDashboard } from '$lib/ringkasan';
   import {
@@ -314,8 +313,6 @@
   {/if}
 {/snippet}
 
-<RingkasanMenu isi={ringkasanTerkini} />
-
 {#if galat}
   <p class="pesan">
     {galat}
@@ -324,9 +321,7 @@
 {:else if memuat}
   <p class="pesan">Memuat...</p>
 {:else if jadwal}
-  <div class="ringkasan-halaman">
-    {@render ringkasanTerkini()}
-  </div>
+  {@render ringkasanTerkini()}
 
   <section class="kontrol" aria-label="Bulan dan tampilan">
     <div class="bulan">
@@ -484,12 +479,6 @@
     color: var(--ink);
     font-weight: 600;
     font-size: 14px;
-  }
-
-  @media (max-width: 640px) {
-    .ringkasan-halaman {
-      display: none;
-    }
   }
 
   .ikon-jam {
