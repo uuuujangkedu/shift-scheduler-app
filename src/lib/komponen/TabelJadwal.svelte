@@ -213,4 +213,32 @@
     margin-left: 2px;
     flex-shrink: 0;
   }
+
+  @media (max-width: 640px) {
+    /*
+     * Saat "Hanya saya" aktif, width: 100% sebelumnya memberi sisa lebar
+     * hampir seluruhnya ke kolom Tanggal. Semua kolom dibuat sama agar papan
+     * tetap padat dan konsisten dengan tampilan banyak nama.
+     */
+    table {
+      width: max-content;
+      min-width: 100%;
+    }
+
+    .kolom-tanggal,
+    th.nama,
+    td {
+      width: 6rem;
+      min-width: 6rem;
+    }
+
+    .kolom-tanggal {
+      white-space: normal;
+    }
+
+    .badge-ini {
+      margin-left: 0;
+      margin-top: 3px;
+    }
+  }
 </style>
