@@ -29,7 +29,8 @@
     border-bottom: 1px solid var(--line);
     background: var(--bg);
     position: sticky;
-    top: 0;
+    /* Menempel di bawah bilah atas, bukan di baliknya. */
+    top: var(--tinggi-atas, 0px);
     z-index: 10;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;

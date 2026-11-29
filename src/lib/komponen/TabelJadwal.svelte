@@ -195,12 +195,12 @@
 
   /* Sel yang jadwalnya diubah manual (sumber != rotasi) */
   td.override {
-    background: color-mix(in srgb, var(--surface) 88%, #d97706 12%);
+    background: color-mix(in srgb, var(--surface) 88%, var(--amber) 12%);
     position: relative;
   }
 
   tbody tr.ini > td.override {
-    background: color-mix(in srgb, var(--ini-bg) 80%, #d97706 20%);
+    background: color-mix(in srgb, var(--ini-bg) 80%, var(--amber) 20%);
   }
 
   .titik-ubah {
@@ -208,7 +208,7 @@
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: #d97706;
+    background: var(--amber);
     vertical-align: super;
     margin-left: 2px;
     flex-shrink: 0;

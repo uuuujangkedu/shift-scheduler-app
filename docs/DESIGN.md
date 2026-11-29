@@ -11,9 +11,10 @@ Uji untuk setiap elemen: *apakah ini membantu orang membaca atau mengubah jadwal
 Halaman Jadwal mengikuti rancangan Slate Dark ketika tema gelap aktif. Bagian ini menggantikan aturan yang bertentangan di dokumen ini, khususnya batas sudut 4 px, larangan ikon, dan larangan efek kaca.
 
 - **Warna:** latar `#0F172A`, permukaan `#1E293B`, garis `#334155`, aksen `#38BDF8` dan tombol utama `#0369A1`, teks `#F8FAFC`, teks pendukung `#94A3B8`.
+- **Amber:** `#FBBF24` (gelap) dan `#B45309` (terang), hanya untuk informasi penting: jumlah persetujuan menunggu, jadwal yang diubah manual, dan peringatan kurang orang. Merah tetap khusus galat.
 - **Sudut:** kartu, input, dan panel 10 px; kontrol kecil 8 px; pil hanya untuk status, pilihan tampilan, dan navigasi bulan.
 - **Bilah atas:** menempel saat halaman menggulir. Latar sedikit tembus dengan blur hanya pada bilah atas agar navigasi tetap terbaca di atas jadwal. Merek menuju `/jadwal`, dan saat sudah di sana mengembalikan bulan berjalan. Navigasi tampil sebagai baris tetap di desktop; ikon profil menuju Profil dan tombol **Menu** membuka navigasi pada layar sempit.
-- **Halaman:** gulir vertikal milik halaman, bukan cangkang berukuran tetap. Tabel sendiri boleh menggulir mendatar di layar sempit; kolom tanggal tetap terlihat.
+- **Halaman:** gulir vertikal milik halaman, bukan cangkang berukuran tetap. Tabel sendiri boleh menggulir mendatar di layar sempit; kolom tanggal tetap terlihat. Sub-navigasi Kelola menempel di bawah bilah atas.
 - **Ringkasan:** kartu ringkasan tetap tampil saat pengguna melihat bulan lain, termasuk di HP. Status shift memakai teks, chip, dan progres waktu agar warna bukan satu-satunya penanda. Panel Menu khusus untuk navigasi dan akun.
 - **Ikon:** hanya dipakai pada tindakan atau informasi yang lebih cepat dipindai, yaitu profil, jam, tukar shift, dan pengajuan absen.
 

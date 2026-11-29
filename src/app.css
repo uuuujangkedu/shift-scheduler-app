@@ -11,6 +11,10 @@
   --accent-soft: rgb(10 90 140 / 0.08);
   --accent-line: rgb(10 90 140 / 0.28);
   --danger: #A32121;
+  /* Amber: penanda informasi penting (menunggu, jadwal diubah manual, kurang orang). */
+  --amber: #B45309;
+  --amber-soft: rgb(180 83 9 / 0.12);
+  --amber-line: rgb(180 83 9 / 0.3);
 
   --pagi-bg: #F7DE94;
   --pagi-ink: #3B2A00;
@@ -47,6 +51,9 @@
   --accent-soft: rgb(56 189 248 / 0.12);
   --accent-line: rgb(56 189 248 / 0.32);
   --danger: #F87171;
+  --amber: #FBBF24;
+  --amber-soft: rgb(251 191 36 / 0.14);
+  --amber-line: rgb(251 191 36 / 0.34);
 
   --pagi-bg: #422006;
   --pagi-ink: #FBBF24;
@@ -78,6 +85,9 @@
     --accent-soft: rgb(56 189 248 / 0.12);
     --accent-line: rgb(56 189 248 / 0.32);
     --danger: #F87171;
+    --amber: #FBBF24;
+    --amber-soft: rgb(251 191 36 / 0.14);
+    --amber-line: rgb(251 191 36 / 0.34);
 
     --pagi-bg: #422006;
     --pagi-ink: #FBBF24;

@@ -146,7 +146,7 @@
   }
 
   li.override {
-    background: color-mix(in srgb, transparent 85%, #d97706 15%);
+    background: var(--amber-soft);
     border-radius: 3px;
   }
 
@@ -155,7 +155,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #d97706;
+    background: var(--amber);
     flex-shrink: 0;
     margin-left: auto;
   }

@@ -425,8 +425,8 @@
     font-weight: 600;
     padding: 2px 6px;
     border-radius: var(--r-pil);
-    background: color-mix(in srgb, var(--danger) 15%, transparent);
-    color: var(--danger);
+    background: var(--amber-soft);
+    color: var(--amber);
   }
 
   .aksi-kartu {

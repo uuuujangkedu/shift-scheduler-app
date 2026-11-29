@@ -483,7 +483,7 @@
     padding: 0 5px;
     margin-left: 6px;
     border-radius: var(--r-pil);
-    background: var(--danger);
+    background: var(--amber);
     color: var(--bg);
     font-size: 11px;
     font-weight: 700;
