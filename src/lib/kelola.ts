@@ -6,8 +6,8 @@ export type Peran = string;
 export type { Pengguna, SubPeran } from './kelola-types';
 export { saranUsername } from './kelola-util';
 
-/** Peran sistem yang tidak bisa dihapus dari UI */
-export const PERAN_SISTEM = ['admin', 'supervisor', 'karyawan'];
+/** Peran yang dikenali sistem; selaras dengan enum `peran` di basis data. */
+export const PERAN: string[] = ['admin', 'supervisor', 'karyawan'];
 
 const KOLOM = 'id, username, nama, peran, sub_peran, ikut_rotasi, aktif';
 
@@ -20,28 +20,6 @@ export async function daftarPengguna(): Promise<Pengguna[]> {
 
   if (error) throw new Error(error.message);
   return (data ?? []) as Pengguna[];
-}
-
-/** Daftar pilihan peran dari DB */
-export async function daftarPeran(): Promise<string[]> {
-  const { data, error } = await supabase
-    .from('peran_pilihan')
-    .select('nama')
-    .order('nama');
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((r) => r.nama as string);
-}
-
-/** Tambah nilai peran baru (lewat fungsi DB) */
-export async function tambahPeran(nama: string): Promise<void> {
-  const { error } = await supabase.rpc('tambah_peran', { p_nama: nama });
-  if (error) throw new Error(error.message);
-}
-
-/** Hapus nilai peran (lewat fungsi DB) */
-export async function hapusPeran(nama: string): Promise<void> {
-  const { error } = await supabase.rpc('hapus_peran', { p_nama: nama });
-  if (error) throw new Error(error.message);
 }
 
 /** Daftar pilihan sub peran dari DB */

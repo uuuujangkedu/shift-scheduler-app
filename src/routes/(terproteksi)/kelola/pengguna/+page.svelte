@@ -5,24 +5,20 @@
   import {
     buatPengguna,
     daftarPengguna,
-    daftarPeran,
     daftarSubPeran,
     hapusPengguna,
-    tambahPeran,
-    hapusPeran,
     tambahSubPeran,
     hapusSubPeran,
     resetSandi,
     saranUsername,
     ubahAktif,
     ubahPengguna,
-    PERAN_SISTEM,
+    PERAN,
     type Pengguna
   } from '$lib/kelola';
 
   let saya     = $state('');
   let pengguna = $state<Pengguna[]>([]);
-  let daftarP  = $state<string[]>([]);
   let daftarSP = $state<string[]>([]);
   let memuat   = $state(true);
   let galat    = $state('');
@@ -60,7 +56,7 @@
   let mereset = $state(false);
   let galatReset = $state('');
 
-  // ---- Dialog konfirmasi status / hapus peran ----
+  // ---- Dialog konfirmasi status / hapus sub peran ----
   let konfirmasi: {
     judul: string;
     pesan: string;
@@ -69,12 +65,6 @@
     aksi: () => Promise<void>;
   } | null = $state(null);
   let memprosesKonfirmasi = $state(false);
-
-  // ---- Dialog kelola peran ----
-  let dialogPeran = $state(false);
-  let inputPeranBaru = $state('');
-  let memuatPeran = $state(false);
-  let galatPeran  = $state('');
 
   // ---- Dialog kelola sub peran ----
   let dialogSubPeran = $state(false);
@@ -99,15 +89,13 @@
     memuat = true;
     galat  = '';
     try {
-      const [uRes, pList, prList, spList] = await Promise.all([
+      const [uRes, pList, spList] = await Promise.all([
         supabase.auth.getUser(),
         daftarPengguna(),
-        daftarPeran(),
         daftarSubPeran()
       ]);
       saya = uRes.data.user?.id ?? '';
       pengguna = pList;
-      daftarP = prList;
       daftarSP = spList;
     } catch {
       galat = 'Gagal memuat data. Coba lagi.';
@@ -246,41 +234,6 @@
     mereset = false;
   }
 
-  // ---- Kelola Peran ----
-  async function kirimTambahPeran() {
-    const val = inputPeranBaru.trim().toLowerCase();
-    if (!val || val.length < 2) { galatPeran = 'Nama peran minimal 2 karakter.'; return; }
-    memuatPeran = true; galatPeran = '';
-    try {
-      await tambahPeran(val);
-      inputPeranBaru = '';
-      daftarP = await daftarPeran();
-    } catch (err) {
-      galatPeran = err instanceof Error ? err.message : 'Gagal menambah peran.';
-    }
-    memuatPeran = false;
-  }
-
-  function mintaHapusPeran(namaPeran: string) {
-    konfirmasi = {
-      judul: 'Hapus peran?',
-      pesan: `Peran "${namaPeran}" akan dihapus dari daftar pilihan.`,
-      label: 'Hapus',
-      bahaya: true,
-      aksi: async () => {
-        memuatPeran = true;
-        galatPeran = '';
-        try {
-          await hapusPeran(namaPeran);
-          daftarP = await daftarPeran();
-        } catch (err) {
-          galatPeran = err instanceof Error ? err.message : 'Gagal menghapus peran.';
-        }
-        memuatPeran = false;
-      }
-    };
-  }
-
   // ---- Kelola Sub Peran ----
   async function kirimTambahSP() {
     const val = inputSubPeranBaru.trim().toLowerCase();
@@ -353,7 +306,7 @@
     <label>
       Peran
       <select bind:value={peran}>
-        {#each daftarP as p (p)}
+        {#each PERAN as p (p)}
           <option value={p}>{kapital(p)}</option>
         {/each}
       </select>
@@ -386,7 +339,6 @@
   <div class="daftar-header">
     <h3>Daftar pengguna ({tampil.length})</h3>
     <div class="aksi-kelola">
-      <button class="sekunder" onclick={() => { dialogPeran = true; galatPeran = ''; inputPeranBaru = ''; }}>Kelola peran</button>
       <button class="sekunder" onclick={() => { dialogSubPeran = true; galatSP = ''; inputSubPeranBaru = ''; }}>Kelola sub peran</button>
     </div>
   </div>
@@ -395,7 +347,7 @@
     <input bind:value={cari} placeholder="Cari nama/username" />
     <select bind:value={filterPeran}>
       <option value="semua">Semua peran</option>
-      {#each daftarP as p (p)}<option value={p}>{kapital(p)}</option>{/each}
+      {#each PERAN as p (p)}<option value={p}>{kapital(p)}</option>{/each}
     </select>
     <select bind:value={filterSubPeran}>
       <option value="semua">Semua sub peran</option>
@@ -466,7 +418,7 @@
         <label>
           Peran
           <select bind:value={edit.peran}>
-            {#each daftarP as p (p)}<option value={p}>{kapital(p)}</option>{/each}
+            {#each PERAN as p (p)}<option value={p}>{kapital(p)}</option>{/each}
           </select>
         </label>
         <label>
@@ -553,37 +505,6 @@
           <button type="button" class="sekunder" onclick={() => (sandiTarget = null)} disabled={mereset}>Batal</button>
         </div>
       </form>
-    </dialog>
-  </div>
-{/if}
-
-<!-- ============================================================ -->
-<!-- Dialog: Kelola Peran                                         -->
-<!-- ============================================================ -->
-{#if dialogPeran}
-  <div class="overlay" role="presentation" onclick={() => (dialogPeran = false)}>
-    <dialog open onclick={(e) => e.stopPropagation()}>
-      <h3>Kelola peran</h3>
-      {#if galatPeran}<p class="galat">{galatPeran}</p>{/if}
-      <ul class="daftar-kelola">
-        {#each daftarP as p (p)}
-          <li>
-            <span>{kapital(p)}</span>
-            {#if !PERAN_SISTEM.includes(p)}
-              <button type="button" class="hapus" onclick={() => mintaHapusPeran(p)} disabled={memuatPeran}>Hapus</button>
-            {:else}
-              <span class="label-sistem">Sistem</span>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-      <div class="tambah-baris">
-        <input bind:value={inputPeranBaru} placeholder="Nama peran baru" disabled={memuatPeran} />
-        <button type="button" onclick={kirimTambahPeran} disabled={memuatPeran || !inputPeranBaru.trim()}>
-          {memuatPeran ? '...' : 'Tambah'}
-        </button>
-      </div>
-      <button type="button" class="sekunder tutup" onclick={() => (dialogPeran = false)}>Tutup</button>
     </dialog>
   </div>
 {/if}
@@ -898,7 +819,7 @@
     gap: 8px;
   }
 
-  /* ---- Dialog kelola peran/sub peran ---- */
+  /* ---- Dialog kelola sub peran ---- */
   .daftar-kelola {
     list-style: none;
     margin: 0;
@@ -917,14 +838,6 @@
     border: 1px solid var(--line);
     border-radius: 3px;
     background: var(--bg);
-  }
-
-  .label-sistem {
-    font-size: 11px;
-    color: var(--muted);
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    padding: 2px 6px;
   }
 
   .tambah-baris {

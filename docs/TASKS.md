@@ -110,6 +110,8 @@ npx supabase link --project-ref <PROJECT_REF>
   - Terverifikasi: `npm run check`, `npm test`, dan `npm run build` lulus; pratinjau desktop dan mobile tidak memiliki gulir horizontal halaman.
 - [x] **Perbaikan (29 Nov 2026): galat "username is ambiguous" saat menyimpan profil.**
   - `perbarui_profil` mengembalikan `table (nama text, username text)`, sehingga `username` di klausa `where` bisa berarti kolom `profiles` atau parameter keluaran. Migrasi `0025_perbaiki_ambigu_username.sql` memberi alias tabel pada semua rujukan kolom dan sudah diterapkan ke production.
+- [x] **Perbaikan (29 Nov 2026): hapus fitur Kelola → Pengguna → Kelola peran.**
+  - Peran tambahan hanya masuk daftar pilihan dan tidak pernah bisa dipakai: `profiles.peran` tetap enum tiga nilai dan Edge Function menolak peran lain. Dialog, RPC, dan tabel `peran_pilihan` dihapus; pilihan peran kini memakai daftar tetap `PERAN`. Kelola sub peran tetap ada. Migrasi `0026_hapus_kelola_peran.sql` sudah diterapkan ke production.
 
 ## Aturan umum tiap langkah
 
