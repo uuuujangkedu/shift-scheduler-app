@@ -108,6 +108,8 @@ npx supabase link --project-ref <PROJECT_REF>
   - Slate Dark untuk tema gelap, bilah atas sticky dengan Menu dan profil, ringkasan shift hari ini, kontrol bulan terpadu, filter satu baris, lencana Hari Ini, dan legenda bertitik.
   - Jadwal bulan berjalan dimuat terpisah agar banner dan ringkasan tetap benar ketika melihat bulan lain. Cangkang gulir tetap dihapus, sehingga halaman menggulir penuh dan tabel hanya menggulir mendatar di HP.
   - Terverifikasi: `npm run check`, `npm test`, dan `npm run build` lulus; pratinjau desktop dan mobile tidak memiliki gulir horizontal halaman.
+- [x] **Perbaikan (29 Nov 2026): galat "username is ambiguous" saat menyimpan profil.**
+  - `perbarui_profil` mengembalikan `table (nama text, username text)`, sehingga `username` di klausa `where` bisa berarti kolom `profiles` atau parameter keluaran. Migrasi `0025_perbaiki_ambigu_username.sql` memberi alias tabel pada semua rujukan kolom dan sudah diterapkan ke production.
 
 ## Aturan umum tiap langkah
 
