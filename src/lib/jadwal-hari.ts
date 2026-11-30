@@ -114,6 +114,22 @@ export function shiftBerikutnya(
   return sedang?.hasil ?? berikut?.hasil;
 }
 
+/**
+ * Persen shift yang sedang berjalan (0–100), atau null bila tidak ada shift berjalan.
+ * `b` adalah hasil `shiftBerikutnya`, sehingga bagian malam setelah tengah malam
+ * (00:00–08:00) tetap terhitung sebagai shift yang sama.
+ */
+export function progresShift(
+  b: ShiftTerdekat | undefined,
+  sekarang: { tanggal: string; jam: number; menit: number }
+): number | null {
+  if (!b || !b.sedang) return null;
+  const awalHari = b.tanggal === sekarang.tanggal ? 0 : -1440;
+  const awal = awalHari + MULAI[b.status];
+  const kini = sekarang.jam * 60 + sekarang.menit;
+  return Math.min(100, Math.max(0, Math.round(((kini - awal) / PANJANG) * 100)));
+}
+
 const KERJA: ReadonlySet<Status> = new Set(['pagi', 'malam']);
 
 /**

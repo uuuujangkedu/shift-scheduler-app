@@ -114,6 +114,8 @@ npx supabase link --project-ref <PROJECT_REF>
   - Peran tambahan hanya masuk daftar pilihan dan tidak pernah bisa dipakai: `profiles.peran` tetap enum tiga nilai dan Edge Function menolak peran lain. Dialog, RPC, dan tabel `peran_pilihan` dihapus; pilihan peran kini memakai daftar tetap `PERAN`. Kelola sub peran tetap ada. Migrasi `0026_hapus_kelola_peran.sql` sudah diterapkan ke production.
 - [x] **Perubahan (29 Nov 2026): rekan tukar shift harus sesub peran.**
   - `cariRekanTersedia` menyaring kandidat dengan `sub_peran` yang sama persis; `ajukan_tukar` menolak di server bila berbeda. Sub peran kosong hanya bertukar dengan yang kosong. Migrasi `0027_tukar_sub_peran_sama.sql`.
+- [x] **Perbaikan (1 Des 2026): progres shift malam dan banner di awal bulan.**
+  - `muatBulan` memuat sehari sebelum dan sesudah bulan, sehingga shift malam tanggal terakhir bulan sebelumnya tetap terbaca pada tanggal 1. Progres kartu kini memakai shift yang benar-benar berjalan (`progresShift`), jadi pukul 00:00–08:00 tidak lagi 0%. Banner juga bisa melihat shift pada tanggal 1 dan shift awal bulan berikutnya.
 
 ## Aturan umum tiap langkah
 

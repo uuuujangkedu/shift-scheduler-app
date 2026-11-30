@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cakupanHari, hitungBerturut, kelompokHari, saringKolom, shiftBerikutnya } from './jadwal-hari.ts';
+import { cakupanHari, hitungBerturut, kelompokHari, progresShift, saringKolom, shiftBerikutnya } from './jadwal-hari.ts';
+import type { ShiftTerdekat } from './jadwal-hari.ts';
 import type { Kolom, Sel, Status } from './jadwal';
 
 const kolom = (id: string): Kolom => ({ id, nama: id, grup: 'Grup A' });
@@ -115,6 +116,35 @@ test('shiftBerikutnya: pagi hari ini atau besok', () => {
   const jalan = shiftBerikutnya(peta, { tanggal: '2026-11-14', jam: 9, menit: 0 }, '2026-11-30');
   assert.equal(jalan?.sedang, true);
   assert.equal(jalan?.selesai, '20:00');
+});
+
+test('progresShift: malam berlanjut melewati tengah malam', () => {
+  const malam: ShiftTerdekat = {
+    status: 'malam',
+    tanggal: '2026-11-30',
+    mulai: '20:00',
+    selesai: '08:00',
+    sedang: true
+  };
+
+  assert.equal(progresShift(malam, { tanggal: '2026-11-30', jam: 20, menit: 0 }), 0);
+  assert.equal(progresShift(malam, { tanggal: '2026-11-30', jam: 21, menit: 0 }), 8);
+  assert.equal(progresShift(malam, { tanggal: '2026-12-01', jam: 4, menit: 14 }), 69);
+  assert.equal(progresShift(malam, { tanggal: '2026-12-01', jam: 8, menit: 0 }), 100);
+
+  assert.equal(progresShift({ ...malam, sedang: false }, { tanggal: '2026-11-30', jam: 15, menit: 0 }), null);
+  assert.equal(progresShift(undefined, { tanggal: '2026-11-30', jam: 15, menit: 0 }), null);
+});
+
+test('progresShift: pagi dalam hari yang sama', () => {
+  const pagi: ShiftTerdekat = {
+    status: 'pagi',
+    tanggal: '2026-12-01',
+    mulai: '08:00',
+    selesai: '20:00',
+    sedang: true
+  };
+  assert.equal(progresShift(pagi, { tanggal: '2026-12-01', jam: 14, menit: 0 }), 50);
 });
 
 test('hitungBerturut menghitung rangkaian kerja sebelum dan sesudah tanggal', () => {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import Chip from './Chip.svelte';
-  import type { JadwalBulan, Kolom, Status } from '$lib/jadwal';
-  import { kelompokHari, type ShiftTerdekat } from '$lib/jadwal-hari';
+  import type { JadwalBulan, Kolom } from '$lib/jadwal';
+  import { kelompokHari, progresShift, type ShiftTerdekat } from '$lib/jadwal-hari';
   import type { RingkasanDashboard } from '$lib/ringkasan';
   import { tambahHari, tampilTanggal } from '$lib/tanggal';
 
@@ -79,18 +79,16 @@
     return 'Belum terjadwal';
   }
 
-  /** Persen shift hari ini yang sudah berjalan (0–100), atau null bila bukan shift kerja. */
-  function progresShift(s: Status | undefined): number | null {
-    if (s !== 'pagi' && s !== 'malam') return null;
-    const kini = sekarang.jam * 60 + sekarang.menit;
-    const mulai = s === 'pagi' ? 8 * 60 : 20 * 60;
-    const panjang = 12 * 60;
-    if (kini <= mulai) return 0;
-    if (kini >= mulai + panjang) return 100;
-    return Math.round(((kini - mulai) / panjang) * 100);
-  }
-
-  const progres = $derived(progresShift(statusSaya));
+  /**
+   * Persen shift yang sedang berjalan (0–100), atau null bila hari ini bukan shift kerja.
+   * Shift malam berlangsung 20:00–08:00, jadi bagian setelah tengah malam tetap terhitung.
+   */
+  const progres = $derived.by((): number | null => {
+    if (statusSaya !== 'pagi' && statusSaya !== 'malam') return null;
+    // Hanya hitung bila shift yang berjalan memang shift yang ditampilkan.
+    const berjalan = banner?.sedang && banner.status === statusSaya ? banner : undefined;
+    return progresShift(berjalan, sekarang) ?? 0;
+  });
 
   function teksTukarTerakhir(t: { status: string; disetujui_rekan: boolean } | null): string {
     if (!t) return '';

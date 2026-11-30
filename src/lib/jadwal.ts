@@ -1,4 +1,4 @@
-import { akhirBulan } from './tanggal';
+import { akhirBulan, tambahHari } from './tanggal';
 import { supabase } from './supabase';
 
 export type Status = 'pagi' | 'malam' | 'off' | 'cuti' | 'izin' | 'sakit';
@@ -62,9 +62,13 @@ type BarisJadwal = { tanggal: string; profile_id: string; status: Status; sumber
 export async function muatBulan(tahun: number, bulan: number): Promise<JadwalBulan> {
   const awal = `${tahun}-${String(bulan).padStart(2, '0')}-01`;
   const akhir = akhirBulan(tahun, bulan);
+  // Sertakan sehari sebelum dan sesudah bulan: shift malam melewati tengah malam,
+  // dan shift malam tanggal terakhir bulan sebelumnya masih berjalan pada tanggal 1.
+  const awalRentang = tambahHari(awal, -1);
+  const akhirRentang = tambahHari(akhir, 1);
 
   const [jadwal, profil, anggota, aturan] = await Promise.all([
-    supabase.rpc('jadwal_rentang', { p_dari: awal, p_sampai: akhir }),
+    supabase.rpc('jadwal_rentang', { p_dari: awalRentang, p_sampai: akhirRentang }),
     supabase.from('profiles').select('id, nama').eq('aktif', true),
     supabase.from('anggota_grup').select('profile_id, grup_rotasi ( nama )'),
     supabase.from('aturan').select('kunci, nilai').in('kunci', ['min_per_shift', 'maks_shift_berturut'])
@@ -77,7 +81,7 @@ export async function muatBulan(tahun: number, bulan: number): Promise<JadwalBul
   const adaBaris = new Set<string>();
   for (const j of (jadwal.data ?? []) as BarisJadwal[]) {
     sel.set(`${j.tanggal}|${j.profile_id}`, { status: j.status, sumber: j.sumber });
-    adaBaris.add(j.profile_id);
+    if (j.tanggal >= awal && j.tanggal <= akhir) adaBaris.add(j.profile_id);
   }
 
   const grupPer = new Map<string, string>();

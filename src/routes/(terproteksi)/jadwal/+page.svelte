@@ -75,10 +75,11 @@
   const banner = $derived.by((): ShiftTerdekat | undefined => {
     if (!jadwalHari || !saya) return undefined;
     // Banner memakai jadwal bulan berjalan, bukan bulan yang sedang dilihat.
+    // Batas diberi satu hari ekstra agar shift malam tanggal terakhir bulan terbaca.
     return shiftBerikutnya(
       (t) => jadwalHari!.sel.get(`${t}|${saya}`)?.status,
       sekarang,
-      akhirBulan(Number(ini.slice(0, 4)), Number(ini.slice(5, 7)))
+      tambahHari(akhirBulan(Number(ini.slice(0, 4)), Number(ini.slice(5, 7))), 1)
     );
   });
 
