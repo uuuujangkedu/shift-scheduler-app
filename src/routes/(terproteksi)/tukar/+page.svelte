@@ -265,7 +265,7 @@
     {:else if t1 && tidakAdaRekan}
       <p class="pesan-kecil galat-kecil">
         Tidak ada rekan yang bisa tukar pada tanggal ini.<br />
-        (Rekan harus punya shift berlawanan: {rekanTersedia.length === 0 ? '—' : ''})
+        Rekan harus punya shift berlawanan dan sub peran yang sama dengan Anda.
       </p>
     {:else if t1 && rekanTersedia.length > 0 && !rekanPilihan}
       <div class="daftar-rekan">

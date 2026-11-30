@@ -73,6 +73,7 @@ Pilih bawaan yang aman dan catat bila keputusan akhirnya berbeda.
 | 14 | **Hosting frontend: Vercel atau shared hosting?** Keputusan terkunci menyebut shared hosting; akun Vercel sudah disiapkan | `vercel.json` dipakai (`framework: null`, keluaran `build/`, rewrite SPA); `static/.htaccess` tetap disimpan untuk shared hosting | Pemilik proyek |
 | 15 | **Lama simpan bukti absen** | Tidak dihapus otomatis; penghapusan dilakukan manual oleh admin bila diperlukan | Pemilik proyek, 26 Nov 2026 |
 | 16 | **Jadwal publik** | Nama lengkap dan status shift tujuh hari berjalan (Senin–Minggu) dapat dilihat tanpa login | Pemilik proyek, 26 Nov 2026 |
+| 17 | **Rekan tukar shift** | Hanya antar karyawan dengan `sub_peran` sama persis; sub peran kosong hanya bertukar dengan yang kosong. Ditegakkan di `ajukan_tukar` dan disaring di daftar rekan | Pemilik proyek, 29 Nov 2026 |
 
 ## Catatan
 

@@ -9,22 +9,26 @@ export type RekanTersedia = {
 
 /**
  * Cari karyawan yang bisa diajak tukar pada tanggal tertentu.
- * Aturan: shift pemohon dan rekan harus berlawanan (pagi ↔ malam).
+ * Aturan: shift pemohon dan rekan harus berlawanan (pagi ↔ malam) dan
+ * sub peran keduanya harus sama persis (kosong hanya bertukar dengan kosong).
  */
 export async function cariRekanTersedia(tanggal: string): Promise<RekanTersedia[]> {
   const { data: user } = await supabase.auth.getUser();
   const saya = user.user?.id;
   if (!saya || !tanggal) return [];
 
-  // Ambil jadwal semua karyawan aktif pada tanggal ini sekaligus
-  const { data: baris, error } = await supabase.rpc('jadwal_rentang', {
-    p_dari: tanggal,
-    p_sampai: tanggal
-  });
-  if (error) throw new Error(error.message);
+  // Jadwal semua karyawan pada tanggal ini dan sub peran saya
+  const [jadwal, profilSaya] = await Promise.all([
+    supabase.rpc('jadwal_rentang', { p_dari: tanggal, p_sampai: tanggal }),
+    supabase.from('profiles').select('sub_peran').eq('id', saya).single()
+  ]);
+  if (jadwal.error) throw new Error(jadwal.error.message);
+  if (profilSaya.error) throw new Error(profilSaya.error.message);
+
+  const subSaya = (profilSaya.data?.sub_peran ?? null) as string | null;
 
   type Baris = { profile_id: string; status: string };
-  const rows = (baris ?? []) as Baris[];
+  const rows = (jadwal.data ?? []) as Baris[];
 
   // Shift saya pada tanggal ini
   const barisAku = rows.find((r) => r.profile_id === saya);
@@ -44,20 +48,23 @@ export async function cariRekanTersedia(tanggal: string): Promise<RekanTersedia[
 
   if (idRekan.length === 0) return [];
 
-  // Ambil nama karyawan tersebut
-  const { data: profil } = await supabase
+  // Ambil nama karyawan tersebut, lalu saring sub peran yang sama
+  const { data: profil, error } = await supabase
     .from('profiles')
-    .select('id, nama, peran, aktif')
+    .select('id, nama, sub_peran, peran, aktif')
     .in('id', idRekan)
     .eq('aktif', true)
     .eq('peran', 'karyawan');
+  if (error) throw new Error(error.message);
 
-  return (profil ?? []).map((p) => ({
-    id: p.id,
-    nama: p.nama,
-    shiftSaya,
-    shiftRekan: shiftTarget
-  }));
+  return (profil ?? [])
+    .filter((p) => ((p.sub_peran as string | null) ?? null) === subSaya)
+    .map((p) => ({
+      id: p.id,
+      nama: p.nama,
+      shiftSaya,
+      shiftRekan: shiftTarget
+    }));
 }
 
 export type Tukar = {
