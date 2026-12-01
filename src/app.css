@@ -34,17 +34,6 @@
   --r-kecil: 8px;
   --r-pil: 999px;
 
-  /* Bayangan elevasi (berlaku semua halaman). Multi-layer blur bertingkat
-     agar falloff gradasional halus, minim banding. */
-  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.07), 0 3px 7px rgb(15 23 42 / 0.06),
-    0 8px 18px rgb(15 23 42 / 0.05), 0 18px 40px rgb(15 23 42 / 0.04),
-    0 32px 68px rgb(15 23 42 / 0.025);
-  --shadow-2: 0 2px 4px rgb(15 23 42 / 0.09), 0 5px 12px rgb(15 23 42 / 0.08),
-    0 12px 28px rgb(15 23 42 / 0.065), 0 24px 52px rgb(15 23 42 / 0.05),
-    0 42px 86px rgb(15 23 42 / 0.035);
-  --shadow-bar: 0 1px 2px rgb(15 23 42 / 0.07), 0 3px 9px rgb(15 23 42 / 0.06),
-    0 10px 24px rgb(15 23 42 / 0.045), 0 22px 46px rgb(15 23 42 / 0.03);
-
   /* Baris "hari ini" pada tabel. */
   --ini-bg: #DCE9F2;
 }
@@ -77,17 +66,6 @@
 
   --pagi-dot: #FBBF24;
   --malam-dot: #818CF8;
-
-  /* Bayangan di atas surface gelap perlu opasitas lebih tinggi agar terbaca.
-     Multi-layer blur bertingkat agar falloff gradasional halus. */
-  --shadow-1: 0 1px 3px rgb(0 0 0 / 0.28), 0 4px 10px rgb(0 0 0 / 0.24),
-    0 10px 24px rgb(0 0 0 / 0.18), 0 20px 44px rgb(0 0 0 / 0.13),
-    0 34px 72px rgb(0 0 0 / 0.08);
-  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 6px 14px rgb(0 0 0 / 0.26),
-    0 14px 32px rgb(0 0 0 / 0.2), 0 26px 56px rgb(0 0 0 / 0.15),
-    0 44px 90px rgb(0 0 0 / 0.1);
-  --shadow-bar: 0 1px 3px rgb(0 0 0 / 0.28), 0 4px 11px rgb(0 0 0 / 0.24),
-    0 11px 26px rgb(0 0 0 / 0.17);
 
   /* Baris "hari ini" pada tabel. */
   --ini-bg: #14324A;
@@ -143,17 +121,6 @@
 
     --pagi-dot: #FBBF24;
     --malam-dot: #818CF8;
-
-    /* Bayangan di atas surface gelap perlu opasitas lebih tinggi agar terbaca.
-       Multi-layer blur bertingkat agar falloff gradasional halus. */
-    --shadow-1: 0 1px 3px rgb(0 0 0 / 0.28), 0 4px 10px rgb(0 0 0 / 0.24),
-      0 10px 24px rgb(0 0 0 / 0.18), 0 20px 44px rgb(0 0 0 / 0.13),
-      0 34px 72px rgb(0 0 0 / 0.08);
-    --shadow-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 6px 14px rgb(0 0 0 / 0.26),
-      0 14px 32px rgb(0 0 0 / 0.2), 0 26px 56px rgb(0 0 0 / 0.15),
-      0 44px 90px rgb(0 0 0 / 0.1);
-    --shadow-bar: 0 1px 3px rgb(0 0 0 / 0.28), 0 4px 11px rgb(0 0 0 / 0.24),
-      0 11px 26px rgb(0 0 0 / 0.17);
 
     /* Baris "hari ini" pada tabel. */
     --ini-bg: #14324A;
@@ -247,81 +214,12 @@ a {
 }
 
 /*
- * Elevasi global — berlaku di semua halaman tanpa perlu menyentuh komponen.
- * "Tombol" di app ini ada dua wujud: elemen <button> dan <a> bergaya tombol
- * (.btn-kecil, .login, .tombol-kembali) — keduanya ditangkap. Tombol
- * terangkat (shadow saat istirahat, lebih kuat saat hover), kartu mengambang,
- * kontrol form punya dasar, bilah atas memberi bayangan ke bawah.
- * Nilai --shadow-* mengikuti tema: gelap butuh opasitas lebih tinggi agar
- * bayangan terbaca di atas surface gelap.
- */
-button:not(:disabled),
-a.btn-kecil,
-a.login,
-a.tombol-kembali {
-  box-shadow: var(--shadow-1);
-  transition: box-shadow 150ms ease;
-}
-
-button:not(:disabled):hover,
-a.btn-kecil:hover,
-a.login:hover,
-a.tombol-kembali:hover {
-  box-shadow: var(--shadow-2);
-}
-
-button:disabled {
-  box-shadow: none;
-}
-
-/*
- * Kartu & form yang punya permukaan sendiri (kartu = .kartu di banyak
- * halaman; form login = kartu bertepi). Form biasa (grid layout tanpa
- * background) sengaja TIDAK di-shadow agar bayangan tidak melayang.
- */
-.kartu,
-.masuk form {
-  box-shadow: var(--shadow-1);
-}
-
-input:not([type='checkbox']):not([type='radio']),
-select,
-textarea {
-  box-shadow: var(--shadow-1);
-}
-
-.bilah,
-.menu-panel {
-  box-shadow: var(--shadow-bar);
-}
-
-dialog {
-  box-shadow: var(--shadow-2);
-}
-
-/*
  * Cetak: hanya isi jadwal. Cangkang setinggi layar dilepas agar seluruh tabel
  * ikut tercetak, dan chip dijadikan kotak bergaris supaya terbaca hitam-putih.
  */
 @media print {
   body::before {
     display: none !important;
-  }
-
-  /* Cetak: bayangan elevasi dibuang — hanya garis yang dicetak. */
-  button,
-  a.btn-kecil,
-  a.login,
-  a.tombol-kembali,
-  .kartu,
-  .masuk form,
-  input,
-  select,
-  textarea,
-  .bilah,
-  .menu-panel,
-  dialog {
-    box-shadow: none !important;
   }
 
   .bilah,
