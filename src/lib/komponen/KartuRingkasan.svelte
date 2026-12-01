@@ -117,7 +117,7 @@
 {#snippet shiftSaya()}
   <div class="baris-shift">
     {#if statusSaya}
-      <Chip status={statusSaya} kode />
+      <Chip status={statusSaya} />
       <span class="jam">{jamShiftSaya(statusSaya)}</span>
       {#if statusSaya === 'pagi' || statusSaya === 'malam'}
         <span class="durasi">Shift {kapital(statusSaya)} · 12 Jam</span>
