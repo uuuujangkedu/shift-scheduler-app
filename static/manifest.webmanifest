@@ -2,7 +2,7 @@
   "name": "Jadwal Shift",
   "short_name": "Jadwal",
   "description": "Aplikasi jadwal shift, tukar shift, dan absensi tim.",
-  "start_url": "/jadwal",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
