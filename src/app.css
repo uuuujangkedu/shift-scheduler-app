@@ -71,6 +71,27 @@
   --ini-bg: #14324A;
 }
 
+/*
+ * Glow di tema gelap: hue digeser ke accent sky (rgb 56 189 248) dan
+ * intensitas naik — glow di atas surface gelap butuh opasitas lebih tinggi
+ * agar terbaca, tetapi tetap di bawah 0.15 agar tidak mengganggu teks.
+ */
+:root[data-tema='gelap'] body::before {
+  background:
+    radial-gradient(
+      70vmax 55vmax at -12% -18%,
+      rgb(56 189 248 / 0.14),
+      rgb(56 189 248 / 0.06) 45%,
+      transparent 70%
+    ),
+    radial-gradient(
+      55vmax 45vmax at 108% 112%,
+      rgb(56 189 248 / 0.08),
+      rgb(56 189 248 / 0.03) 45%,
+      transparent 70%
+    );
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='terang']) {
     color-scheme: dark;
@@ -104,6 +125,23 @@
     /* Baris "hari ini" pada tabel. */
     --ini-bg: #14324A;
   }
+
+  /* Default (tanpa pilihan tema eksplisit) mengikuti OS gelap. */
+  :root:not([data-tema='terang']) body::before {
+    background:
+      radial-gradient(
+        70vmax 55vmax at -12% -18%,
+        rgb(56 189 248 / 0.14),
+        rgb(56 189 248 / 0.06) 45%,
+        transparent 70%
+      ),
+      radial-gradient(
+        55vmax 45vmax at 108% 112%,
+        rgb(56 189 248 / 0.08),
+        rgb(56 189 248 / 0.03) 45%,
+        transparent 70%
+      );
+  }
 }
 
 * {
@@ -120,6 +158,34 @@ body {
   color: var(--ink);
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
   line-height: 1.45;
+}
+
+/*
+ * Ambient glow: dua lapisan radial-gradient di belakang seluruh halaman.
+ * Sumber utama di kiri-atas (arah baca) memakai hue accent; sekunder di
+ * kanan-bawah lebih redup untuk kedalaman. Multi-stop agar falloff lembut
+ * dan minim banding. Fixed & z-index -1: cahaya tidak ikut menggulir
+ * (ibarat cahaya ruangan), pointer-events none agar tidak menangkap klik.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      70vmax 55vmax at -12% -18%,
+      rgb(10 90 140 / 0.1),
+      rgb(10 90 140 / 0.04) 45%,
+      transparent 70%
+    ),
+    radial-gradient(
+      55vmax 45vmax at 108% 112%,
+      rgb(10 90 140 / 0.06),
+      rgb(10 90 140 / 0.02) 45%,
+      transparent 70%
+    );
 }
 
 input,
@@ -152,6 +218,10 @@ a {
  * ikut tercetak, dan chip dijadikan kotak bergaris supaya terbaca hitam-putih.
  */
 @media print {
+  body::before {
+    display: none !important;
+  }
+
   .bilah,
   .menu-panel,
   .nav,
