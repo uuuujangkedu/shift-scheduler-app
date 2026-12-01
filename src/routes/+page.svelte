@@ -631,7 +631,7 @@
 
   @media (max-width: 600px) {
     .publik {
-      padding: 16px 12px;
+      padding: 16px;
     }
 
     .hari {

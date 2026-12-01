@@ -158,6 +158,11 @@ body {
   color: var(--ink);
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
   line-height: 1.45;
+  /* PWA Android: cegah geser horizontal (mis. dari text-scaling atau
+     konten yang overflow) supaya margin kiri navbar tidak pernah
+     keluar layar. clip — bukan hidden — agar position: sticky tetap
+     berfungsi (hidden membuat body jadi scroll container). */
+  overflow-x: clip;
 }
 
 /*
