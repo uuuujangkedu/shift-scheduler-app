@@ -6,7 +6,7 @@
      (lihat aturan navbar di bawah) supaya warna bar = warna latar. */
   --glow:
     radial-gradient(
-      70vmax 55vmax at -12% -18%,
+      75vmax 60vmax at -10% 26%,
       rgb(10 90 140 / 0.1),
       rgb(10 90 140 / 0.04) 45%,
       transparent 70%
@@ -60,7 +60,7 @@
   /* Glow tema gelap: hue accent sky, opasitas lebih tinggi. */
   --glow:
     radial-gradient(
-      70vmax 55vmax at -12% -18%,
+      75vmax 60vmax at -10% 26%,
       rgb(56 189 248 / 0.14),
       rgb(56 189 248 / 0.06) 45%,
       transparent 70%
@@ -108,7 +108,7 @@
     /* Glow tema gelap: hue accent sky, opasitas lebih tinggi. */
     --glow:
       radial-gradient(
-        70vmax 55vmax at -12% -18%,
+        75vmax 60vmax at -10% 26%,
         rgb(56 189 248 / 0.14),
         rgb(56 189 248 / 0.06) 45%,
         transparent 70%
@@ -185,33 +185,14 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background: var(--glow);
+  /* Glow dimatikan di area navbar (0–96px) lalu muncul bertahap, supaya bar
+     sticky benar-benar sewarna dengan latar tanpa pita/gradasi di baliknya. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0 96px, #000 240px);
+  mask-image: linear-gradient(to bottom, transparent 0 96px, #000 240px);
 }
 
-/*
- * Navbar sticky punya latar solid, sehingga menutupi ambient glow dan tampak
- * beda warna dari latar halaman. Lapisan glow yang sama dipasang di dalamnya
- * (::after fixed, ter-clip oleh overflow) agar warna bar menyatu persis.
- */
-main.publik > header,
-.bilah {
-  overflow: hidden;
-}
-
-/* .bilah bukan stacking context; wajib dibuat agar glow ter-clip di dalamnya. */
-.bilah {
-  position: relative;
-  z-index: 1;
-}
-
-main.publik > header::after,
-.bilah::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--glow);
-}
+/* Bar sticky memakai --bg polos; glow sengaja dimask di area atas (lihat
+   body::before) sehingga warna bar = warna latar halaman. */
 
 input,
 select,
