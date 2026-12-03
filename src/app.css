@@ -2,6 +2,21 @@
   color-scheme: light;
   --bg: #F5F3EE;
   --surface: #FFFFFF;
+  /* Ambient glow dipakai dua tempat: latar halaman & lapisan dalam bar sticky
+     (lihat aturan navbar di bawah) supaya warna bar = warna latar. */
+  --glow:
+    radial-gradient(
+      70vmax 55vmax at -12% -18%,
+      rgb(10 90 140 / 0.1),
+      rgb(10 90 140 / 0.04) 45%,
+      transparent 70%
+    ),
+    radial-gradient(
+      55vmax 45vmax at 108% 112%,
+      rgb(10 90 140 / 0.06),
+      rgb(10 90 140 / 0.02) 45%,
+      transparent 70%
+    );
   --ink: #1C1F23;
   --muted: #5A626B;
   --line: #D8D4CA;
@@ -42,6 +57,20 @@
   color-scheme: dark;
   --bg: #0F172A;
   --surface: #1E293B;
+  /* Glow tema gelap: hue accent sky, opasitas lebih tinggi. */
+  --glow:
+    radial-gradient(
+      70vmax 55vmax at -12% -18%,
+      rgb(56 189 248 / 0.14),
+      rgb(56 189 248 / 0.06) 45%,
+      transparent 70%
+    ),
+    radial-gradient(
+      55vmax 45vmax at 108% 112%,
+      rgb(56 189 248 / 0.08),
+      rgb(56 189 248 / 0.03) 45%,
+      transparent 70%
+    );
   --ink: #F8FAFC;
   --muted: #94A3B8;
   --line: #334155;
@@ -71,32 +100,25 @@
   --ini-bg: #14324A;
 }
 
-/*
- * Glow di tema gelap: hue digeser ke accent sky (rgb 56 189 248) dan
- * intensitas naik — glow di atas surface gelap butuh opasitas lebih tinggi
- * agar terbaca, tetapi tetap di bawah 0.15 agar tidak mengganggu teks.
- */
-:root[data-tema='gelap'] body::before {
-  background:
-    radial-gradient(
-      70vmax 55vmax at -12% -18%,
-      rgb(56 189 248 / 0.14),
-      rgb(56 189 248 / 0.06) 45%,
-      transparent 70%
-    ),
-    radial-gradient(
-      55vmax 45vmax at 108% 112%,
-      rgb(56 189 248 / 0.08),
-      rgb(56 189 248 / 0.03) 45%,
-      transparent 70%
-    );
-}
-
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='terang']) {
     color-scheme: dark;
     --bg: #0F172A;
     --surface: #1E293B;
+    /* Glow tema gelap: hue accent sky, opasitas lebih tinggi. */
+    --glow:
+      radial-gradient(
+        70vmax 55vmax at -12% -18%,
+        rgb(56 189 248 / 0.14),
+        rgb(56 189 248 / 0.06) 45%,
+        transparent 70%
+      ),
+      radial-gradient(
+        55vmax 45vmax at 108% 112%,
+        rgb(56 189 248 / 0.08),
+        rgb(56 189 248 / 0.03) 45%,
+        transparent 70%
+      );
     --ink: #F8FAFC;
     --muted: #94A3B8;
     --line: #334155;
@@ -126,22 +148,6 @@
     --ini-bg: #14324A;
   }
 
-  /* Default (tanpa pilihan tema eksplisit) mengikuti OS gelap. */
-  :root:not([data-tema='terang']) body::before {
-    background:
-      radial-gradient(
-        70vmax 55vmax at -12% -18%,
-        rgb(56 189 248 / 0.14),
-        rgb(56 189 248 / 0.06) 45%,
-        transparent 70%
-      ),
-      radial-gradient(
-        55vmax 45vmax at 108% 112%,
-        rgb(56 189 248 / 0.08),
-        rgb(56 189 248 / 0.03) 45%,
-        transparent 70%
-      );
-  }
 }
 
 * {
@@ -178,19 +184,33 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(
-      70vmax 55vmax at -12% -18%,
-      rgb(10 90 140 / 0.1),
-      rgb(10 90 140 / 0.04) 45%,
-      transparent 70%
-    ),
-    radial-gradient(
-      55vmax 45vmax at 108% 112%,
-      rgb(10 90 140 / 0.06),
-      rgb(10 90 140 / 0.02) 45%,
-      transparent 70%
-    );
+  background: var(--glow);
+}
+
+/*
+ * Navbar sticky punya latar solid, sehingga menutupi ambient glow dan tampak
+ * beda warna dari latar halaman. Lapisan glow yang sama dipasang di dalamnya
+ * (::after fixed, ter-clip oleh overflow) agar warna bar menyatu persis.
+ */
+main.publik > header,
+.bilah {
+  overflow: hidden;
+}
+
+/* .bilah bukan stacking context; wajib dibuat agar glow ter-clip di dalamnya. */
+.bilah {
+  position: relative;
+  z-index: 1;
+}
+
+main.publik > header::after,
+.bilah::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--glow);
 }
 
 input,

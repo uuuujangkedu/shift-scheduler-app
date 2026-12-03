@@ -296,7 +296,8 @@
     gap: 8px;
     border-bottom: 1px solid var(--line);
     padding: 6px 16px;
-    background: var(--surface);
+    /* Samakan dengan latar halaman (--bg) supaya bar tidak tampak beda warna. */
+    background: var(--bg);
   }
 
   .judul {
