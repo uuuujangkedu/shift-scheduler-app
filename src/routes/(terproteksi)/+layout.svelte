@@ -296,9 +296,7 @@
     gap: 8px;
     border-bottom: 1px solid var(--line);
     padding: 6px 16px;
-    background: color-mix(in srgb, var(--surface) 82%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--surface);
   }
 
   .judul {
