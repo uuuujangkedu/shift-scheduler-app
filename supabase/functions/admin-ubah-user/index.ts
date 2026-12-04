@@ -1,4 +1,4 @@
-import { adminSaja, balas, preflight } from '../_shared/admin.ts';
+import { adminSaja, balas, preflight, subPeranSah } from '../_shared/admin.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return preflight(req);
@@ -22,15 +22,8 @@ Deno.serve(async (req) => {
   }
 
   const subPeran = sub_peran ? String(sub_peran).trim().toLowerCase() : null;
-  if (subPeran) {
-    const { data: spValid } = await admin
-      .from('sub_peran_pilihan')
-      .select('nama')
-      .eq('nama', subPeran)
-      .maybeSingle();
-    if (!spValid && !['security', 'planner', 'admin'].includes(subPeran)) {
-      return balas(req, 400, { error: 'Sub peran tidak valid' });
-    }
+  if (subPeran && !(await subPeranSah(admin, subPeran))) {
+    return balas(req, 400, { error: 'Sub peran tidak valid' });
   }
 
   const { data: profil } = await admin

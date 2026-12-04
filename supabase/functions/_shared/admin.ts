@@ -65,6 +65,17 @@ export async function adminSaja(req: Request) {
   return { admin, uid: user.id };
 }
 
+/**
+ * Sub peran sah bila terdaftar di tabel `sub_peran_pilihan` (dikelola lewat
+ * "Kelola sub peran") atau termasuk nilai bawaan. Tidak peka huruf besar/kecil.
+ */
+export async function subPeranSah(admin: any, nama: string): Promise<boolean> {
+  const { data } = await admin.from('sub_peran_pilihan').select('nama');
+  const daftar = new Set<string>(['security', 'planner', 'admin']);
+  for (const r of data ?? []) daftar.add(String(r.nama).trim().toLowerCase());
+  return daftar.has(nama);
+}
+
 /** Cari profil berdasarkan id atau username. */
 export async function cariProfil(admin: any, id?: string, username?: string) {
   const q = admin.from('profiles').select('id, username, nama');

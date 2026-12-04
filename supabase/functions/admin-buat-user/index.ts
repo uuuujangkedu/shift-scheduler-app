@@ -1,4 +1,4 @@
-import { adminSaja, balas, preflight } from '../_shared/admin.ts';
+import { adminSaja, balas, preflight, subPeranSah } from '../_shared/admin.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return preflight(req);
@@ -28,10 +28,10 @@ Deno.serve(async (req) => {
   if (!['admin', 'supervisor', 'karyawan'].includes(peran)) {
     return balas(req, 400, { error: 'Peran tidak valid' });
   }
-  if (sub_peran !== null && sub_peran !== '' && !['security', 'planner', 'admin'].includes(sub_peran)) {
+  const subPeran = sub_peran ? String(sub_peran).trim().toLowerCase() : null;
+  if (subPeran && !(await subPeranSah(admin, subPeran))) {
     return balas(req, 400, { error: 'Sub peran tidak valid' });
   }
-  const subPeran = sub_peran || null;
 
   const email = `${username}@${Deno.env.get('EMAIL_DOMAIN')}`;
   const { data: baru, error: e1 } = await admin.auth.admin.createUser({
