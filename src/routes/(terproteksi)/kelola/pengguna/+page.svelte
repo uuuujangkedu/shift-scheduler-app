@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import DialogKonfirmasi from '$lib/komponen/DialogKonfirmasi.svelte';
+  import Sandi from '$lib/komponen/Sandi.svelte';
   import { supabase } from '$lib/supabase';
   import {
     buatPengguna,
@@ -300,7 +301,7 @@
 
     <label>
       Sandi sementara
-      <input bind:value={sandi} type="password" autocomplete="new-password" required />
+      <Sandi bind:nilai={sandi} autocomplete="new-password" required />
     </label>
 
     <label>
@@ -495,7 +496,7 @@
         {#if galatReset}<p class="galat">{galatReset}</p>{/if}
         <label>
           Sandi sementara
-          <input type="password" bind:value={sandiBaru} minlength="8" disabled={mereset} required />
+          <Sandi bind:nilai={sandiBaru} minlength={8} disabled={mereset} required />
           <small>Minimal 8 karakter. Pengguna wajib mengganti sandi saat login berikutnya.</small>
         </label>
         <div class="tombol-baris">

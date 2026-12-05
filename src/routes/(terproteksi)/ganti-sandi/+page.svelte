@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
+  import Sandi from '$lib/komponen/Sandi.svelte';
   import { supabase } from '$lib/supabase';
 
   let sandi1 = $state('');
@@ -43,12 +44,12 @@
   <form onsubmit={simpan}>
     <label>
       Sandi baru
-      <input bind:value={sandi1} type="password" autocomplete="new-password" required />
+      <Sandi bind:nilai={sandi1} autocomplete="new-password" required />
     </label>
 
     <label>
       Ulangi sandi baru
-      <input bind:value={sandi2} type="password" autocomplete="new-password" required />
+      <Sandi bind:nilai={sandi2} autocomplete="new-password" required />
     </label>
 
     {#if galat}
@@ -79,14 +80,6 @@
     display: grid;
     gap: 4px;
     color: var(--muted);
-  }
-
-  input {
-    border: 1px solid var(--control);
-    border-radius: 3px;
-    background: var(--surface);
-    color: var(--ink);
-    padding: 8px 10px;
   }
 
   .galat {
