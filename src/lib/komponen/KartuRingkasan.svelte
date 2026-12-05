@@ -256,7 +256,7 @@
       </div>
       {@render shiftSaya()}
       <div class="aksi-kartu">
-        <a href="/absen" class="btn-kecil sekunder">Ajukan Absen</a>
+        <a href="/absen" class="btn-kecil sekunder">Tinjau Absen</a>
       </div>
     </div>
   </section>
