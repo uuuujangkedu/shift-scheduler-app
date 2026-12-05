@@ -668,8 +668,9 @@
     background: var(--malam-dot);
   }
 
+  /* Mengikuti warna teks chip OFF di tabel (chip: --off-bg / --off-ink). */
   .titik.off {
-    background: var(--control);
+    background: var(--off-ink);
   }
 
   @media (max-width: 640px) {
